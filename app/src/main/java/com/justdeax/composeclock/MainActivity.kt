@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -28,45 +31,57 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.PageData
-import com.justdeax.composeclock.ui.Alarm
-import com.justdeax.composeclock.ui.Stopwatch
-import com.justdeax.composeclock.ui.Timer
-import com.justdeax.composeclock.ui.WorldClock
-import com.justdeax.composeclock.ui.theme.ComposeClockTheme
+import com.justdeax.composeclock.ui.page.Alarm
+import com.justdeax.composeclock.ui.page.Stopwatch
+import com.justdeax.composeclock.ui.page.Timer
+import com.justdeax.composeclock.ui.page.WorldClock
+import com.justdeax.composeclock.ui.theme.AppTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { MainActivityContent() }
+        setContent { ClockScreen() }
+        //Make via strings.xml
+        //Make dimens data
+        //Make theme changes
+        //Make new default theme
     }
 
     @Composable
-    fun MainActivityContent() {
+    fun ClockScreen() {
+        val bottomAppBarItems = remember {
+            listOf(
+                PageData(Page.Alarm, "Alarm", R.drawable.round_alarm_24),
+                PageData(Page.Timer, "Timer", R.drawable.round_timer_24),
+                PageData(Page.Stopwatch, "Stopwatch", R.drawable.round_timelapse_24),
+                PageData(Page.WorldClock, "World Clock", R.drawable.round_map_24)
+            )
+        }
+        val initialPage = Page.Stopwatch
+        val pagerState = rememberPagerState(
+            pageCount = { Page.entries.size },
+            initialPage = initialPage.ordinal
+        )
+        val scope = rememberCoroutineScope()
         var showTopAppBarMenu by remember { mutableStateOf(false) }
 
-        val bottomAppBarItems = listOf(
-            PageData(Page.Alarm, "Alarm", R.drawable.round_alarm_24),
-            PageData(Page.Timer, "Timer", R.drawable.round_timer_24),
-            PageData(Page.Stopwatch, "Stopwatch", R.drawable.round_timelapse_24),
-            PageData(Page.WorldCLock, "World Clock", R.drawable.round_map_24)
-        )
-
-        var selectedPage by remember { mutableStateOf(Page.Alarm) }
-
-        ComposeClockTheme {
+        AppTheme {
             Scaffold(
                 topBar = {
                     @OptIn(ExperimentalMaterial3Api::class)
                     TopAppBar(
                         title = {
-                            val title = "Compose $selectedPage"
+                            val title = "Compose ${Page.entries[pagerState.currentPage]}"
                             Text(title)
                         },
                         actions = {
@@ -82,6 +97,7 @@ class MainActivity : ComponentActivity() {
                             DropdownMenu(
                                 modifier = Modifier
                                     .padding(vertical = 4.dp)
+                                    .width(200.dp)
                                     .fillMaxWidth(),
                                 expanded = showTopAppBarMenu,
                                 onDismissRequest = { showTopAppBarMenu = false },
@@ -123,10 +139,12 @@ class MainActivity : ComponentActivity() {
                                             )
                                         },
                                         label = { Text(i.title) },
-                                        selected = selectedPage == i.page,
+                                        selected = pagerState.currentPage == i.page.ordinal,
                                         onClick = {
-                                            if (selectedPage != i.page) {
-                                                selectedPage = i.page
+                                            if (pagerState.currentPage != i.page.ordinal) {
+                                                scope.launch {
+                                                    pagerState.animateScrollToPage(i.page.ordinal)
+                                                }
                                             }
                                         }
                                     )
@@ -137,30 +155,42 @@ class MainActivity : ComponentActivity() {
                 },
                 modifier = Modifier.fillMaxSize()
             ) { innerPadding ->
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(
-                            start = 8.dp,
-                            top = innerPadding.calculateTopPadding(),
-                            end = 8.dp,
-                            bottom = innerPadding.calculateBottomPadding()
-                        )
-                ) {
-                    Surface(
-                        modifier = Modifier.fillMaxSize(),
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer
+                HorizontalPager(
+                    state = pagerState,
+                    userScrollEnabled = false,
+                    modifier = Modifier.fillMaxSize()
+                ) { i ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(
+                                start = 8.dp,
+                                top = innerPadding.calculateTopPadding(),
+                                end = 8.dp,
+                                bottom = innerPadding.calculateBottomPadding()
+                            )
                     ) {
-                        when (selectedPage) {
-                            Page.Alarm -> Alarm()
-                            Page.Timer -> Timer()
-                            Page.Stopwatch -> Stopwatch()
-                            Page.WorldCLock -> WorldClock()
+                        Surface(
+                            modifier = Modifier.fillMaxSize(),
+                            shape = RoundedCornerShape(24.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainer
+                        ) {
+                            when (Page.entries[i]) {
+                                Page.Alarm -> Alarm()
+                                Page.Timer -> Timer()
+                                Page.Stopwatch -> Stopwatch()
+                                Page.WorldClock -> WorldClock()
+                            }
                         }
                     }
                 }
             }
         }
+    }
+
+    @Preview
+    @Composable
+    fun ClockScreenPreview() {
+        ClockScreen()
     }
 }

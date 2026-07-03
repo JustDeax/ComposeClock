@@ -7,5 +7,5 @@ data class PageData(
 )
 
 enum class Page {
-    Alarm, Timer, Stopwatch, WorldCLock
+    Alarm, Timer, Stopwatch, WorldClock
 }
