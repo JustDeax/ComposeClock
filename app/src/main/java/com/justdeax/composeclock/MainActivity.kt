@@ -8,6 +8,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,6 +43,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,9 +53,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,7 +71,9 @@ import com.justdeax.composeclock.ui.page.Stopwatch
 import com.justdeax.composeclock.ui.page.Timer
 import com.justdeax.composeclock.ui.page.WorldClock
 import com.justdeax.composeclock.ui.theme.AppTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : ComponentActivity() {
     private val dataStoreManager by lazy { DataStoreManager(application) }
@@ -75,6 +88,7 @@ class MainActivity : ComponentActivity() {
     var initialPage = Page.Alarm
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         requestNotificationPermission()
@@ -142,6 +156,16 @@ class MainActivity : ComponentActivity() {
         val elapsedTime = viewModel.elapsedTime.collectAsState().value
         val isStarted = viewModel.isStarted.collectAsState().value
         val isRunning = viewModel.isRunning.collectAsState().value
+        val laps = viewModel.laps.collectAsState().value
+
+        var showMainTitle by remember { mutableStateOf(true) }
+
+        LaunchedEffect(Unit) {
+            scope.launch {
+                delay(2000.milliseconds)
+                showMainTitle = false
+            }
+        }
 
         AppTheme {
             Scaffold(
@@ -149,8 +173,33 @@ class MainActivity : ComponentActivity() {
                     @OptIn(ExperimentalMaterial3Api::class)
                     TopAppBar(
                         title = {
-                            val title = "Compose ${Page.entries[pagerState.currentPage]}"
-                            Text(title)
+                            val mainTitle = "Compose Clock"
+                            val currentText =
+                                if (showMainTitle) mainTitle else Page.entries[pagerState.currentPage].name
+
+                            AnimatedContent(
+                                targetState = currentText,
+                                transitionSpec = {
+                                    val enterTransition = slideInVertically(
+                                        animationSpec = tween(durationMillis = 500)
+                                        { height -> height }
+                                    ) + fadeIn(animationSpec = tween(durationMillis = 500))
+
+                                    val exitTransition = slideOutVertically(
+                                        animationSpec = tween(durationMillis = 500)
+                                        { height -> -10 * height }
+                                    ) + fadeOut(animationSpec = tween(durationMillis = 500))
+
+                                    enterTransition togetherWith exitTransition
+                                },
+                                label = ""
+                            ) { currentText ->
+                                Text(
+                                    text = currentText,
+                                    fontSize = 26.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         },
                         actions = {
                             IconButton(
@@ -180,30 +229,46 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onClick = { showTopAppBarMenu = false },
                                 )
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text(text = "Notification")
-                                            Spacer(modifier = Modifier.width(10.dp))
-                                            Switch(
-                                                checked = settings.isNotificationMode,
-                                                onCheckedChange = {
-                                                    viewModel.setNotificationMode(!settings.isNotificationMode)
+                                when (Page.entries[pagerState.currentPage]) {
+                                    Page.Stopwatch -> {
+                                        DropdownMenuItem(
+                                            text = {
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Text(text = "Notification")
+                                                    Spacer(modifier = Modifier.width(10.dp))
+                                                    Switch(
+                                                        checked = settings.isNotificationMode,
+                                                        onCheckedChange = {
+                                                            viewModel.setNotificationMode(!settings.isNotificationMode)
+                                                        }
+                                                    )
                                                 }
-                                            )
-                                        }
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            painter = painterResource(R.drawable.round_notifications_24),
-                                            contentDescription = null
+                                            },
+                                            leadingIcon = {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.round_notifications_24),
+                                                    contentDescription = null
+                                                )
+                                            },
+                                            onClick = {
+                                                viewModel.setNotificationMode(!settings.isNotificationMode)
+                                                showTopAppBarMenu = false
+                                            },
                                         )
-                                    },
-                                    onClick = {
-                                        viewModel.setNotificationMode(!settings.isNotificationMode)
-                                        showTopAppBarMenu = false
-                                    },
-                                )
+                                    }
+
+                                    Page.Alarm -> {
+
+                                    }
+
+                                    Page.Timer -> {
+
+                                    }
+
+                                    Page.WorldClock -> {
+
+                                    }
+                                }
                             }
                         }
                     )
@@ -274,6 +339,7 @@ class MainActivity : ComponentActivity() {
                                     elapsedTime = elapsedTime,
                                     isStarted = isStarted,
                                     isRunning = isRunning,
+                                    laps = laps,
                                     { viewModel.startResume() },
                                     { viewModel.pause() },
                                     { viewModel.reset() },

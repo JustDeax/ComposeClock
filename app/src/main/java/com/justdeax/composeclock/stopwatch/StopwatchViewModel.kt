@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.IBinder
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
@@ -25,12 +26,6 @@ class StopwatchViewModel(
     private val dataStoreManager: DataStoreManager
 ) : AndroidViewModel(application) {
     private val _serviceInstance = MutableStateFlow<StopwatchService?>(null)
-    val settings = dataStoreManager.appSettings
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings())
-
-    fun setNotificationMode(enabled: Boolean) = viewModelScope.launch {
-        dataStoreManager.setNotificationMode(enabled)
-    }
 
     val elapsedTime = _serviceInstance.flatMapLatest { service ->
         service?.elapsedTime ?: flowOf(0L)
@@ -63,14 +58,25 @@ class StopwatchViewModel(
         application.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
     }
 
-    fun startResume() {
-        if (_serviceInstance.value == null) return
+    val settings = dataStoreManager.appSettings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings())
 
-        _serviceInstance.value?.startResume()
-        if (settings.value.isNotificationMode) {
-            val intent = Intent(application, StopwatchService::class.java)
-            application.startForegroundService(intent)
+    fun setNotificationMode(enabled: Boolean) = viewModelScope.launch {
+        dataStoreManager.setNotificationMode(enabled)
+    }
+
+    fun startResume() {
+        val isNotificationMode = settings.value.isNotificationMode
+        if (isNotificationMode) {
+            val intent = Intent(application, StopwatchService::class.java).also {
+                it.action = StopwatchAction.START_RESUME.name
+            }
+            ContextCompat.startForegroundService(application, intent)
+        } else {
+            // saveStartTimeToDataStore()
         }
+        _serviceInstance.value?.setNotificationMode(isNotificationMode)
+        _serviceInstance.value?.startResume()
     }
 
     fun pause() {
