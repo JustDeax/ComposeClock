@@ -27,10 +27,10 @@ class DataStoreManager(context: Context) {
             )
         }
 
-    val isNotificationMode: Flow<Boolean> =
-        app.dataStore.data.map { preferences ->
-            preferences[KEY_SW_NOTIFICATION_MODE] ?: default.isNotificationMode
-        }
+//    val isNotificationMode =
+//        app.dataStore.data.map { preferences ->
+//            preferences[KEY_SW_NOTIFICATION_MODE] ?: default.isNotificationMode
+//        }
 
     suspend fun setNotificationMode(enabled: Boolean) {
         app.dataStore.edit { preferences ->

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -63,7 +64,7 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val dataStoreManager by lazy { DataStoreManager(application) }
-    val stopwatchViewModel: StopwatchViewModel by viewModels {
+    private val stopwatchViewModel: StopwatchViewModel by viewModels {
         object : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 @Suppress("UNCHECKED_CAST")
@@ -101,12 +102,14 @@ class MainActivity : ComponentActivity() {
             ActivityCompat.requestPermissions(
                 this,
                 arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
-                101
+                0
             )
     }
 
     private fun setupInitialPage() {
-        initialPage = if (intent != null) {
+        initialPage = if (intent == null) {
+            Page.Alarm
+        } else {
             when (intent.action) {
                 Page.Alarm.name -> Page.Alarm
                 Page.Timer.name -> Page.Timer
@@ -114,16 +117,12 @@ class MainActivity : ComponentActivity() {
                 Page.WorldClock.name -> Page.WorldClock
                 else -> Page.Alarm
             }
-        } else {
-            Page.Alarm
         }
     }
 
     @Composable
-    fun ClockScreen(
-        viewModel: StopwatchViewModel,
-        initialPage: Page
-    ) {
+    fun ClockScreen(viewModel: StopwatchViewModel, initialPage: Page) {
+        val scope = rememberCoroutineScope()
         val bottomAppBarItems = remember {
             listOf(
                 PageData(Page.Alarm, "Alarm", R.drawable.round_alarm_24),
@@ -136,14 +135,13 @@ class MainActivity : ComponentActivity() {
             pageCount = { Page.entries.size },
             initialPage = initialPage.ordinal
         )
-        val scope = rememberCoroutineScope()
         var showTopAppBarMenu by remember { mutableStateOf(false) }
+
+        val settings by viewModel.settings.collectAsStateWithLifecycle()
 
         val elapsedTime = viewModel.elapsedTime.collectAsState().value
         val isStarted = viewModel.isStarted.collectAsState().value
         val isRunning = viewModel.isRunning.collectAsState().value
-
-        val settings by viewModel.settings.collectAsStateWithLifecycle()
 
         AppTheme {
             Scaffold(
@@ -197,14 +195,16 @@ class MainActivity : ComponentActivity() {
                                     },
                                     leadingIcon = {
                                         Icon(
-                                            painter = painterResource(R.drawable.round_settings_24),
+                                            painter = painterResource(R.drawable.round_notifications_24),
                                             contentDescription = null
                                         )
                                     },
-                                    onClick = { showTopAppBarMenu = false },
+                                    onClick = {
+                                        viewModel.setNotificationMode(!settings.isNotificationMode)
+                                        showTopAppBarMenu = false
+                                    },
                                 )
                             }
-
                         }
                     )
                 },
@@ -218,6 +218,7 @@ class MainActivity : ComponentActivity() {
                             shape = RoundedCornerShape(24.dp)
                         ) {
                             NavigationBar(
+                                modifier = Modifier.height(74.dp),
                                 windowInsets = WindowInsets(0, 0, 0, 0)
                             ) {
                                 bottomAppBarItems.forEach { i ->
@@ -229,6 +230,7 @@ class MainActivity : ComponentActivity() {
                                             )
                                         },
                                         label = { Text(i.title) },
+                                        alwaysShowLabel = false,
                                         selected = pagerState.currentPage == i.page.ordinal,
                                         onClick = {
                                             if (pagerState.currentPage != i.page.ordinal) {

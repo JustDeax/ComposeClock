@@ -28,10 +28,8 @@ class StopwatchViewModel(
     val settings = dataStoreManager.appSettings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings())
 
-    fun setNotificationMode(enabled: Boolean) {
-        viewModelScope.launch {
-            dataStoreManager.setNotificationMode(enabled)
-        }
+    fun setNotificationMode(enabled: Boolean) = viewModelScope.launch {
+        dataStoreManager.setNotificationMode(enabled)
     }
 
     val elapsedTime = _serviceInstance.flatMapLatest { service ->
@@ -66,9 +64,9 @@ class StopwatchViewModel(
     }
 
     fun startResume() {
-        val service = _serviceInstance.value ?: return
-        service.isNotificationMode = settings.value.isNotificationMode
-        service.startResume()
+        if (_serviceInstance.value == null) return
+
+        _serviceInstance.value?.startResume()
         if (settings.value.isNotificationMode) {
             val intent = Intent(application, StopwatchService::class.java)
             application.startForegroundService(intent)
@@ -77,10 +75,6 @@ class StopwatchViewModel(
 
     fun pause() {
         _serviceInstance.value?.pause()
-        if (!settings.value.isNotificationMode) {
-            val intent = Intent(application, StopwatchService::class.java)
-            application.stopService(intent)
-        }
     }
 
     fun reset() {
@@ -94,8 +88,6 @@ class StopwatchViewModel(
     }
 
     override fun onCleared() {
-        if (!settings.value.isNotificationMode)
-            print("Cleared without Notification Mode")
         application.unbindService(serviceConnection)
     }
 }
