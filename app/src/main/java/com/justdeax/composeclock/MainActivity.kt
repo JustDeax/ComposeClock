@@ -1,13 +1,19 @@
 package com.justdeax.composeclock
 
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Build.VERSION
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -25,20 +31,29 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.justdeax.composeclock.data.DataStoreManager
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.PageData
+import com.justdeax.composeclock.stopwatch.StopwatchViewModel
 import com.justdeax.composeclock.ui.page.Alarm
 import com.justdeax.composeclock.ui.page.Stopwatch
 import com.justdeax.composeclock.ui.page.Timer
@@ -47,18 +62,68 @@ import com.justdeax.composeclock.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val dataStoreManager by lazy { DataStoreManager(application) }
+    val stopwatchViewModel: StopwatchViewModel by viewModels {
+        object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                @Suppress("UNCHECKED_CAST")
+                return StopwatchViewModel(application, dataStoreManager) as T
+            }
+        }
+    }
+    var initialPage = Page.Alarm
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { ClockScreen() }
+        requestNotificationPermission()
+        setupInitialPage()
+        setContent {
+            ClockScreen(
+                stopwatchViewModel,
+                initialPage
+            )
+        }
         //Make via strings.xml
         //Make dimens data
         //Make theme changes
         //Make new default theme
     }
 
+    private fun requestNotificationPermission() {
+        if (
+            VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                this,
+                android.Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        )
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                101
+            )
+    }
+
+    private fun setupInitialPage() {
+        initialPage = if (intent != null) {
+            when (intent.action) {
+                Page.Alarm.name -> Page.Alarm
+                Page.Timer.name -> Page.Timer
+                Page.Stopwatch.name -> Page.Stopwatch
+                Page.WorldClock.name -> Page.WorldClock
+                else -> Page.Alarm
+            }
+        } else {
+            Page.Alarm
+        }
+    }
+
     @Composable
-    fun ClockScreen() {
+    fun ClockScreen(
+        viewModel: StopwatchViewModel,
+        initialPage: Page
+    ) {
         val bottomAppBarItems = remember {
             listOf(
                 PageData(Page.Alarm, "Alarm", R.drawable.round_alarm_24),
@@ -67,13 +132,18 @@ class MainActivity : ComponentActivity() {
                 PageData(Page.WorldClock, "World Clock", R.drawable.round_map_24)
             )
         }
-        val initialPage = Page.Stopwatch
         val pagerState = rememberPagerState(
             pageCount = { Page.entries.size },
             initialPage = initialPage.ordinal
         )
         val scope = rememberCoroutineScope()
         var showTopAppBarMenu by remember { mutableStateOf(false) }
+
+        val elapsedTime = viewModel.elapsedTime.collectAsState().value
+        val isStarted = viewModel.isStarted.collectAsState().value
+        val isRunning = viewModel.isRunning.collectAsState().value
+
+        val settings by viewModel.settings.collectAsStateWithLifecycle()
 
         AppTheme {
             Scaffold(
@@ -97,14 +167,34 @@ class MainActivity : ComponentActivity() {
                             DropdownMenu(
                                 modifier = Modifier
                                     .padding(vertical = 4.dp)
-                                    .width(200.dp)
-                                    .fillMaxWidth(),
+                                    .defaultMinSize(minWidth = 200.dp),
                                 expanded = showTopAppBarMenu,
                                 onDismissRequest = { showTopAppBarMenu = false },
                                 shape = RoundedCornerShape(30.dp)
                             ) {
                                 DropdownMenuItem(
                                     text = { Text("Settings") },
+                                    leadingIcon = {
+                                        Icon(
+                                            painter = painterResource(R.drawable.round_settings_24),
+                                            contentDescription = null
+                                        )
+                                    },
+                                    onClick = { showTopAppBarMenu = false },
+                                )
+                                DropdownMenuItem(
+                                    text = {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(text = "Notification")
+                                            Spacer(modifier = Modifier.width(10.dp))
+                                            Switch(
+                                                checked = settings.isNotificationMode,
+                                                onCheckedChange = {
+                                                    viewModel.setNotificationMode(!settings.isNotificationMode)
+                                                }
+                                            )
+                                        }
+                                    },
                                     leadingIcon = {
                                         Icon(
                                             painter = painterResource(R.drawable.round_settings_24),
@@ -178,7 +268,16 @@ class MainActivity : ComponentActivity() {
                             when (Page.entries[i]) {
                                 Page.Alarm -> Alarm()
                                 Page.Timer -> Timer()
-                                Page.Stopwatch -> Stopwatch()
+                                Page.Stopwatch -> Stopwatch(
+                                    elapsedTime = elapsedTime,
+                                    isStarted = isStarted,
+                                    isRunning = isRunning,
+                                    { viewModel.startResume() },
+                                    { viewModel.pause() },
+                                    { viewModel.reset() },
+                                    { viewModel.addLap() }
+                                )
+
                                 Page.WorldClock -> WorldClock()
                             }
                         }
@@ -186,11 +285,5 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-    }
-
-    @Preview
-    @Composable
-    fun ClockScreenPreview() {
-        ClockScreen()
     }
 }

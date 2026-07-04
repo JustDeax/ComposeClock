@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,30 +33,42 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.ui.theme.AppTheme
+import com.justdeax.composeclock.util.Time
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
-fun Stopwatch() {
-    var isRunning by remember { mutableStateOf(false) }
+fun Stopwatch(
+    elapsedTime: Long,
+    isStarted: Boolean,
+    isRunning: Boolean,
+    startResume: () -> Unit,
+    pause: () -> Unit,
+    reset: () -> Unit,
+    addLap: () -> Unit
+) {
     val additionalButtonSizeAnimation by animateIntAsState(
-        targetValue = if (isRunning) 100 else 0,
+        targetValue = if (isStarted) 100 else 0,
         animationSpec = keyframes { durationMillis = 250 },
         label = ""
     )
-    val stopButtonCornerAnimation by animateIntAsState(
-        targetValue = if (isRunning) 99 else 24,
-        animationSpec = keyframes { durationMillis = 250 },
-        label = ""
-    )
+
+    val scope = rememberCoroutineScope()
+    var addLapButtonClicked by remember { mutableStateOf(false) }
+
     val playButtonCornerAnimation by animateIntAsState(
-        targetValue = if (isRunning) 99 else 24,
-        animationSpec = keyframes { durationMillis = 250 },
+        targetValue = if (isStarted && isRunning) 99 else 24,
+        animationSpec = keyframes { durationMillis = 200 },
         label = ""
     )
     val addLapButtonCornerAnimation by animateIntAsState(
-        targetValue = if (isRunning) 99 else 24,
-        animationSpec = keyframes { durationMillis = 250 },
+        targetValue = if (!addLapButtonClicked) 99 else 24,
+        animationSpec = keyframes { durationMillis = 200 },
         label = ""
     )
+
+
 
     Column(
         modifier = Modifier
@@ -68,7 +81,7 @@ fun Stopwatch() {
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "00:00.00",
+                text = Time(elapsedTime).toSecondsFullWithMilliseconds(),
                 style = TextStyle(
                     fontSize = 52.sp,
                     fontFamily = FontFamily.Monospace
@@ -81,12 +94,14 @@ fun Stopwatch() {
                 .height(100.dp)
         ) {
             Button(
-                onClick = {},
+                onClick = {
+                    reset()
+                },
                 modifier = Modifier
                     .width(additionalButtonSizeAnimation.dp)
                     .height(100.dp)
                     .padding(8.dp),
-                shape = RoundedCornerShape(stopButtonCornerAnimation.dp)
+                shape = RoundedCornerShape(99.dp)
             ) {
                 Icon(
                     painter = painterResource(R.drawable.round_stop_24),
@@ -95,7 +110,11 @@ fun Stopwatch() {
             }
             Button(
                 onClick = {
-                    isRunning = !isRunning
+                    if (isRunning && isStarted) {
+                        pause()
+                    } else {
+                        startResume()
+                    }
                 },
                 modifier = Modifier
                     .weight(1f)
@@ -112,7 +131,16 @@ fun Stopwatch() {
                 )
             }
             Button(
-                onClick = {},
+                onClick = {
+                    addLap()
+                    if (!addLapButtonClicked) {
+                        scope.launch {
+                            addLapButtonClicked = true
+                            delay(250.milliseconds)
+                            addLapButtonClicked = false
+                        }
+                    }
+                },
                 modifier = Modifier
                     .width(additionalButtonSizeAnimation.dp)
                     .height(100.dp)
@@ -148,7 +176,15 @@ fun StopwatchPreview() {
                     shape = RoundedCornerShape(24.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer
                 ) {
-                    Stopwatch()
+                    Stopwatch(
+                        elapsedTime = 0,
+                        isStarted = true,
+                        isRunning = true,
+                        startResume = { },
+                        pause = { },
+                        reset = { },
+                        addLap = { },
+                    )
                 }
             }
         }
