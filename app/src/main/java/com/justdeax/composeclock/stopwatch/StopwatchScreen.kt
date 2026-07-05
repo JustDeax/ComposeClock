@@ -67,6 +67,10 @@ fun StopwatchScreen(
     reset: () -> Unit,
     addLap: () -> Unit
 ) {
+    val timeF = remember(elapsedTime) { TimeF(elapsedTime) }
+    val hoursText = remember(timeF) { if (timeF.hours != 0L) timeF.cutToHours() else null }
+    val secondsText = remember(timeF) { timeF.toSecondsFullWithoutHours() }
+    val millisecondsText = remember(timeF) { timeF.cutToMilliseconds() }
 
     val additionalButtonSizeAnimation by animateIntAsState(
         targetValue = if (isStarted) 100 else 0,
@@ -74,31 +78,33 @@ fun StopwatchScreen(
         label = ""
     )
 
-    val scope = rememberCoroutineScope()
-    var addLapButtonClicked by remember { mutableStateOf(false) }
-
     val playButtonCornerAnimation by animateIntAsState(
         targetValue = if (isStarted && isRunning) 99 else 24,
         animationSpec = keyframes { durationMillis = 200 },
         label = ""
     )
+    var addLapButtonClicked by remember { mutableStateOf(false) }
     val addLapButtonCornerAnimation by animateIntAsState(
         targetValue = if (!addLapButtonClicked) 99 else 24,
         animationSpec = keyframes { durationMillis = 200 },
         label = ""
     )
 
-    val text = TimeF(elapsedTime).toSecondsFullWithoutHours()
-    val ms = TimeF(elapsedTime).cutToMilliseconds()
-    val infiniteTransition = rememberInfiniteTransition("")
-    val blinkAnimation by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 0.25f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1000),
-            repeatMode = RepeatMode.Reverse
-        ), label = ""
-    )
+    val scope = rememberCoroutineScope()
+
+    val blinkAnimation = if (isStarted && !isRunning) {
+        val infiniteTransition = rememberInfiniteTransition("")
+        infiniteTransition.animateFloat(
+            initialValue = 1f,
+            targetValue = 0.25f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1000),
+                repeatMode = RepeatMode.Reverse
+            ), label = ""
+        ).value
+    } else {
+        1f
+    }
 
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -111,28 +117,30 @@ fun StopwatchScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            if (TimeF(elapsedTime).hours != 0L)
+            if (hoursText != null)
                 Text(
-                    text = TimeF(elapsedTime).cutToHours(),
+                    text = hoursText,
                     fontSize = 36.sp,
                     fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.alpha(if (!isRunning && isStarted) blinkAnimation else 1f)
+                    modifier = Modifier
+                        .padding(8.dp)
+                        .alpha(blinkAnimation)
                 )
             Row(
                 modifier = Modifier
-                    .alpha(if (!isRunning && isStarted) blinkAnimation else 1f)
+                    .padding(8.dp)
+                    .alpha(blinkAnimation)
             ) {
-                BoxWithConstraints(
-                    modifier = Modifier.weight(1f)
-                ) {
+                BoxWithConstraints(modifier = Modifier.weight(1f)) {
                     val density = LocalDensity.current
-                    val containerWidthInSp = with(density) { maxWidth.toSp() }
-                    val calculatedFontSize =
-                        (containerWidthInSp.value / (text.length * 0.6f)).sp
+                    val calculatedFontSize = remember(density, maxWidth, secondsText.length) {
+                        val containerWidthInSp = with(density) { maxWidth.toSp() }
+                        (containerWidthInSp.value / (secondsText.length * 0.6f)).sp
+                    }
 
                     Text(
-                        text = text,
+                        text = secondsText,
                         fontSize = calculatedFontSize,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
@@ -141,87 +149,85 @@ fun StopwatchScreen(
                     )
                 }
                 Text(
-                    text = ms,
+                    text = millisecondsText,
                     fontSize = 40.sp,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
-                    modifier = Modifier
-                        .align(Alignment.Bottom)
+                    modifier = Modifier.align(Alignment.Bottom)
                 )
             }
             val heightAnimation by animateFloatAsState(
-                targetValue = if (laps.isEmpty()) 0.00001f else 1f,
-                animationSpec = tween(1000),
+                targetValue = if (laps.isEmpty()) 0f else 1f,
+                animationSpec = tween(500),
                 label = ""
             )
-            Box(
+
+            LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxHeight(heightAnimation)
             ) {
-                LazyColumn {
-                    if (laps.isNotEmpty()) {
-                        item(key = 0) {
-                            val delta =
-                                TimeF(elapsedTime - laps.first().elapsedTime).toSecondsFullWithMilliseconds()
-                            val deltaText = "+ $delta"
-
-                            Spacer(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .background(color = MaterialTheme.colorScheme.background)
-                            )
-                            LapItem(
-                                "+",
-                                MaterialTheme.colorScheme.onBackground,
-                                elapsedTime,
-                                deltaText
-                            )
+                if (laps.isNotEmpty()) {
+                    item {
+                        val currentDelta = remember(elapsedTime, laps.first().elapsedTime) {
+                            "+ ${TimeF(elapsedTime - laps.first().elapsedTime).toSecondsFullWithMilliseconds()}"
                         }
-                    }
-                    items(
-                        laps,
-                        key = { it.index }
-                    ) { (index, elapsedTime, delta) ->
-                        Column(
+
+                        Spacer(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .animateItem(
-                                    fadeInSpec = tween(durationMillis = 300),
-                                    placementSpec = tween(durationMillis = 300),
-                                    fadeOutSpec = tween(durationMillis = 300)
-                                )
-                        ) {
-                            Spacer(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .background(color = MaterialTheme.colorScheme.background)
-                            )
-                            LapItem(
-                                indexText = index.toString(),
-                                indexColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                elapsedTime = elapsedTime,
-                                delta = delta
-                            )
-                        }
+                                .height(6.dp)
+                                .background(color = MaterialTheme.colorScheme.background)
+                        )
+                        LapItem(
+                            indexText = "+",
+                            indexColor = MaterialTheme.colorScheme.onBackground,
+                            elapsedTime = elapsedTime,
+                            delta = currentDelta
+                        )
                     }
-                    if (laps.isNotEmpty()) {
-                        item(key = -1) {
-                            Spacer(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .background(color = MaterialTheme.colorScheme.background)
-                                    .animateItem(
-                                        fadeInSpec = tween(durationMillis = 300),
-                                        placementSpec = tween(durationMillis = 300),
-                                        fadeOutSpec = tween(durationMillis = 300)
-                                    )
+                }
+                items(
+                    items = laps,
+                    key = { it.index }
+                ) { lap ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateItem(
+                                fadeInSpec = tween(durationMillis = 300),
+                                placementSpec = tween(durationMillis = 300),
+                                fadeOutSpec = tween(durationMillis = 300)
                             )
-                        }
+                    ) {
+                        Spacer(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .background(color = MaterialTheme.colorScheme.background)
+                        )
+                        LapItem(
+                            indexText = lap.index.toString(),
+                            indexColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            elapsedTime = lap.elapsedTime,
+                            delta = lap.deltaString
+                        )
+                    }
+                }
+                if (laps.isNotEmpty()) {
+                    item(key = 0) {
+                        Spacer(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .background(color = MaterialTheme.colorScheme.background)
+                                .animateItem(
+                                    fadeInSpec = tween(durationMillis = 250),
+                                    placementSpec = tween(durationMillis = 250),
+                                    fadeOutSpec = tween(durationMillis = 250)
+                                )
+                        )
                     }
                 }
             }
@@ -234,12 +240,10 @@ fun StopwatchScreen(
                 .align(Alignment.BottomCenter)
         ) {
             Button(
-                onClick = {
-                    reset()
-                },
+                onClick = reset,
                 modifier = Modifier
                     .width(additionalButtonSizeAnimation.dp)
-                    .height(100.dp)
+                    .fillMaxHeight()
                     .padding(8.dp),
                 shape = RoundedCornerShape(99.dp)
             ) {
@@ -249,16 +253,10 @@ fun StopwatchScreen(
                 )
             }
             Button(
-                onClick = {
-                    if (isRunning && isStarted) {
-                        pause()
-                    } else {
-                        startResume()
-                    }
-                },
+                onClick = if (isRunning && isStarted) pause else startResume,
                 modifier = Modifier
                     .weight(1f)
-                    .height(100.dp)
+                    .fillMaxHeight()
                     .padding(8.dp),
                 shape = RoundedCornerShape(playButtonCornerAnimation.dp)
             ) {
@@ -283,7 +281,7 @@ fun StopwatchScreen(
                 },
                 modifier = Modifier
                     .width(additionalButtonSizeAnimation.dp)
-                    .height(100.dp)
+                    .fillMaxHeight()
                     .padding(8.dp),
                 shape = RoundedCornerShape(addLapButtonCornerAnimation.dp)
             ) {
@@ -334,34 +332,40 @@ fun StopwatchScreenPreview() {
 
 @Composable
 fun LapItem(indexText: String, indexColor: Color, elapsedTime: Long, delta: String) {
-    Row(
-        modifier = Modifier
-            .padding(12.dp)
-            .fillMaxWidth()
-    ) {
-        val textStyle = TextStyle(
+    val timeText = remember(elapsedTime) {
+        TimeF(elapsedTime).toSecondsFullWithMilliseconds()
+    }
+    val textStyle = remember {
+        TextStyle(
             fontFamily = FontFamily.Monospace,
             fontSize = 20.sp
         )
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(12.dp)
+    ) {
         Text(
-            modifier = Modifier.padding(horizontal = 4.dp),
             text = indexText.padEnd(3, ' '),
+            modifier = Modifier.padding(horizontal = 4.dp),
             style = textStyle,
             fontWeight = FontWeight.Bold,
             color = indexColor
         )
         Text(
+            text = timeText,
             modifier = Modifier.weight(1f),
-            text = TimeF(elapsedTime).toSecondsFullWithMilliseconds(),
             style = textStyle,
             fontWeight = FontWeight.Normal,
             textAlign = TextAlign.End,
         )
         Text(
+            text = delta,
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 4.dp),
-            text = delta,
             style = textStyle,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSecondaryContainer,

@@ -15,12 +15,14 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -121,16 +123,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun setupInitialPage() {
-        initialPage = if (intent == null) {
-            Page.Stopwatch
-        } else {
-            when (intent.action) {
-                Page.Alarm.name -> Page.Alarm
-                Page.Timer.name -> Page.Timer
-                Page.Stopwatch.name -> Page.Stopwatch
-                Page.WorldClock.name -> Page.WorldClock
-                else -> Page.Alarm
-            }
+        initialPage = when (intent.action) {
+            Page.Alarm.name -> Page.Alarm
+            Page.Timer.name -> Page.Timer
+            Page.Stopwatch.name -> Page.Stopwatch
+            Page.WorldClock.name -> Page.WorldClock
+            else -> Page.Stopwatch
         }
     }
 
@@ -181,14 +179,14 @@ class MainActivity : ComponentActivity() {
                                 targetState = currentText,
                                 transitionSpec = {
                                     val enterTransition = slideInVertically(
-                                        animationSpec = tween(durationMillis = 500)
-                                        { height -> height }
-                                    ) + fadeIn(animationSpec = tween(durationMillis = 500))
+                                        animationSpec = tween(durationMillis = 1000),
+                                        initialOffsetY = { height -> height }
+                                    ) + fadeIn(animationSpec = tween(durationMillis = 100))
 
                                     val exitTransition = slideOutVertically(
-                                        animationSpec = tween(durationMillis = 500)
-                                        { height -> -10 * height }
-                                    ) + fadeOut(animationSpec = tween(durationMillis = 500))
+                                        animationSpec = tween(durationMillis = 1000),
+                                        targetOffsetY = { height -> -height }
+                                    ) + fadeOut(animationSpec = tween(durationMillis = 100))
 
                                     enterTransition togetherWith exitTransition
                                 },
@@ -228,6 +226,14 @@ class MainActivity : ComponentActivity() {
                                         )
                                     },
                                     onClick = { showTopAppBarMenu = false },
+                                )
+                                Spacer(
+                                    modifier = Modifier
+                                        .defaultMinSize(minWidth = 200.dp)
+                                        .fillMaxWidth()
+                                        .height(5.dp)
+                                        .padding(horizontal = 12.dp, vertical = 2.dp)
+                                        .background(MaterialTheme.colorScheme.secondaryContainer)
                                 )
                                 when (Page.entries[pagerState.currentPage]) {
                                     Page.Stopwatch -> {

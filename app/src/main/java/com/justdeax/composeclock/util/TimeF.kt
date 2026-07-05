@@ -7,7 +7,7 @@ value class TimeF(val milliseconds: Long) {
     val seconds get() = (milliseconds / 1000) % 60
     val hundredths get() = (milliseconds % 1000) / 10
 
-    fun Long.toTwoDigits() = if (this < 10) "0$this" else "$this"
+    fun Long.toTwoDigits() = "$this".padStart(2, '0')
 
     fun cutToMilliseconds() = hundredths.toTwoDigits()
 
