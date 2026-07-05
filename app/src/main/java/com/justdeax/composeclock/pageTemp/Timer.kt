@@ -1,4 +1,4 @@
-package com.justdeax.composeclock.ui.page
+package com.justdeax.composeclock.pageTemp
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

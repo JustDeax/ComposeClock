@@ -10,21 +10,15 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
-import com.justdeax.composeclock.data.AppSettings
-import com.justdeax.composeclock.data.DataStoreManager
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class StopwatchViewModel(
-    application: Application,
-    private val dataStoreManager: DataStoreManager
-) : AndroidViewModel(application) {
+class StopwatchViewModel(application: Application) : AndroidViewModel(application) {
     private val _serviceInstance = MutableStateFlow<StopwatchService?>(null)
 
     val elapsedTime = _serviceInstance.flatMapLatest { service ->
@@ -58,16 +52,8 @@ class StopwatchViewModel(
         application.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
     }
 
-    val settings = dataStoreManager.appSettings
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings())
-
-    fun setNotificationMode(enabled: Boolean) = viewModelScope.launch {
-        dataStoreManager.setNotificationMode(enabled)
-    }
-
-    fun startResume() {
-        val isNotificationMode = settings.value.isNotificationMode
-        if (isNotificationMode) {
+    fun startResume(notificationMode: Boolean) {
+        if (notificationMode) {
             val intent = Intent(application, StopwatchService::class.java).also {
                 it.action = StopwatchAction.START_RESUME.name
             }
@@ -75,7 +61,7 @@ class StopwatchViewModel(
         } else {
             // saveStartTimeToDataStore()
         }
-        _serviceInstance.value?.setNotificationMode(isNotificationMode)
+        _serviceInstance.value?.setNotificationMode(notificationMode)
         _serviceInstance.value?.startResume()
     }
 

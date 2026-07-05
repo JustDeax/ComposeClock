@@ -10,3 +10,7 @@ data class Lap(
     val elapsedTime: Long,
     val deltaString: String
 )
+
+enum class StopwatchAction {
+    START_RESUME, PAUSE, RESET, ADD_LAP
+}

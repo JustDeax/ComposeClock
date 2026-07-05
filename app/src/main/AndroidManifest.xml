@@ -15,6 +15,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:name=".App"
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.ComposeClock"
         tools:targetApi="37">
@@ -29,6 +30,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".SettingsActivity"
+            android:theme="@style/Theme.ComposeClock" />
 
         <service
             android:name=".stopwatch.StopwatchService"

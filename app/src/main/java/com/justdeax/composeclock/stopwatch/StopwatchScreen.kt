@@ -169,23 +169,33 @@ fun StopwatchScreen(
                     .fillMaxHeight(heightAnimation)
             ) {
                 if (laps.isNotEmpty()) {
-                    item {
+                    item(key = -1) {
                         val currentDelta = remember(elapsedTime, laps.first().elapsedTime) {
                             "+ ${TimeF(elapsedTime - laps.first().elapsedTime).toSecondsFullWithMilliseconds()}"
                         }
 
-                        Spacer(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(6.dp)
-                                .background(color = MaterialTheme.colorScheme.background)
-                        )
-                        LapItem(
-                            indexText = "+",
-                            indexColor = MaterialTheme.colorScheme.onBackground,
-                            elapsedTime = elapsedTime,
-                            delta = currentDelta
-                        )
+                                .animateItem(
+                                    fadeInSpec = tween(durationMillis = 300),
+                                    placementSpec = tween(durationMillis = 300),
+                                    fadeOutSpec = tween(durationMillis = 300)
+                                )
+                        ) {
+                            Spacer(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .background(color = MaterialTheme.colorScheme.background)
+                            )
+                            LapItem(
+                                indexText = "+",
+                                indexColor = MaterialTheme.colorScheme.onBackground,
+                                elapsedTime = elapsedTime,
+                                delta = currentDelta
+                            )
+                        }
                     }
                 }
                 items(
@@ -223,9 +233,9 @@ fun StopwatchScreen(
                                 .height(6.dp)
                                 .background(color = MaterialTheme.colorScheme.background)
                                 .animateItem(
-                                    fadeInSpec = tween(durationMillis = 250),
-                                    placementSpec = tween(durationMillis = 250),
-                                    fadeOutSpec = tween(durationMillis = 250)
+                                    fadeInSpec = tween(durationMillis = 300),
+                                    placementSpec = tween(durationMillis = 300),
+                                    fadeOutSpec = tween(durationMillis = 300)
                                 )
                         )
                     }
