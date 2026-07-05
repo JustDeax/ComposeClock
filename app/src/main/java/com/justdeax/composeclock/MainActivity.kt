@@ -65,9 +65,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.data.DataStoreManager
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.PageData
+import com.justdeax.composeclock.stopwatch.StopwatchScreen
 import com.justdeax.composeclock.stopwatch.StopwatchViewModel
 import com.justdeax.composeclock.ui.page.Alarm
-import com.justdeax.composeclock.ui.page.Stopwatch
 import com.justdeax.composeclock.ui.page.Timer
 import com.justdeax.composeclock.ui.page.WorldClock
 import com.justdeax.composeclock.ui.theme.AppTheme
@@ -122,7 +122,7 @@ class MainActivity : ComponentActivity() {
 
     private fun setupInitialPage() {
         initialPage = if (intent == null) {
-            Page.Alarm
+            Page.Stopwatch
         } else {
             when (intent.action) {
                 Page.Alarm.name -> Page.Alarm
@@ -335,7 +335,7 @@ class MainActivity : ComponentActivity() {
                             when (Page.entries[i]) {
                                 Page.Alarm -> Alarm()
                                 Page.Timer -> Timer()
-                                Page.Stopwatch -> Stopwatch(
+                                Page.Stopwatch -> StopwatchScreen(
                                     elapsedTime = elapsedTime,
                                     isStarted = isStarted,
                                     isRunning = isRunning,
