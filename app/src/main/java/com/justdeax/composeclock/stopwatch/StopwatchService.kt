@@ -43,12 +43,17 @@ class StopwatchService : Service() {
     private lateinit var intentStop: PendingIntent
     private lateinit var intentAddLap: PendingIntent
 
-    private var elapsedTimeBeforePause = 0L
-    private var startTimeStamp = 0L
-    private var previousSecond = 0L
+    private val flag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    else
+        PendingIntent.FLAG_UPDATE_CURRENT
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var job: Job? = null
+
+    private var elapsedTimeBeforePause = 0L
+    private var startTimeStamp = 0L
+    private var previousSecond = 0L
 
     private val _isStarted = MutableStateFlow(false)
     val isStarted = _isStarted.asStateFlow()
@@ -62,10 +67,7 @@ class StopwatchService : Service() {
     private val _laps = MutableStateFlow<List<Lap>>(emptyList())
     val laps = _laps.asStateFlow()
 
-    private val flag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    else
-        PendingIntent.FLAG_UPDATE_CURRENT
+    var isNotificationMode = true
 
     override fun onCreate() {
         super.onCreate()
@@ -87,13 +89,6 @@ class StopwatchService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         scope.cancel()
-    }
-
-    private var isNotificationMode = true
-
-    fun setNotificationMode(enabled: Boolean) {
-        if (_isStarted.value) return
-        isNotificationMode = enabled
     }
 
     private fun createPendingIntentService(code: Int, action: StopwatchAction) =
@@ -158,13 +153,7 @@ class StopwatchService : Service() {
         notificationManager.notify(NOTIFICATION_ID, getNotification(timeText))
     }
 
-    fun startResume() {
-        if (_isRunning.value) return
-
-        _isStarted.value = true
-        _isRunning.value = true
-        startTimeStamp = System.currentTimeMillis()
-
+    private fun startStopwatchLoop() {
         job?.cancel()
         job = scope.launch {
             while (_isRunning.value) {
@@ -181,6 +170,45 @@ class StopwatchService : Service() {
                 delay(10.milliseconds)
             }
         }
+    }
+
+    fun saveStopwatchState(): StopwatchState {
+        return StopwatchState(
+            elapsedTimeBeforePause,
+            startTimeStamp,
+            _isRunning.value
+        )
+    }
+
+    fun restoreStopwatchState(stopwatchState: StopwatchState, laps: List<Lap>) {
+        isNotificationMode = false
+
+        if (stopwatchState.startTimeStamp == 0L) return
+
+        _isStarted.value = true
+        _isRunning.value = stopwatchState.isRunning
+
+        elapsedTimeBeforePause = stopwatchState.elapsedTimeBeforePause
+        startTimeStamp = if (_isRunning.value)
+            stopwatchState.startTimeStamp
+        else
+            System.currentTimeMillis()
+        _elapsedTime.value = System.currentTimeMillis() - startTimeStamp + elapsedTimeBeforePause
+        _laps.value = laps
+
+        if (_isRunning.value) {
+            startStopwatchLoop()
+        }
+    }
+
+    fun startResume() {
+        if (_isRunning.value) return
+
+        _isStarted.value = true
+        _isRunning.value = true
+        startTimeStamp = System.currentTimeMillis()
+
+        startStopwatchLoop()
 
         if (isNotificationMode) {
             val timeText = TimeF(_elapsedTime.value).toSecondsFull()
@@ -221,8 +249,10 @@ class StopwatchService : Service() {
         previousSecond = 0L
         _laps.value = emptyList()
 
-        scope.coroutineContext.cancelChildren()
-        stopForeground(STOP_FOREGROUND_REMOVE)
+        if (isNotificationMode) {
+            scope.coroutineContext.cancelChildren()
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        }
     }
 
     fun addLap() {

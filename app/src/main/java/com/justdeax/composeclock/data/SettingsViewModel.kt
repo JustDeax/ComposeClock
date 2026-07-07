@@ -1,8 +1,13 @@
 package com.justdeax.composeclock.data
 
 import android.app.Application
+import android.content.Intent
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val dataStoreManager = (application as App).dataStoreManager
@@ -13,12 +18,41 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val appScreenAlwaysOn = dataStoreManager.appScreenAlwaysOn
 
     val swNotificationMode = dataStoreManager.swNotificationMode
-    val swTapOnClock = dataStoreManager.swTapOnClock
+    val swTimeClickAction = dataStoreManager.swTimeClickAction
 
     val swElapsedTimeBeforePause = dataStoreManager.swElapsedTimeBeforePause
     val swStartTimeStamp = dataStoreManager.swStartTimeStamp
     val swIsRunning = dataStoreManager.swIsRunning
-    val swLaps = dataStoreManager.swLaps
+    val swLaps = dataStoreManager.swLapsJson
     val swNotificationModeFirstTime = dataStoreManager.swNotificationModeFirstTime
     val swNotifyHoldStartButtonFirstTime = dataStoreManager.swNotifyHoldStartButtonFirstTime
+
+    fun <T> set(item: PreferenceItem<T>, value: T) {
+        viewModelScope.launch {
+            item.set(value)
+        }
+    }
+
+    var isReady = mutableStateOf(false)
+        private set
+
+    var mainInitialPage: Page = Page.Alarm
+        private set
+
+    fun mainSetupInitialPage(intent: Intent?) {
+        if (isReady.value) return
+
+        val pageFromIntent = Page.entries.find { it.name == intent?.action }
+
+        if (pageFromIntent == null) {
+            viewModelScope.launch {
+                val pageIndex = appFirstPage.flow.first()
+                mainInitialPage = Page.entries[pageIndex]
+                isReady.value = true
+            }
+        } else {
+            mainInitialPage = pageFromIntent
+            isReady.value = true
+        }
+    }
 }

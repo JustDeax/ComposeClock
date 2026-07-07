@@ -10,16 +10,36 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
+import com.justdeax.composeclock.App
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class StopwatchViewModel(application: Application) : AndroidViewModel(application) {
     private val _serviceInstance = MutableStateFlow<StopwatchService?>(null)
+
+    private val serviceState get() = _serviceInstance.value ?: StopwatchService()
+
+    private val serviceConnection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+            _serviceInstance.value = (service as StopwatchService.LocalBinder).getService()
+
+            restoreStopwatchState()
+        }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            _serviceInstance.value = null
+        }
+    }
 
     val elapsedTime = _serviceInstance.flatMapLatest { service ->
         service?.elapsedTime ?: flowOf(0L)
@@ -37,19 +57,58 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
         service?.laps ?: flowOf(emptyList())
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    private val serviceConnection = object : ServiceConnection {
-        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
-            _serviceInstance.value = (service as StopwatchService.LocalBinder).getService()
-        }
-
-        override fun onServiceDisconnected(name: ComponentName?) {
-            _serviceInstance.value = null
-        }
-    }
-
     init {
         val intent = Intent(application, StopwatchService::class.java)
         application.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
+    }
+
+    private val dataStoreManager = (application as App).dataStoreManager
+
+    private fun saveStopwatchState() {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (!serviceState.isNotificationMode) {
+                val stopwatchState = serviceState.saveStopwatchState()
+                dataStoreManager.swElapsedTimeBeforePause.set(stopwatchState.elapsedTimeBeforePause)
+                dataStoreManager.swStartTimeStamp.set(stopwatchState.startTimeStamp)
+                dataStoreManager.swIsRunning.set(stopwatchState.isRunning)
+            }
+        }
+    }
+
+    private fun saveLaps() {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (!serviceState.isNotificationMode) {
+                dataStoreManager.swLapsJson.set(Json.encodeToString(laps.value))
+            }
+        }
+    }
+
+    private fun restoreStopwatchState() {
+        viewModelScope.launch {
+            if (!dataStoreManager.swNotificationMode.flow.first()) {
+                val stopwatchState = StopwatchState(
+                    dataStoreManager.swElapsedTimeBeforePause.flow.first(),
+                    dataStoreManager.swStartTimeStamp.flow.first(),
+                    dataStoreManager.swIsRunning.flow.first()
+                )
+                val lapsJson = dataStoreManager.swLapsJson.flow.first()
+                val laps =
+                    if (lapsJson == "") emptyList() else Json.decodeFromString<List<Lap>>(lapsJson)
+
+                serviceState.restoreStopwatchState(stopwatchState, laps)
+            }
+        }
+    }
+
+    private fun resetStopwatchState() {
+        viewModelScope.launch {
+            if (!serviceState.isNotificationMode) {
+                dataStoreManager.swElapsedTimeBeforePause.reset()
+                dataStoreManager.swStartTimeStamp.reset()
+                dataStoreManager.swIsRunning.reset()
+                dataStoreManager.swLapsJson.reset()
+            }
+        }
     }
 
     fun startResume(notificationMode: Boolean) {
@@ -58,25 +117,27 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
                 it.action = StopwatchAction.START_RESUME.name
             }
             ContextCompat.startForegroundService(application, intent)
-        } else {
-            // saveStartTimeToDataStore()
         }
-        _serviceInstance.value?.setNotificationMode(notificationMode)
-        _serviceInstance.value?.startResume()
+        serviceState.isNotificationMode = notificationMode
+        serviceState.startResume()
+        saveStopwatchState()
     }
 
     fun pause() {
-        _serviceInstance.value?.pause()
+        serviceState.pause()
+        saveStopwatchState()
     }
 
     fun reset() {
-        _serviceInstance.value?.reset()
+        serviceState.reset()
+        resetStopwatchState()
         val intent = Intent(application, StopwatchService::class.java)
         application.stopService(intent)
     }
 
     fun addLap() {
-        _serviceInstance.value?.addLap()
+        serviceState.addLap()
+        saveLaps()
     }
 
     override fun onCleared() {

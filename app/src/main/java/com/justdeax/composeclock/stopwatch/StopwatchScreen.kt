@@ -9,6 +9,7 @@ import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,7 +29,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,6 +50,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.TimeF
 import kotlinx.coroutines.delay
@@ -65,7 +66,8 @@ fun StopwatchScreen(
     startResume: () -> Unit,
     pause: () -> Unit,
     reset: () -> Unit,
-    addLap: () -> Unit
+    addLap: () -> Unit,
+    timeClickAction: Int
 ) {
     val timeF = remember(elapsedTime) { TimeF(elapsedTime) }
     val hoursText = remember(timeF) { if (timeF.hours != 0L) timeF.cutToHours() else null }
@@ -124,13 +126,24 @@ fun StopwatchScreen(
                     fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.outline,
                     modifier = Modifier
-                        .padding(8.dp)
+                        .padding(top = 8.dp)
                         .alpha(blinkAnimation)
                 )
             Row(
                 modifier = Modifier
                     .padding(8.dp)
                     .alpha(blinkAnimation)
+                    .clickable {
+                        if (isRunning) {
+                            when (timeClickAction) {
+                                0 -> pause()
+                                1 -> reset()
+                                2 -> addLap()
+                            }
+                        } else {
+                            startResume()
+                        }
+                    }
             ) {
                 BoxWithConstraints(modifier = Modifier.weight(1f)) {
                     val density = LocalDensity.current
@@ -304,42 +317,6 @@ fun StopwatchScreen(
     }
 }
 
-@Preview
-@Composable
-fun StopwatchScreenPreview() {
-    AppTheme(darkTheme = true) {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        start = 8.dp,
-                        top = innerPadding.calculateTopPadding(),
-                        end = 8.dp,
-                        bottom = innerPadding.calculateBottomPadding()
-                    )
-            ) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer
-                ) {
-                    StopwatchScreen(
-                        elapsedTime = 0,
-                        isStarted = true,
-                        isRunning = true,
-                        laps = emptyList(),
-                        startResume = { },
-                        pause = { },
-                        reset = { },
-                        addLap = { },
-                    )
-                }
-            }
-        }
-    }
-}
-
 @Composable
 fun LapItem(indexText: String, indexColor: Color, elapsedTime: Long, delta: String) {
     val timeText = remember(elapsedTime) {
@@ -381,5 +358,27 @@ fun LapItem(indexText: String, indexColor: Color, elapsedTime: Long, delta: Stri
             color = MaterialTheme.colorScheme.onSecondaryContainer,
             textAlign = TextAlign.End,
         )
+    }
+}
+
+@Preview
+@Composable
+fun StopwatchScreenPreview() {
+    AppTheme(0) {
+        Scaffold { innerPadding ->
+            FloatingPage(innerPadding) {
+                StopwatchScreen(
+                    elapsedTime = 0,
+                    isStarted = true,
+                    isRunning = true,
+                    laps = emptyList(),
+                    startResume = { },
+                    pause = { },
+                    reset = { },
+                    addLap = { },
+                    timeClickAction = 0
+                )
+            }
+        }
     }
 }

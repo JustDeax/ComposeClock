@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,33 +62,25 @@ fun RowScope.FloatingNavigationBarItem(
 }
 
 @Composable
-fun FloatingHorizontalPager(
-    pagerState: PagerState,
+fun FloatingPage(
     innerPadding: PaddingValues,
-    contentPage: @Composable (Int) -> Unit
+    content: @Composable () -> Unit
 ) {
-    HorizontalPager(
-        state = pagerState,
-        userScrollEnabled = false,
-        modifier = Modifier.fillMaxSize()
-    ) { i ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(
-                    start = 8.dp,
-                    top = innerPadding.calculateTopPadding(),
-                    end = 8.dp,
-                    bottom = innerPadding.calculateBottomPadding()
-                )
-        ) {
-            Surface(
-                modifier = Modifier.fillMaxSize(),
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer
-            ) {
-                contentPage(i)
-            }
-        }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(
+                start = 8.dp,
+                top = innerPadding.calculateTopPadding(),
+                end = 8.dp,
+                bottom = innerPadding.calculateBottomPadding()
+            )
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            content = content
+        )
     }
 }
