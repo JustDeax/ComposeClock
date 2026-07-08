@@ -13,17 +13,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val dataStoreManager = (application as App).dataStoreManager
 
     val appThemeMode = dataStoreManager.appThemeMode
-    val appFirstPage = dataStoreManager.appFirstPage
-    val appVibrationMode = dataStoreManager.appVibrationMode
+    val appStartPage = dataStoreManager.appStartPage
     val appScreenAlwaysOn = dataStoreManager.appScreenAlwaysOn
 
     val swNotificationMode = dataStoreManager.swNotificationMode
+    val swVibrationMode = dataStoreManager.swVibrationMode
     val swTimeClickAction = dataStoreManager.swTimeClickAction
 
-    val swElapsedTimeBeforePause = dataStoreManager.swElapsedTimeBeforePause
-    val swStartTimeStamp = dataStoreManager.swStartTimeStamp
-    val swIsRunning = dataStoreManager.swIsRunning
-    val swLaps = dataStoreManager.swLapsJson
     val swNotificationModeFirstTime = dataStoreManager.swNotificationModeFirstTime
     val swNotifyHoldStartButtonFirstTime = dataStoreManager.swNotifyHoldStartButtonFirstTime
 
@@ -46,7 +42,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
         if (pageFromIntent == null) {
             viewModelScope.launch {
-                val pageIndex = appFirstPage.flow.first()
+                val pageIndex = appStartPage.flow.first()
                 mainInitialPage = Page.entries[pageIndex]
                 isReady.value = true
             }

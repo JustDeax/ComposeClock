@@ -1,100 +1,75 @@
 package com.justdeax.composeclock
 
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.data.Page
-import com.justdeax.composeclock.data.SettingsPage
-import com.justdeax.composeclock.data.SettingsPageData
 import com.justdeax.composeclock.data.SettingsViewModel
 import com.justdeax.composeclock.ui.AnimatedTitle
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
-import com.justdeax.composeclock.ui.FloatingBottomBar
 import com.justdeax.composeclock.ui.FloatingDropdownMenu
 import com.justdeax.composeclock.ui.FloatingDropdownMenuItem
-import com.justdeax.composeclock.ui.FloatingNavigationBarItem
 import com.justdeax.composeclock.ui.FloatingPage
+import com.justdeax.composeclock.ui.FloatingSpacer
+import com.justdeax.composeclock.ui.SettingsRowExtended
+import com.justdeax.composeclock.ui.dialog.RadioDialog
 import com.justdeax.composeclock.ui.theme.AppTheme
+import com.justdeax.composeclock.util.StringGenerator
 import com.justdeax.composeclock.util.requestNotificationPermission
-import kotlinx.coroutines.launch
 
 class SettingsActivity : ComponentActivity() {
     private val settingsViewModel: SettingsViewModel by viewModels()
-    var initialSettingsPage = SettingsPage.General
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         requestNotificationPermission()
-        setupInitialPage()
         setContent {
             SettingsScreen(
                 settingsViewModel,
-                initialSettingsPage,
             )
-        }
-    }
-
-    private fun setupInitialPage() {
-        initialSettingsPage = when (intent.action) {
-            SettingsPage.Alarm.name -> SettingsPage.Alarm
-            SettingsPage.Timer.name -> SettingsPage.Timer
-            SettingsPage.Stopwatch.name -> SettingsPage.Stopwatch
-            SettingsPage.WorldClock.name -> SettingsPage.WorldClock
-            else -> SettingsPage.General
         }
     }
 
     @Composable
-    fun SettingsScreen(
-        settings: SettingsViewModel,
-        initialSettingsPage: SettingsPage
-    ) {
-        val scope = rememberCoroutineScope()
-        val bottomAppBarItems = remember {
-            listOf(
-                SettingsPageData(SettingsPage.General, "General", R.drawable.round_settings_24),
-                SettingsPageData(SettingsPage.Alarm, "Alarm", R.drawable.round_alarm_24),
-                SettingsPageData(SettingsPage.Timer, "Timer", R.drawable.round_timer_24),
-                SettingsPageData(
-                    SettingsPage.Stopwatch, "Stopwatch", R.drawable.round_timelapse_24
-                ),
-                SettingsPageData(SettingsPage.WorldClock, "World Clock", R.drawable.round_map_24)
-            )
-        }
-        val pagerState = rememberPagerState(
-            pageCount = { Page.entries.size },
-            initialPage = initialSettingsPage.ordinal
-        )
+    fun SettingsScreen(settings: SettingsViewModel) {
         var showTopAppBarMenu by remember { mutableStateOf(false) }
+        var showAppThemeModeDialog by remember { mutableStateOf(false) }
+        var showAppStartPage by remember { mutableStateOf(false) }
+        var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
 
         val appThemeMode by settings.appThemeMode.flow.collectAsStateWithLifecycle(
             initialValue = 0
         )
-        val appFirstPage by settings.appFirstPage.flow.collectAsStateWithLifecycle(
-            initialValue = false
+        val appStartPage by settings.appStartPage.flow.collectAsStateWithLifecycle(
+            initialValue = 0
         )
-        val appVibrationMode by settings.appVibrationMode.flow.collectAsStateWithLifecycle(
+        val swVibrationMode by settings.swVibrationMode.flow.collectAsStateWithLifecycle(
             initialValue = false
         )
         val appScreenAlwaysOn by settings.appScreenAlwaysOn.flow.collectAsStateWithLifecycle(
@@ -108,18 +83,16 @@ class SettingsActivity : ComponentActivity() {
             initialValue = 0
         )
 
+        val configuration = LocalConfiguration.current
+        val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+
         AppTheme(appThemeMode) {
             Scaffold(
                 topBar = {
                     @OptIn(ExperimentalMaterial3Api::class)
                     TopAppBar(
                         title = {
-                            val settingsPageTitle =
-                                SettingsPage.entries[pagerState.currentPage].name
-
-                            val finalTitle = "Settings > $settingsPageTitle"
-
-                            AnimatedTitle(finalTitle)
+                            AnimatedTitle("Settings")
                         },
                         actions = {
                             ExpandDropdownMenu {
@@ -150,40 +123,176 @@ class SettingsActivity : ComponentActivity() {
                         }
                     )
                 },
-                bottomBar = {
-                    FloatingBottomBar {
-                        bottomAppBarItems.forEach { i ->
-                            FloatingNavigationBarItem(
-                                currentPage = pagerState.currentPage,
-                                pageOrdinal = i.page.ordinal,
-                                title = i.title,
-                                idResource = i.idResource,
-                            ) {
-                                scope.launch {
-                                    pagerState.animateScrollToPage(i.page.ordinal)
+            ) { innerPadding ->
+                FloatingPage(innerPadding) {
+                    Column(Modifier.fillMaxSize()) {
+                        Text(
+                            text = "General",
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+
+                        SettingsRowExtended {
+                            Text(
+                                text = "Theme",
+                                style = MaterialTheme.typography.titleLarge
+                            )
+
+                            ElevatedButton(onClick = {
+                                showAppThemeModeDialog = true
+                            }) {
+                                Text(
+                                    text = StringGenerator.appThemeModeStringArray[appThemeMode],
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+                        }
+
+                        FloatingSpacer()
+
+                        SettingsRowExtended {
+                            Text(
+                                text = "Start page",
+                                style = MaterialTheme.typography.titleLarge
+                            )
+
+                            ElevatedButton(onClick = {
+                                showAppStartPage = true
+                            }) {
+                                Text(
+                                    text = Page.entries[appStartPage].name,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+                        }
+
+                        FloatingSpacer()
+
+                        SettingsRowExtended {
+                            Text(
+                                text = "Screen Always On",
+                                style = MaterialTheme.typography.titleLarge
+                            )
+
+                            Switch(
+                                checked = appScreenAlwaysOn,
+                                onCheckedChange = { enable ->
+                                    settings.set(settings.appScreenAlwaysOn, enable)
                                 }
+                            )
+                        }
+
+                        FloatingSpacer()
+
+                        Text(
+                            text = "Stopwatch",
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+
+                        SettingsRowExtended {
+                            Text(
+                                text = "Notification",
+                                style = MaterialTheme.typography.titleLarge
+                            )
+
+                            Switch(
+                                checked = swNotificationMode,
+                                onCheckedChange = { enable ->
+                                    settings.set(settings.swNotificationMode, enable)
+                                }
+                            )
+                        }
+
+                        FloatingSpacer()
+
+                        SettingsRowExtended {
+                            Text(
+                                text = "Vibration",
+                                style = MaterialTheme.typography.titleLarge
+                            )
+
+                            Switch(
+                                checked = swVibrationMode,
+                                onCheckedChange = { enable ->
+                                    settings.set(settings.swVibrationMode, enable)
+                                }
+                            )
+                        }
+
+                        FloatingSpacer()
+
+                        SettingsRowExtended {
+                            Text(
+                                text = "Time Click Action",
+                                style = MaterialTheme.typography.titleLarge
+                            )
+                            ElevatedButton(onClick = {
+                                showSwTimeClickActionDialog = true
+                            }) {
+                                if (swTimeClickAction != 0) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.round_play_arrow_24),
+                                        contentDescription = null
+                                    )
+                                }
+                                Icon(
+                                    painter = painterResource(
+                                        StringGenerator.swTimeClickActionId(swTimeClickAction)
+                                    ),
+                                    contentDescription = null
+                                )
                             }
                         }
                     }
                 }
-            ) { innerPadding ->
-                HorizontalPager(
-                    state = pagerState,
-                    userScrollEnabled = false,
-                    modifier = Modifier.fillMaxSize()
-                ) { i ->
-                    FloatingPage(innerPadding) {
-                        when (SettingsPage.entries[i]) {
-                            SettingsPage.General -> {
 
-                            }
-
-                            SettingsPage.Alarm -> {}
-                            SettingsPage.Timer -> {}
-                            SettingsPage.Stopwatch -> {}
-                            SettingsPage.WorldClock -> {}
+                if (showAppThemeModeDialog) {
+                    RadioDialog(
+                        title = "Theme",
+                        desc = "",
+                        isPortrait = isPortrait,
+                        defaultIndex = appThemeMode,
+                        options = StringGenerator.appThemeModeStringArray,
+                        onDismiss = { showAppThemeModeDialog = false },
+                        confirmText = "Apply",
+                        onConfirm = { i ->
+                            settings.set(settings.appThemeMode, i)
+                            showAppThemeModeDialog = false
                         }
-                    }
+                    )
+                }
+
+                if (showAppStartPage) {
+                    RadioDialog(
+                        title = "Choose app start page",
+                        desc = "",
+                        isPortrait = isPortrait,
+                        defaultIndex = appStartPage,
+                        options = StringGenerator.appStartPageStringArray,
+                        onDismiss = { showAppStartPage = false },
+                        confirmText = "Apply",
+                        onConfirm = { i ->
+                            settings.set(settings.appStartPage, i)
+                            showAppStartPage = false
+                        }
+                    )
+                }
+
+                if (showSwTimeClickActionDialog) {
+                    RadioDialog(
+                        title = "Change Time Click Action",
+                        desc = "You can choose whats action will be use if you click on time",
+                        isPortrait = isPortrait,
+                        defaultIndex = swTimeClickAction,
+                        options = StringGenerator.swTimeClickActionStringArray,
+                        onDismiss = { showSwTimeClickActionDialog = false },
+                        confirmText = "Apply",
+                        onConfirm = { i ->
+                            settings.set(settings.swTimeClickAction, i)
+                            showSwTimeClickActionDialog = false
+                        }
+                    )
                 }
             }
         }

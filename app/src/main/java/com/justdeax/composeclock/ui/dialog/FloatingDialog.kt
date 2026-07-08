@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.DialogProperties
 
 @Composable
-fun BaseDialog(
+fun FloatingDialog(
     isPortrait: Boolean,
     title: @Composable (() -> Unit)?,
     text: @Composable (() -> Unit)?,

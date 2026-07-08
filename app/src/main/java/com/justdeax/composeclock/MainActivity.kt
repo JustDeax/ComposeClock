@@ -3,17 +3,18 @@ package com.justdeax.composeclock
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -26,20 +27,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.PageData
 import com.justdeax.composeclock.data.SettingsViewModel
-import com.justdeax.composeclock.pageTemp.Alarm
-import com.justdeax.composeclock.pageTemp.Timer
-import com.justdeax.composeclock.pageTemp.WorldClock
 import com.justdeax.composeclock.stopwatch.StopwatchScreen
 import com.justdeax.composeclock.stopwatch.StopwatchViewModel
+import com.justdeax.composeclock.timer.TimerScreen
 import com.justdeax.composeclock.ui.AnimatedTitle
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
 import com.justdeax.composeclock.ui.FloatingBottomBar
@@ -49,6 +48,7 @@ import com.justdeax.composeclock.ui.FloatingNavigationBarItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.dialog.RadioDialog
 import com.justdeax.composeclock.ui.theme.AppTheme
+import com.justdeax.composeclock.util.StringGenerator
 import com.justdeax.composeclock.util.requestNotificationPermission
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -106,7 +106,13 @@ class MainActivity : ComponentActivity() {
         val appThemeMode by settings.appThemeMode.flow.collectAsStateWithLifecycle(
             initialValue = 0
         )
+        val appScreenAlwaysOn by settings.appScreenAlwaysOn.flow.collectAsStateWithLifecycle(
+            initialValue = false
+        )
         val swNotificationMode by settings.swNotificationMode.flow.collectAsStateWithLifecycle(
+            initialValue = false
+        )
+        val swVibrationMode by settings.swVibrationMode.flow.collectAsStateWithLifecycle(
             initialValue = false
         )
         val swTimeClickAction by settings.swTimeClickAction.flow.collectAsStateWithLifecycle(
@@ -127,17 +133,13 @@ class MainActivity : ComponentActivity() {
                 showMainTitle = false
             }
         }
-
-//        LaunchedEffect(autoStartEnabled) {
-//            autoStartEnabledNow = autoStartEnabled
-//        }
-//        LaunchedEffect(lockAwakeEnabled) {
-//            val keepScreenOn = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-//            if (lockAwakeEnabled)
-//                window.addFlags(keepScreenOn)
-//            else
-//                window.clearFlags(keepScreenOn)
-//        }
+        LaunchedEffect(appScreenAlwaysOn) {
+            val keepScreenOn = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            if (appScreenAlwaysOn)
+                window.addFlags(keepScreenOn)
+            else
+                window.clearFlags(keepScreenOn)
+        }
 
         AppTheme(appThemeMode) {
             Scaffold(
@@ -178,19 +180,17 @@ class MainActivity : ComponentActivity() {
                                     Page.Stopwatch -> {
                                         FloatingDropdownMenuItem(
                                             text = {
-                                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    Text(text = "Notification")
-                                                    Spacer(modifier = Modifier.width(10.dp))
-                                                    Switch(
-                                                        checked = swNotificationMode,
-                                                        onCheckedChange = { enable ->
-                                                            settings.set(
-                                                                settings.swNotificationMode,
-                                                                enable
-                                                            )
-                                                        }
-                                                    )
-                                                }
+                                                Text(text = "Notification")
+                                                Spacer(Modifier.width(12.dp))
+                                                Switch(
+                                                    checked = swNotificationMode,
+                                                    onCheckedChange = { enable ->
+                                                        settings.set(
+                                                            settings.swNotificationMode,
+                                                            enable
+                                                        )
+                                                    }
+                                                )
                                             },
                                             idResource = R.drawable.round_notifications_24,
                                         ) {
@@ -202,13 +202,46 @@ class MainActivity : ComponentActivity() {
                                         }
                                         FloatingDropdownMenuItem(
                                             text = {
-                                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    Text(text = "Time Click Action")
-                                                    Spacer(modifier = Modifier.width(10.dp))
-                                                    Text(
-                                                        text = "$swTimeClickAction"
+                                                Text(text = "Vibration")
+                                                Spacer(Modifier.width(12.dp))
+                                                Switch(
+                                                    checked = swVibrationMode,
+                                                    onCheckedChange = { enable ->
+                                                        settings.set(
+                                                            settings.swVibrationMode,
+                                                            enable
+                                                        )
+                                                    }
+                                                )
+                                            },
+                                            idResource = R.drawable.round_vibration_24,
+                                        ) {
+                                            settings.set(
+                                                settings.swVibrationMode,
+                                                !swVibrationMode
+                                            )
+                                            showTopAppBarMenu = false
+                                        }
+                                        FloatingDropdownMenuItem(
+                                            text = {
+                                                Text(text = "Time Click Action")
+                                                Spacer(Modifier.width(12.dp))
+                                                if (swTimeClickAction != 0) {
+                                                    Icon(
+                                                        painter = painterResource(R.drawable.round_play_arrow_24),
+                                                        contentDescription = null
                                                     )
+                                                } else {
+                                                    Spacer(Modifier.width(24.dp))
                                                 }
+                                                Icon(
+                                                    painter = painterResource(
+                                                        StringGenerator.swTimeClickActionId(
+                                                            swTimeClickAction
+                                                        )
+                                                    ),
+                                                    contentDescription = null
+                                                )
                                             },
                                             idResource = R.drawable.round_radio_button_checked_24,
                                         ) {
@@ -257,8 +290,11 @@ class MainActivity : ComponentActivity() {
                 ) { i ->
                     FloatingPage(innerPadding) {
                         when (Page.entries[i]) {
-                            Page.Alarm -> Alarm()
-                            Page.Timer -> Timer()
+                            Page.Alarm -> {
+
+                            }
+
+                            Page.Timer -> TimerScreen()
                             Page.Stopwatch -> StopwatchScreen(
                                 elapsedTime = swElapsedTime,
                                 isStarted = swIsStarted,
@@ -271,22 +307,20 @@ class MainActivity : ComponentActivity() {
                                 timeClickAction = swTimeClickAction
                             )
 
-                            Page.WorldClock -> WorldClock()
+                            Page.WorldClock -> {
+
+                            }
                         }
                     }
                 }
 
-                if (showSwTimeClickActionDialog)
+                if (showSwTimeClickActionDialog) {
                     RadioDialog(
                         title = "Change Time Click Action",
                         desc = "You can choose whats action will be use if you click on time",
                         isPortrait = isPortrait,
                         defaultIndex = swTimeClickAction,
-                        options = arrayOf(
-                            "Resume or Pause",
-                            "Resume or Stop",
-                            "Resume or Add lap"
-                        ),
+                        options = StringGenerator.swTimeClickActionStringArray,
                         onDismiss = { showSwTimeClickActionDialog = false },
                         confirmText = "Apply",
                         onConfirm = { i ->
@@ -294,6 +328,7 @@ class MainActivity : ComponentActivity() {
                             showSwTimeClickActionDialog = false
                         }
                     )
+                }
             }
         }
     }

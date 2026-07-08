@@ -8,14 +8,12 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,9 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -41,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +45,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.ui.FloatingPage
+import com.justdeax.composeclock.ui.FloatingSpacer
+import com.justdeax.composeclock.ui.StopwatchButton
+import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.TimeF
 import kotlinx.coroutines.delay
@@ -79,7 +76,6 @@ fun StopwatchScreen(
         animationSpec = keyframes { durationMillis = 250 },
         label = ""
     )
-
     val playButtonCornerAnimation by animateIntAsState(
         targetValue = if (isStarted && isRunning) 99 else 24,
         animationSpec = keyframes { durationMillis = 200 },
@@ -108,6 +104,13 @@ fun StopwatchScreen(
         1f
     }
 
+    val monospaceStyle = remember {
+        TextStyle(
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -123,7 +126,7 @@ fun StopwatchScreen(
                 Text(
                     text = hoursText,
                     fontSize = 36.sp,
-                    fontFamily = FontFamily.Monospace,
+                    style = monospaceStyle,
                     color = MaterialTheme.colorScheme.outline,
                     modifier = Modifier
                         .padding(top = 8.dp)
@@ -145,7 +148,7 @@ fun StopwatchScreen(
                         }
                     }
             ) {
-                BoxWithConstraints(modifier = Modifier.weight(1f)) {
+                BoxWithConstraints(Modifier.weight(1f)) {
                     val density = LocalDensity.current
                     val calculatedFontSize = remember(density, maxWidth, secondsText.length) {
                         val containerWidthInSp = with(density) { maxWidth.toSp() }
@@ -155,8 +158,7 @@ fun StopwatchScreen(
                     Text(
                         text = secondsText,
                         fontSize = calculatedFontSize,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
+                        style = monospaceStyle,
                         maxLines = 1,
                         softWrap = false
                     )
@@ -164,12 +166,12 @@ fun StopwatchScreen(
                 Text(
                     text = millisecondsText,
                     fontSize = 40.sp,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
+                    style = monospaceStyle,
                     maxLines = 1,
                     modifier = Modifier.align(Alignment.Bottom)
                 )
             }
+
             val heightAnimation by animateFloatAsState(
                 targetValue = if (laps.isEmpty()) 0f else 1f,
                 animationSpec = tween(500),
@@ -190,18 +192,9 @@ fun StopwatchScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .animateItem(
-                                    fadeInSpec = tween(durationMillis = 300),
-                                    placementSpec = tween(durationMillis = 300),
-                                    fadeOutSpec = tween(durationMillis = 300)
-                                )
+                                .then(animateLazyItem())
                         ) {
-                            Spacer(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .background(color = MaterialTheme.colorScheme.background)
-                            )
+                            FloatingSpacer()
                             LapItem(
                                 indexText = "+",
                                 indexColor = MaterialTheme.colorScheme.onBackground,
@@ -218,18 +211,9 @@ fun StopwatchScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .animateItem(
-                                fadeInSpec = tween(durationMillis = 300),
-                                placementSpec = tween(durationMillis = 300),
-                                fadeOutSpec = tween(durationMillis = 300)
-                            )
+                            .then(animateLazyItem())
                     ) {
-                        Spacer(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .background(color = MaterialTheme.colorScheme.background)
-                        )
+                        FloatingSpacer()
                         LapItem(
                             indexText = lap.index.toString(),
                             indexColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -240,17 +224,7 @@ fun StopwatchScreen(
                 }
                 if (laps.isNotEmpty()) {
                     item(key = 0) {
-                        Spacer(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .background(color = MaterialTheme.colorScheme.background)
-                                .animateItem(
-                                    fadeInSpec = tween(durationMillis = 300),
-                                    placementSpec = tween(durationMillis = 300),
-                                    fadeOutSpec = tween(durationMillis = 300)
-                                )
-                        )
+                        FloatingSpacer(animateLazyItem())
                     }
                 }
             }
@@ -262,36 +236,23 @@ fun StopwatchScreen(
                 .height(100.dp)
                 .align(Alignment.BottomCenter)
         ) {
-            Button(
+            StopwatchButton(
                 onClick = reset,
-                modifier = Modifier
-                    .width(additionalButtonSizeAnimation.dp)
-                    .fillMaxHeight()
-                    .padding(8.dp),
-                shape = RoundedCornerShape(99.dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.round_stop_24),
-                    contentDescription = null
-                )
-            }
-            Button(
+                modifier = Modifier.width(additionalButtonSizeAnimation.dp),
+                roundedCorner = 99.dp,
+                idResource = R.drawable.round_stop_24,
+                description = null
+            )
+            StopwatchButton(
                 onClick = if (isRunning && isStarted) pause else startResume,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .padding(8.dp),
-                shape = RoundedCornerShape(playButtonCornerAnimation.dp)
-            ) {
-                Icon(
-                    painter = painterResource(
-                        if (isRunning) R.drawable.round_pause_24
-                        else R.drawable.round_play_arrow_24
-                    ),
-                    contentDescription = null
-                )
-            }
-            Button(
+                modifier = Modifier.weight(1f),
+                roundedCorner = playButtonCornerAnimation.dp,
+                idResource =
+                    if (isRunning) R.drawable.round_pause_24
+                    else R.drawable.round_play_arrow_24,
+                description = null
+            )
+            StopwatchButton(
                 onClick = {
                     addLap()
                     if (!addLapButtonClicked) {
@@ -302,17 +263,11 @@ fun StopwatchScreen(
                         }
                     }
                 },
-                modifier = Modifier
-                    .width(additionalButtonSizeAnimation.dp)
-                    .fillMaxHeight()
-                    .padding(8.dp),
-                shape = RoundedCornerShape(addLapButtonCornerAnimation.dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.round_flag_24),
-                    contentDescription = null
-                )
-            }
+                modifier = Modifier.width(additionalButtonSizeAnimation.dp),
+                roundedCorner = addLapButtonCornerAnimation.dp,
+                idResource = R.drawable.round_flag_24,
+                description = null
+            )
         }
     }
 }
@@ -364,7 +319,7 @@ fun LapItem(indexText: String, indexColor: Color, elapsedTime: Long, delta: Stri
 @Preview
 @Composable
 fun StopwatchScreenPreview() {
-    AppTheme(0) {
+    AppTheme(2) {
         Scaffold { innerPadding ->
             FloatingPage(innerPadding) {
                 StopwatchScreen(

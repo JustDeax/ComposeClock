@@ -36,7 +36,7 @@ fun RadioDialog(
 ) {
     var selectedIndex by remember(defaultIndex) { mutableIntStateOf(defaultIndex) }
 
-    BaseDialog(
+    FloatingDialog(
         isPortrait = isPortrait,
         title = { Text(title) },
         text = {

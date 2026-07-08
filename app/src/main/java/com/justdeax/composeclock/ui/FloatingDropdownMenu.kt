@@ -1,18 +1,14 @@
 package com.justdeax.composeclock.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -38,12 +34,12 @@ fun FloatingDropdownMenu(
 
 @Composable
 fun FloatingDropdownMenuItem(
-    text: @Composable () -> Unit,
+    text: @Composable RowScope.() -> Unit,
     idResource: Int,
     onClick: () -> Unit
 ) {
     DropdownMenuItem(
-        text = text,
+        text = { SettingsRow(content = text) },
         leadingIcon = {
             Icon(
                 painter = painterResource(idResource),
@@ -51,18 +47,6 @@ fun FloatingDropdownMenuItem(
             )
         },
         onClick = onClick,
-    )
-}
-
-@Composable
-fun FloatingSpacer() {
-    Spacer(
-        modifier = Modifier
-            .defaultMinSize(minWidth = 200.dp)
-            .fillMaxWidth()
-            .height(5.dp)
-            .padding(horizontal = 12.dp, vertical = 2.dp)
-            .background(MaterialTheme.colorScheme.secondaryContainer)
     )
 }
 

@@ -23,23 +23,27 @@ class DataStoreManager(context: Context) {
     ) = PreferenceItem(dataStore, key, default)
 
     val appThemeMode = preference(intPreferencesKey("TM"), 0)
-    val appFirstPage = preference(intPreferencesKey("FP"), 2)
-    val appVibrationMode = preference(booleanPreferencesKey("IVM"), false)
+    val appStartPage = preference(intPreferencesKey("FP"), 2)
     val appScreenAlwaysOn = preference(booleanPreferencesKey("SAO"), false)
 
-    val alrDismissStyle = 0
-    val alrSilenceAfter = 0
-    val alrSnoozeLength = 0
-    val alrGraduallyIncreaseVolume = 0
-    val alrVolume = 0
+    //Alarm (ar)
+    val arDismissStyle = 0
+    val arSilenceAfter = 0
+    val arSnoozeLength = 0
+    val arGraduallyIncreaseVolume = 0
+    val arVolume = 0
 
+    //Timer (tm)
     val tmSound = 0
     val tmGraduallyIncreaseVolume = 0
     val tmVibrate = 0
     val tmHideAdditionalButtons = 0
 
+    //Stopwatch (sw)
     val swNotificationMode = preference(booleanPreferencesKey("SW_NM"), true)
-    val swTimeClickAction = preference(intPreferencesKey("SW_TCA"), 0)
+    val swVibrationMode = preference(booleanPreferencesKey("IVM"), false)
+    val swTimeClickAction = preference(intPreferencesKey("SW_TCA"), 1)
+
     val swElapsedTimeBeforePause = preference(longPreferencesKey("SW_ETBP"), 0L)
     val swStartTimeStamp = preference(longPreferencesKey("SW_STT"), 0L)
     val swIsRunning = preference(booleanPreferencesKey("SW_IR"), false)
@@ -48,6 +52,7 @@ class DataStoreManager(context: Context) {
     val swNotificationModeFirstTime = preference(booleanPreferencesKey("SW_NMFTD"), true)
     val swNotifyHoldStartButtonFirstTime = preference(booleanPreferencesKey("SW_LSFTD"), true)
 
+    //World Clock (wc)
     val wcStyle = 0
     val wsAutoHomeClock = 0
     val wsHomeTimeZone = 0
