@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -103,26 +102,20 @@ class MainActivity : ComponentActivity() {
         var showMainTitle by remember { mutableStateOf(true) }
         var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
 
-        val appThemeMode by settings.appThemeMode.flow.collectAsStateWithLifecycle(
-            initialValue = 0
-        )
-        val appScreenAlwaysOn by settings.appScreenAlwaysOn.flow.collectAsStateWithLifecycle(
-            initialValue = false
-        )
-        val swNotificationMode by settings.swNotificationMode.flow.collectAsStateWithLifecycle(
-            initialValue = false
-        )
-        val swVibrationMode by settings.swVibrationMode.flow.collectAsStateWithLifecycle(
-            initialValue = false
-        )
-        val swTimeClickAction by settings.swTimeClickAction.flow.collectAsStateWithLifecycle(
-            initialValue = 0
-        )
+        val appThemeMode by settings.appThemeMode.flow.collectAsStateWithLifecycle(0)
+        val appScreenAlwaysOn by settings.appScreenAlwaysOn.flow.collectAsStateWithLifecycle(false)
+        val tmNotificationMode by settings.tmNotificationMode.flow.collectAsStateWithLifecycle(false)
+        val tmSound by settings.tmSound.flow.collectAsStateWithLifecycle(false)
+        val tmGraduallyIncreaseVolume by settings.tmGraduallyIncreaseVolume.flow.collectAsStateWithLifecycle(false)
+        val tmVibrate by settings.tmVibrate.flow.collectAsStateWithLifecycle(false)
+        val swNotificationMode by settings.swNotificationMode.flow.collectAsStateWithLifecycle(false)
+        val swVibrationOnAction by settings.swVibrationOnAction.flow.collectAsStateWithLifecycle(false)
+        val swTimeClickAction by settings.swTimeClickAction.flow.collectAsStateWithLifecycle(0)
 
-        val swElapsedTime = stopwatch.elapsedTime.collectAsState().value
-        val swIsStarted = stopwatch.isStarted.collectAsState().value
-        val swIsRunning = stopwatch.isRunning.collectAsState().value
-        val swLaps = stopwatch.laps.collectAsState().value
+        val swElapsedTime by stopwatch.elapsedTime.collectAsStateWithLifecycle(0)
+        val swIsStarted by stopwatch.isStarted.collectAsStateWithLifecycle(false)
+        val swIsRunning by stopwatch.isRunning.collectAsStateWithLifecycle(false)
+        val swLaps by stopwatch.laps.collectAsStateWithLifecycle(emptyList())
 
         val configuration = LocalConfiguration.current
         val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
@@ -205,10 +198,10 @@ class MainActivity : ComponentActivity() {
                                                 Text(text = "Vibration")
                                                 Spacer(Modifier.width(12.dp))
                                                 Switch(
-                                                    checked = swVibrationMode,
+                                                    checked = swVibrationOnAction,
                                                     onCheckedChange = { enable ->
                                                         settings.set(
-                                                            settings.swVibrationMode,
+                                                            settings.swVibrationOnAction,
                                                             enable
                                                         )
                                                     }
@@ -217,8 +210,8 @@ class MainActivity : ComponentActivity() {
                                             idResource = R.drawable.round_vibration_24,
                                         ) {
                                             settings.set(
-                                                settings.swVibrationMode,
-                                                !swVibrationMode
+                                                settings.swVibrationOnAction,
+                                                !swVibrationOnAction
                                             )
                                             showTopAppBarMenu = false
                                         }
@@ -294,7 +287,9 @@ class MainActivity : ComponentActivity() {
 
                             }
 
-                            Page.Timer -> TimerScreen()
+                            Page.Timer -> TimerScreen(
+
+                            )
                             Page.Stopwatch -> StopwatchScreen(
                                 elapsedTime = swElapsedTime,
                                 isStarted = swIsStarted,

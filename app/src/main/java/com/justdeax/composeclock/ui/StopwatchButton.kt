@@ -21,9 +21,7 @@ fun StopwatchButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier
-            .fillMaxHeight()
-            .padding(8.dp),
+        modifier = modifier,
         shape = RoundedCornerShape(roundedCorner)
     ) {
         Icon(

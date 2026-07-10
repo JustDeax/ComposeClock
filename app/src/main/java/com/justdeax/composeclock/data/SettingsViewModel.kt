@@ -16,12 +16,17 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val appStartPage = dataStoreManager.appStartPage
     val appScreenAlwaysOn = dataStoreManager.appScreenAlwaysOn
 
+    val tmNotificationMode = dataStoreManager.tmNotificationMode
+    val tmSound = dataStoreManager.tmSound
+    val tmGraduallyIncreaseVolume = dataStoreManager.tmGraduallyIncreaseVolume
+    val tmVibrate = dataStoreManager.tmVibrate
+
     val swNotificationMode = dataStoreManager.swNotificationMode
-    val swVibrationMode = dataStoreManager.swVibrationMode
+    val swVibrationOnAction = dataStoreManager.swVibrationOnAction
     val swTimeClickAction = dataStoreManager.swTimeClickAction
 
-    val swNotificationModeFirstTime = dataStoreManager.swNotificationModeFirstTime
-    val swNotifyHoldStartButtonFirstTime = dataStoreManager.swNotifyHoldStartButtonFirstTime
+//    val swNotificationModeFirstTime = dataStoreManager.swNotificationModeFirstTime
+//    val swNotifyHoldStartButtonFirstTime = dataStoreManager.swNotifyHoldStartButtonFirstTime
 
     fun <T> set(item: PreferenceItem<T>, value: T) {
         viewModelScope.launch {

@@ -63,25 +63,13 @@ class SettingsActivity : ComponentActivity() {
         var showAppStartPage by remember { mutableStateOf(false) }
         var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
 
-        val appThemeMode by settings.appThemeMode.flow.collectAsStateWithLifecycle(
-            initialValue = 0
-        )
-        val appStartPage by settings.appStartPage.flow.collectAsStateWithLifecycle(
-            initialValue = 0
-        )
-        val swVibrationMode by settings.swVibrationMode.flow.collectAsStateWithLifecycle(
-            initialValue = false
-        )
-        val appScreenAlwaysOn by settings.appScreenAlwaysOn.flow.collectAsStateWithLifecycle(
-            initialValue = false
-        )
+        val appThemeMode by settings.appThemeMode.flow.collectAsStateWithLifecycle(0)
+        val appStartPage by settings.appStartPage.flow.collectAsStateWithLifecycle(0)
+        val swVibrationOnAction by settings.swVibrationOnAction.flow.collectAsStateWithLifecycle(false)
+        val appScreenAlwaysOn by settings.appScreenAlwaysOn.flow.collectAsStateWithLifecycle(false)
 
-        val swNotificationMode by settings.swNotificationMode.flow.collectAsStateWithLifecycle(
-            initialValue = false
-        )
-        val swTimeClickAction by settings.swTimeClickAction.flow.collectAsStateWithLifecycle(
-            initialValue = 0
-        )
+        val swNotificationMode by settings.swNotificationMode.flow.collectAsStateWithLifecycle(false)
+        val swTimeClickAction by settings.swTimeClickAction.flow.collectAsStateWithLifecycle(0)
 
         val configuration = LocalConfiguration.current
         val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
@@ -208,14 +196,14 @@ class SettingsActivity : ComponentActivity() {
 
                         SettingsRowExtended {
                             Text(
-                                text = "Vibration",
+                                text = "Vibration on action",
                                 style = MaterialTheme.typography.titleLarge
                             )
 
                             Switch(
-                                checked = swVibrationMode,
+                                checked = swVibrationOnAction,
                                 onCheckedChange = { enable ->
-                                    settings.set(settings.swVibrationMode, enable)
+                                    settings.set(settings.swVibrationOnAction, enable)
                                 }
                             )
                         }

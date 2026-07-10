@@ -4,6 +4,16 @@ import androidx.compose.runtime.Immutable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+data class StopwatchState(
+    val elapsedTimeBeforePause: Long,
+    val startTimeStamp: Long,
+    val isRunning: Boolean
+)
+
+enum class StopwatchAction {
+    START_RESUME, PAUSE, RESET, ADD_LAP
+}
+
 @Immutable
 @Serializable
 data class Lap(
@@ -14,13 +24,3 @@ data class Lap(
     @SerialName("deltaString")
     val deltaString: String
 )
-
-data class StopwatchState(
-    val elapsedTimeBeforePause: Long,
-    val startTimeStamp: Long,
-    val isRunning: Boolean
-)
-
-enum class StopwatchAction {
-    START_RESUME, PAUSE, RESET, ADD_LAP
-}

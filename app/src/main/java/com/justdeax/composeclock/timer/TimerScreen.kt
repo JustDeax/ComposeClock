@@ -1,27 +1,39 @@
 package com.justdeax.composeclock.timer
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -31,23 +43,54 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.FloatingPage
+import com.justdeax.composeclock.ui.StopwatchButton
 import com.justdeax.composeclock.ui.theme.AppTheme
-import com.justdeax.composeclock.util.TimerF
 
 @Composable
 fun TimerScreen(
     //append()
     //index
 ) {
-    val timerNumbers = remember { IntArray(6) }
-    val timerStringSize = remember { timerNumbers.size + 2 }
-    var index by remember { mutableIntStateOf(0) }
+    val timerText = remember { "00:00:00".toCharArray() }
+    var index by remember { mutableIntStateOf(3) }
+
+    var isStarted by remember { mutableStateOf(false) }
+    var isRunning by remember { mutableStateOf(false) }
+
+    val numberButtonSizeAnimation by animateIntAsState(
+        targetValue = if (isStarted) 0 else 380,
+        animationSpec = keyframes { durationMillis = 500 },
+        label = ""
+    )
+    val playButtonCornerAnimation by animateIntAsState(
+        targetValue = if (isStarted) 99 else 18,
+        animationSpec = keyframes { durationMillis = 200 },
+        label = ""
+    )
+    val spacerPositionAnimation by animateFloatAsState(
+        targetValue = index.toFloat(),
+        animationSpec = tween(200),
+        label = ""
+    )
+    val blinkAnimation = if (false) {
+        val infiniteTransition = rememberInfiniteTransition("")
+        infiniteTransition.animateFloat(
+            initialValue = 1f,
+            targetValue = 0.25f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1000),
+                repeatMode = RepeatMode.Reverse
+            ), label = ""
+        ).value
+    } else {
+        1f
+    }
 
     val buttonModifier = Modifier
         .size(100.dp)
         .padding(8.dp)
-
     val smallButtonModifier = Modifier
         .width(100.dp)
         .height(80.dp)
@@ -65,66 +108,98 @@ fun TimerScreen(
         fontSize = 36.sp
     )
 
-    fun append(int: Int) {
-        timerNumbers[index] = int
-        index++
-        if (index == timerNumbers.lastIndex) {
+    fun append(char: Char) {
+        timerText[index] = char
+
+        if (index == timerText.lastIndex) {
             index = 0
+        } else if (timerText[index + 1] == ':') {
+            index += 2
+        } else {
+            index++
         }
     }
 
     fun backspace() {
-        index--
-        if (index == -1) {
-            index = timerNumbers.lastIndex
+        if (index == 0) {
+            index = timerText.lastIndex
+        } else if (timerText[index - 1] == ':') {
+            index -= 2
+        } else {
+            index--
         }
-        timerNumbers[index] = 0
+
+        timerText[index] = '0'
     }
 
     fun nextField() {
-        if (index % 2 == 0) {
+        if (index == timerText.lastIndex || index == timerText.lastIndex - 1) {
+            index = 0
+        } else if (timerText[index + 1] == ':') {
             index += 2
         } else {
             index += 3
         }
     }
 
+    fun CharArray.toSeconds(): Int {
+        val a = this
+            .filter { it != ':' }
+            .map { it.digitToInt() }
+
+        val hours = a[1] * 10 + a[2]
+        val minutes = a[4] * 10 + a[5] + hours * 60
+        val seconds = a[7] * 10 + a[8] + minutes * 60
+
+        return seconds
+    }
+
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .weight(1f)
+                .padding(18.dp),
+            contentAlignment = Alignment.Center
+        ) {
             val density = LocalDensity.current
-            val calculatedFontSize = remember(density, maxWidth, timerStringSize) {
+            val calculatedFontSize = remember(density, maxWidth, timerText.size) {
                 val containerWidthInSp = with(density) { maxWidth.toSp() }
-                (containerWidthInSp.value / (timerStringSize * 0.6f)).sp
+                (containerWidthInSp.value / (timerText.size * 0.6f)).sp
             }
-            val calculatedPanelSize = remember(maxWidth) { maxWidth / timerStringSize }
+            val calculatedPanelSize = remember(maxWidth) { maxWidth / timerText.size }
 
-            Column {
+            Column(Modifier.alpha(blinkAnimation)) {
                 Text(
-                    text = TimerF(timerNumbers).toFString(),
+                    text = timerText.concatToString(),
                     fontSize = calculatedFontSize,
                     style = monospaceStyle,
                     maxLines = 1,
                     softWrap = false
                 )
 
-                Spacer(
-                    modifier = Modifier
-                        .padding(start = calculatedPanelSize * index)
-                        .width(calculatedPanelSize)
-                        .height(6.dp)
-                        .background(MaterialTheme.colorScheme.onBackground)
-                )
+                if (!isStarted) {
+                    Spacer(
+                        modifier = Modifier
+                            .padding(start = calculatedPanelSize * spacerPositionAnimation)
+                            .width(calculatedPanelSize)
+                            .height(6.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.onBackground,
+                                shape = RoundedCornerShape(99.dp)
+                            )
+                    )
+                }
             }
         }
-        Column(Modifier.padding(8.dp)) {
+        Column(Modifier.height(numberButtonSizeAnimation.dp)) {
             Row {
-                Button(
+                AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append(1)
+                        append('1')
                     }
                 ) {
                     Text(
@@ -132,10 +207,10 @@ fun TimerScreen(
                         style = bigNumber
                     )
                 }
-                Button(
+                AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append(2)
+                        append('2')
                     }
                 ) {
                     Text(
@@ -143,10 +218,10 @@ fun TimerScreen(
                         style = bigNumber
                     )
                 }
-                Button(
+                AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append(3)
+                        append('3')
                     }
                 ) {
                     Text(
@@ -157,10 +232,10 @@ fun TimerScreen(
 
             }
             Row {
-                Button(
+                AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append(4)
+                        append('4')
                     }
                 ) {
                     Text(
@@ -168,10 +243,10 @@ fun TimerScreen(
                         style = bigNumber
                     )
                 }
-                Button(
+                AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append(5)
+                        append('5')
                     }
                 ) {
                     Text(
@@ -179,10 +254,10 @@ fun TimerScreen(
                         style = bigNumber
                     )
                 }
-                Button(
+                AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append(6)
+                        append('6')
                     }
                 ) {
                     Text(
@@ -192,10 +267,10 @@ fun TimerScreen(
                 }
             }
             Row {
-                Button(
+                AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append(7)
+                        append('7')
                     }
                 ) {
                     Text(
@@ -203,10 +278,10 @@ fun TimerScreen(
                         style = bigNumber
                     )
                 }
-                Button(
+                AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append(8)
+                        append('8')
                     }
                 ) {
                     Text(
@@ -214,10 +289,10 @@ fun TimerScreen(
                         style = bigNumber
                     )
                 }
-                Button(
+                AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append(9)
+                        append('9')
                     }
                 ) {
                     Text(
@@ -227,7 +302,7 @@ fun TimerScreen(
                 }
             }
             Row {
-                Button(
+                AnimatedButton(
                     modifier = smallButtonModifier,
                     onClick = {
                         backspace()
@@ -238,10 +313,10 @@ fun TimerScreen(
                         contentDescription = null
                     )
                 }
-                Button(
+                AnimatedButton(
                     modifier = smallButtonModifier,
                     onClick = {
-                        append(0)
+                        append('0')
                     }
                 ) {
                     Text(
@@ -249,7 +324,7 @@ fun TimerScreen(
                         style = bigNumber
                     )
                 }
-                Button(
+                AnimatedButton(
                     modifier = smallButtonModifier,
                     onClick = {
                         nextField()
@@ -261,37 +336,93 @@ fun TimerScreen(
                     )
                 }
             }
-            Row {
-                Button(
-                    modifier = buttonModifier,
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp)
+        ) {
+            if (isStarted) {
+                AnimatedButton(
                     onClick = {
 
-                    }
+                    },
+                    modifier = Modifier
+                        .width(100.dp)
+                        .height(100.dp)
+                        .padding(8.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.round_stop_24),
+                        contentDescription = null
+                    )
+                }
+            } else {
+                TextButton(
+                    onClick = {
+
+                    },
+                    modifier = Modifier
+                        .width(100.dp)
+                        .height(100.dp)
+                        .padding(8.dp),
+                    shape = RoundedCornerShape(18.dp)
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.round_donut_small_24),
                         contentDescription = null
                     )
                 }
-                Button(
-                    modifier = buttonModifier,
+            }
+
+            StopwatchButton(
+                onClick = {
+                    if (isRunning && isStarted) {
+                        isRunning = false
+                        isStarted = false
+                    } else {
+                        isRunning = true
+                        isStarted = true
+                    }
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(100.dp)
+                    .padding(8.dp),
+                roundedCorner = playButtonCornerAnimation.dp,
+                idResource =
+                    if (isRunning) R.drawable.round_pause_24
+                    else R.drawable.round_play_arrow_24,
+                description = null
+            )
+            if (isStarted) {
+                AnimatedButton(
                     onClick = {
 
-                    }
+                    },
+                    modifier = Modifier
+                        .width(100.dp)
+                        .height(100.dp)
+                        .padding(8.dp)
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.round_bookmark_24),
+                        painter = painterResource(R.drawable.round_refresh_24),
                         contentDescription = null
                     )
                 }
-                Button(
-                    modifier = buttonModifier,
+            } else {
+                TextButton(
                     onClick = {
 
-                    }
+                    },
+                    modifier = Modifier
+                        .width(100.dp)
+                        .height(100.dp)
+                        .padding(8.dp),
+                    shape = RoundedCornerShape(18.dp)
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.round_play_arrow_24),
+                        painter = painterResource(R.drawable.round_bookmark_24),
                         contentDescription = null
                     )
                 }
@@ -303,7 +434,7 @@ fun TimerScreen(
 @Preview
 @Composable
 fun TimerScreenPreview() {
-    AppTheme(0) {
+    AppTheme(2) {
         Scaffold { innerPadding ->
             FloatingPage(innerPadding) {
                 TimerScreen(
