@@ -38,6 +38,7 @@ import com.justdeax.composeclock.data.SettingsViewModel
 import com.justdeax.composeclock.stopwatch.StopwatchScreen
 import com.justdeax.composeclock.stopwatch.StopwatchViewModel
 import com.justdeax.composeclock.timer.TimerScreen
+import com.justdeax.composeclock.timer.TimerViewModel
 import com.justdeax.composeclock.ui.AnimatedTitle
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
 import com.justdeax.composeclock.ui.FloatingBottomBar
@@ -55,6 +56,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : ComponentActivity() {
     private val settingsViewModel: SettingsViewModel by viewModels()
+    private val timerViewModel: TimerViewModel by viewModels()
     private val stopwatchViewModel: StopwatchViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,6 +71,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             ClockScreen(
                 settingsViewModel,
+                timerViewModel,
                 stopwatchViewModel,
                 settingsViewModel.mainInitialPage
             )
@@ -82,6 +85,7 @@ class MainActivity : ComponentActivity() {
     @Composable
     fun ClockScreen(
         settings: SettingsViewModel,
+        timer: TimerViewModel,
         stopwatch: StopwatchViewModel,
         initialPage: Page
     ) {
@@ -104,12 +108,24 @@ class MainActivity : ComponentActivity() {
 
         val appThemeMode by settings.appThemeMode.flow.collectAsStateWithLifecycle(0)
         val appScreenAlwaysOn by settings.appScreenAlwaysOn.flow.collectAsStateWithLifecycle(false)
+
         val tmNotificationMode by settings.tmNotificationMode.flow.collectAsStateWithLifecycle(false)
         val tmSound by settings.tmSound.flow.collectAsStateWithLifecycle(false)
-        val tmGraduallyIncreaseVolume by settings.tmGraduallyIncreaseVolume.flow.collectAsStateWithLifecycle(false)
+        val tmGraduallyIncreaseVolume by settings.tmGraduallyIncreaseVolume.flow.collectAsStateWithLifecycle(
+            false
+        )
         val tmVibrate by settings.tmVibrate.flow.collectAsStateWithLifecycle(false)
+
+        val tmElapsedTime by timer.elapsedTime.collectAsStateWithLifecycle(0)
+        val tmIsStarted by timer.isStarted.collectAsStateWithLifecycle(false)
+        val tmIsRunning by timer.isRunning.collectAsStateWithLifecycle(false)
+        val tmTimerChars by timer.timerChars.collectAsStateWithLifecycle()
+        val tmCharIndex by timer.charIndex.collectAsStateWithLifecycle(0)
+
         val swNotificationMode by settings.swNotificationMode.flow.collectAsStateWithLifecycle(false)
-        val swVibrationOnAction by settings.swVibrationOnAction.flow.collectAsStateWithLifecycle(false)
+        val swVibrationOnAction by settings.swVibrationOnAction.flow.collectAsStateWithLifecycle(
+            false
+        )
         val swTimeClickAction by settings.swTimeClickAction.flow.collectAsStateWithLifecycle(0)
 
         val swElapsedTime by stopwatch.elapsedTime.collectAsStateWithLifecycle(0)
@@ -288,17 +304,30 @@ class MainActivity : ComponentActivity() {
                             }
 
                             Page.Timer -> TimerScreen(
-
+                                elapsedTime = tmElapsedTime,
+                                isStarted = tmIsStarted,
+                                isRunning = tmIsRunning,
+                                start = { timer.start(tmNotificationMode) },
+                                resume = { timer.resume() },
+                                pause = { timer.pause() },
+                                reset = { timer.reset() },
+                                resetStop = { timer.resetStop() },
+                                timerChars = tmTimerChars,
+                                charIndex = tmCharIndex,
+                                textAppend = { char -> timer.textAppend(char) },
+                                textBackspace = { timer.textBackspace() },
+                                textNextField = { timer.textNextField() }
                             )
+
                             Page.Stopwatch -> StopwatchScreen(
                                 elapsedTime = swElapsedTime,
                                 isStarted = swIsStarted,
                                 isRunning = swIsRunning,
                                 laps = swLaps,
-                                { stopwatch.startResume(swNotificationMode) },
-                                { stopwatch.pause() },
-                                { stopwatch.reset() },
-                                { stopwatch.addLap() },
+                                startResume = { stopwatch.startResume(swNotificationMode) },
+                                pause = { stopwatch.pause() },
+                                reset = { stopwatch.reset() },
+                                addLap = { stopwatch.addLap() },
                                 timeClickAction = swTimeClickAction
                             )
 

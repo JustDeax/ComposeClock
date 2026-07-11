@@ -9,6 +9,7 @@ import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,10 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -47,17 +45,28 @@ import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.StopwatchButton
 import com.justdeax.composeclock.ui.theme.AppTheme
+import com.justdeax.composeclock.util.TimeF
 
 @Composable
 fun TimerScreen(
-    //append()
-    //index
+    elapsedTime: Long,
+    isStarted: Boolean,
+    isRunning: Boolean,
+    start: () -> Unit,
+    resume: () -> Unit,
+    pause: () -> Unit,
+    reset: () -> Unit,
+    resetStop: () -> Unit,
+    timerChars: CharArray,
+    charIndex: Int,
+    textAppend: (Char) -> Unit,
+    textBackspace: () -> Unit,
+    textNextField: () -> Unit
 ) {
-    val timerText = remember { "00:00:00".toCharArray() }
-    var index by remember { mutableIntStateOf(3) }
-
-    var isStarted by remember { mutableStateOf(false) }
-    var isRunning by remember { mutableStateOf(false) }
+    val timerText = remember(timerChars, elapsedTime) {
+        if (isStarted) TimeF(elapsedTime).toSecondsFull()
+        else timerChars.concatToString()
+    }
 
     val numberButtonSizeAnimation by animateIntAsState(
         targetValue = if (isStarted) 0 else 380,
@@ -70,11 +79,11 @@ fun TimerScreen(
         label = ""
     )
     val spacerPositionAnimation by animateFloatAsState(
-        targetValue = index.toFloat(),
+        targetValue = charIndex.toFloat(),
         animationSpec = tween(200),
         label = ""
     )
-    val blinkAnimation = if (false) {
+    val blinkAnimation = if (isStarted && !isRunning) {
         val infiniteTransition = rememberInfiniteTransition("")
         infiniteTransition.animateFloat(
             initialValue = 1f,
@@ -102,57 +111,11 @@ fun TimerScreen(
             fontWeight = FontWeight.Bold,
         )
     }
-    val bigNumber = TextStyle(
+    val bigNumberStyle = TextStyle(
         fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.Bold,
         fontSize = 36.sp
     )
-
-    fun append(char: Char) {
-        timerText[index] = char
-
-        if (index == timerText.lastIndex) {
-            index = 0
-        } else if (timerText[index + 1] == ':') {
-            index += 2
-        } else {
-            index++
-        }
-    }
-
-    fun backspace() {
-        if (index == 0) {
-            index = timerText.lastIndex
-        } else if (timerText[index - 1] == ':') {
-            index -= 2
-        } else {
-            index--
-        }
-
-        timerText[index] = '0'
-    }
-
-    fun nextField() {
-        if (index == timerText.lastIndex || index == timerText.lastIndex - 1) {
-            index = 0
-        } else if (timerText[index + 1] == ':') {
-            index += 2
-        } else {
-            index += 3
-        }
-    }
-
-    fun CharArray.toSeconds(): Int {
-        val a = this
-            .filter { it != ':' }
-            .map { it.digitToInt() }
-
-        val hours = a[1] * 10 + a[2]
-        val minutes = a[4] * 10 + a[5] + hours * 60
-        val seconds = a[7] * 10 + a[8] + minutes * 60
-
-        return seconds
-    }
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -161,19 +124,28 @@ fun TimerScreen(
         BoxWithConstraints(
             modifier = Modifier
                 .weight(1f)
-                .padding(18.dp),
+                .padding(18.dp)
+                .clickable {
+                    if (!isRunning && !isStarted) {
+                        start()
+                    } else if (!isRunning) {
+                        resume()
+                    } else {
+                        pause()
+                    }
+                },
             contentAlignment = Alignment.Center
         ) {
             val density = LocalDensity.current
-            val calculatedFontSize = remember(density, maxWidth, timerText.size) {
+            val calculatedFontSize = remember(density, maxWidth, timerText.length) {
                 val containerWidthInSp = with(density) { maxWidth.toSp() }
-                (containerWidthInSp.value / (timerText.size * 0.6f)).sp
+                (containerWidthInSp.value / (timerText.length * 0.6f)).sp
             }
-            val calculatedPanelSize = remember(maxWidth) { maxWidth / timerText.size }
+            val calculatedPanelSize = remember(maxWidth) { maxWidth / timerText.length }
 
             Column(Modifier.alpha(blinkAnimation)) {
                 Text(
-                    text = timerText.concatToString(),
+                    text = timerText,
                     fontSize = calculatedFontSize,
                     style = monospaceStyle,
                     maxLines = 1,
@@ -199,34 +171,34 @@ fun TimerScreen(
                 AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append('1')
+                        textAppend('1')
                     }
                 ) {
                     Text(
                         text = "1",
-                        style = bigNumber
+                        style = bigNumberStyle
                     )
                 }
                 AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append('2')
+                        textAppend('2')
                     }
                 ) {
                     Text(
                         text = "2",
-                        style = bigNumber
+                        style = bigNumberStyle
                     )
                 }
                 AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append('3')
+                        textAppend('3')
                     }
                 ) {
                     Text(
                         text = "3",
-                        style = bigNumber
+                        style = bigNumberStyle
                     )
                 }
 
@@ -235,34 +207,34 @@ fun TimerScreen(
                 AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append('4')
+                        textAppend('4')
                     }
                 ) {
                     Text(
                         text = "4",
-                        style = bigNumber
+                        style = bigNumberStyle
                     )
                 }
                 AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append('5')
+                        textAppend('5')
                     }
                 ) {
                     Text(
                         text = "5",
-                        style = bigNumber
+                        style = bigNumberStyle
                     )
                 }
                 AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append('6')
+                        textAppend('6')
                     }
                 ) {
                     Text(
                         text = "6",
-                        style = bigNumber
+                        style = bigNumberStyle
                     )
                 }
             }
@@ -270,34 +242,34 @@ fun TimerScreen(
                 AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append('7')
+                        textAppend('7')
                     }
                 ) {
                     Text(
                         text = "7",
-                        style = bigNumber
+                        style = bigNumberStyle
                     )
                 }
                 AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append('8')
+                        textAppend('8')
                     }
                 ) {
                     Text(
                         text = "8",
-                        style = bigNumber
+                        style = bigNumberStyle
                     )
                 }
                 AnimatedButton(
                     modifier = buttonModifier,
                     onClick = {
-                        append('9')
+                        textAppend('9')
                     }
                 ) {
                     Text(
                         text = "9",
-                        style = bigNumber
+                        style = bigNumberStyle
                     )
                 }
             }
@@ -305,7 +277,7 @@ fun TimerScreen(
                 AnimatedButton(
                     modifier = smallButtonModifier,
                     onClick = {
-                        backspace()
+                        textBackspace()
                     }
                 ) {
                     Icon(
@@ -316,18 +288,18 @@ fun TimerScreen(
                 AnimatedButton(
                     modifier = smallButtonModifier,
                     onClick = {
-                        append('0')
+                        textAppend('0')
                     }
                 ) {
                     Text(
                         text = "0",
-                        style = bigNumber
+                        style = bigNumberStyle
                     )
                 }
                 AnimatedButton(
                     modifier = smallButtonModifier,
                     onClick = {
-                        nextField()
+                        textNextField()
                     }
                 ) {
                     Icon(
@@ -345,7 +317,7 @@ fun TimerScreen(
             if (isStarted) {
                 AnimatedButton(
                     onClick = {
-
+                        resetStop()
                     },
                     modifier = Modifier
                         .width(100.dp)
@@ -377,12 +349,12 @@ fun TimerScreen(
 
             StopwatchButton(
                 onClick = {
-                    if (isRunning && isStarted) {
-                        isRunning = false
-                        isStarted = false
+                    if (!isRunning && !isStarted) {
+                        start()
+                    } else if (!isRunning) {
+                        resume()
                     } else {
-                        isRunning = true
-                        isStarted = true
+                        pause()
                     }
                 },
                 modifier = Modifier
@@ -398,7 +370,7 @@ fun TimerScreen(
             if (isStarted) {
                 AnimatedButton(
                     onClick = {
-
+                        reset()
                     },
                     modifier = Modifier
                         .width(100.dp)
@@ -438,7 +410,19 @@ fun TimerScreenPreview() {
         Scaffold { innerPadding ->
             FloatingPage(innerPadding) {
                 TimerScreen(
-
+                    elapsedTime = 0L,
+                    isStarted = false,
+                    isRunning = false,
+                    start = { },
+                    resume = { },
+                    pause = { },
+                    reset = { },
+                    resetStop = { },
+                    timerChars = "00:00:00".toCharArray(),
+                    charIndex = 3,
+                    textAppend = { },
+                    textBackspace = { },
+                    textNextField = { }
                 )
             }
         }

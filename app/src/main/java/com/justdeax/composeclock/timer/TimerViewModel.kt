@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.IBinder
+import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
@@ -94,15 +95,21 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 //        }
 //    }
 
-    fun start(notificationMode: Boolean, totalTime: Long) {
+    fun start(notificationMode: Boolean) {
         if (notificationMode) {
             val intent = Intent(application, TimerService::class.java).also {
-                it.action = TimerAction.START.name
+                it.action = TimerAction.START_RESUME.name
             }
             ContextCompat.startForegroundService(application, intent)
         }
         serviceState.isNotificationMode = notificationMode
-        serviceState.start(totalTime)
+        serviceState.totalTime = textToMilliseconds()
+        serviceState.startResume()
+//        saveStopwatchState()
+    }
+
+    fun resume() {
+        serviceState.startResume()
 //        saveStopwatchState()
     }
 
@@ -118,67 +125,94 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         application.stopService(intent)
     }
 
+    fun resetStop() {
+        serviceState.resetStop()
+
+        _timerChars.value = DEFAULT_TIMER_CHARS.toCharArray()
+        _charIndex.value = INITIAL_CHAR_INDEX
+
+//        resetStopwatchState()
+        val intent = Intent(application, TimerService::class.java)
+        application.stopService(intent)
+    }
+
     override fun onCleared() {
         application.unbindService(serviceConnection)
     }
 
-    private val _timerChars = MutableStateFlow("00:00:00".toCharArray())
+    private val _timerChars = MutableStateFlow(DEFAULT_TIMER_CHARS.toCharArray())
     val timerChars = _timerChars.asStateFlow()
 
-    private var _timerIndex = MutableStateFlow(0)
-    val timerIndex = _timerIndex.asStateFlow()
-
-    private val timerText get() = _timerChars.value
-
-    private var index
-        get() = _timerIndex.value
-        set(value) {
-            _timerIndex.value = value
-        }
+    private val _charIndex = MutableStateFlow(INITIAL_CHAR_INDEX)
+    val charIndex = _charIndex.asStateFlow()
 
     fun textAppend(char: Char) {
-        timerText[index] = char
+        val text = _timerChars.value.copyOf()
+        var index = _charIndex.value
 
-        if (index == timerText.lastIndex) {
+        text[index] = char
+
+        if (index == text.lastIndex) {
             index = 0
-        } else if (timerText[index + 1] == ':') {
+        } else if (text[index + 1] == ':') {
             index += 2
         } else {
             index++
         }
+
+        _timerChars.value = text
+        _charIndex.value = index
     }
 
     fun textBackspace() {
+        val text = _timerChars.value.copyOf()
+        var index = _charIndex.value
+
         if (index == 0) {
-            index = timerText.lastIndex
-        } else if (timerText[index - 1] == ':') {
+            index = text.lastIndex
+        } else if (text[index - 1] == ':') {
             index -= 2
         } else {
             index--
         }
 
-        timerText[index] = '0'
+        text[index] = '0'
+
+        _timerChars.value = text
+        _charIndex.value = index
     }
 
     fun textNextField() {
-        if (index == timerText.lastIndex || index == timerText.lastIndex - 1) {
+        val text = _timerChars.value.copyOf()
+        var index = _charIndex.value
+
+        if (index == text.lastIndex || index == text.lastIndex - 1) {
             index = 0
-        } else if (timerText[index + 1] == ':') {
+        } else if (text[index + 1] == ':') {
             index += 2
         } else {
             index += 3
         }
+
+        _timerChars.value = text
+        _charIndex.value = index
     }
 
     fun textToMilliseconds(): Long {
-        val t = timerText
+        val chars = _timerChars.value
             .filter { it != ':' }
             .map { it.digitToInt() }
 
-        val hours = t[1] * 10 + t[2]
-        val minutes = t[4] * 10 + t[5] + hours * 60
-        val seconds = t[7] * 10 + t[8] + minutes * 60
+        val hours = chars[0] * 10 + chars[1]
+        val minutes = chars[2] * 10 + chars[3]
+        val seconds = chars[4] * 10 + chars[5]
 
-        return seconds.toLong() * 1000
+        val totalSeconds = (hours * 3600) + (minutes * 60) + seconds
+        return totalSeconds * 1000L
+    }
+
+    companion object {
+        private const val DEFAULT_TIMER_CHARS = "00:00:00"
+        private const val INITIAL_CHAR_INDEX = 3
     }
 }

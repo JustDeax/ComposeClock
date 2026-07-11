@@ -36,6 +36,12 @@
             android:theme="@style/Theme.ComposeClock" />
 
         <service
+            android:name=".timer.TimerService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
+
+        <service
             android:name=".stopwatch.StopwatchService"
             android:enabled="true"
             android:exported="false"
