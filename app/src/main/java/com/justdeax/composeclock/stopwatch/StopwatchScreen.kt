@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -46,7 +48,6 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.FloatingSpacer
-import com.justdeax.composeclock.ui.StopwatchButton
 import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.TimeF
@@ -65,7 +66,7 @@ fun StopwatchScreen(
 ) {
     val timeF = remember(elapsedTime) { TimeF(elapsedTime) }
     val hoursText = remember(timeF) { if (timeF.hours != 0L) timeF.cutToHours() else null }
-    val secondsText = remember(timeF) { timeF.toSecondsFullWithoutHours() }
+    val secondsText = remember(timeF) { timeF.toSecondsWithoutHours() }
     val millisecondsText = remember(timeF) { timeF.cutToMilliseconds() }
 
     val additionalButtonSizeAnimation by animateIntAsState(
@@ -110,7 +111,7 @@ fun StopwatchScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            if (hoursText != null)
+            if (hoursText != null) {
                 Text(
                     text = hoursText,
                     fontSize = 36.sp,
@@ -120,6 +121,7 @@ fun StopwatchScreen(
                         .padding(top = 8.dp)
                         .alpha(blinkAnimation)
                 )
+            }
             Row(
                 modifier = Modifier
                     .padding(8.dp)
@@ -162,7 +164,7 @@ fun StopwatchScreen(
 
             val heightAnimation by animateFloatAsState(
                 targetValue = if (laps.isEmpty()) 0f else 1f,
-                animationSpec = tween(500),
+                animationSpec = tween(300),
                 label = ""
             )
 
@@ -174,7 +176,7 @@ fun StopwatchScreen(
                 if (laps.isNotEmpty()) {
                     item(key = -1) {
                         val currentDelta = remember(elapsedTime, laps.first().elapsedTime) {
-                            "+ ${TimeF(elapsedTime - laps.first().elapsedTime).toSecondsFullWithMilliseconds()}"
+                            "+ ${TimeF(elapsedTime - laps.first().elapsedTime).toSecondsWithMilliseconds()}"
                         }
 
                         Column(
@@ -235,18 +237,22 @@ fun StopwatchScreen(
                     contentDescription = null
                 )
             }
-            StopwatchButton(
+            Button(
                 onClick = if (isRunning && isStarted) pause else startResume,
                 modifier = Modifier
                     .weight(1f)
                     .height(100.dp)
                     .padding(8.dp),
-                roundedCorner = playButtonCornerAnimation.dp,
-                idResource =
-                    if (isRunning) R.drawable.round_pause_24
-                    else R.drawable.round_play_arrow_24,
-                description = null
-            )
+                shape = RoundedCornerShape(playButtonCornerAnimation.dp)
+            ) {
+                Icon(
+                    painter = painterResource(
+                        if (isRunning) R.drawable.round_pause_24
+                        else R.drawable.round_play_arrow_24
+                    ),
+                    contentDescription = null
+                )
+            }
             AnimatedButton(
                 onClick = addLap,
                 modifier = Modifier
@@ -266,7 +272,7 @@ fun StopwatchScreen(
 @Composable
 fun LapItem(indexText: String, indexColor: Color, elapsedTime: Long, delta: String) {
     val timeText = remember(elapsedTime) {
-        TimeF(elapsedTime).toSecondsFullWithMilliseconds()
+        TimeF(elapsedTime).toSecondsWithMilliseconds()
     }
     val textStyle = remember {
         TextStyle(

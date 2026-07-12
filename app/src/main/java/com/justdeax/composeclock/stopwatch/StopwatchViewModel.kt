@@ -41,17 +41,17 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    val elapsedTime = _serviceInstance.flatMapLatest { service ->
-        service?.elapsedTime ?: flowOf(0L)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
+    val isStarted = _serviceInstance.flatMapLatest { service ->
+        service?.isStarted ?: flowOf(false)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val isRunning = _serviceInstance.flatMapLatest { service ->
         service?.isRunning ?: flowOf(false)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    val isStarted = _serviceInstance.flatMapLatest { service ->
-        service?.isStarted ?: flowOf(false)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    val elapsedTime = _serviceInstance.flatMapLatest { service ->
+        service?.elapsedTime ?: flowOf(0L)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
 
     val laps = _serviceInstance.flatMapLatest { service ->
         service?.laps ?: flowOf(emptyList())

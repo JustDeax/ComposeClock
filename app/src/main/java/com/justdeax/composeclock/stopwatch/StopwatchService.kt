@@ -40,7 +40,7 @@ class StopwatchService : Service() {
     private lateinit var intentApp: PendingIntent
     private lateinit var intentStartResume: PendingIntent
     private lateinit var intentPause: PendingIntent
-    private lateinit var intentStop: PendingIntent
+    private lateinit var intentReset: PendingIntent
     private lateinit var intentAddLap: PendingIntent
 
     private val flag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
@@ -116,7 +116,7 @@ class StopwatchService : Service() {
         )
         intentStartResume = createPendingIntentService(2, StopwatchAction.START_RESUME)
         intentPause = createPendingIntentService(3, StopwatchAction.PAUSE)
-        intentStop = createPendingIntentService(4, StopwatchAction.RESET)
+        intentReset = createPendingIntentService(4, StopwatchAction.RESET)
         intentAddLap = createPendingIntentService(5, StopwatchAction.ADD_LAP)
     }
 
@@ -124,7 +124,7 @@ class StopwatchService : Service() {
         val currentLaps = _laps.value
         val lapItem = if (currentLaps.isEmpty()) "" else {
             val lap = currentLaps.first()
-            val elapsedTimeText = TimeF(lap.elapsedTime).toSecondsFullWithMilliseconds()
+            val elapsedTimeText = TimeF(lap.elapsedTime).toSecondsWithMilliseconds()
             "${lap.index}. $elapsedTimeText | ${lap.deltaString}"
         }
 
@@ -144,7 +144,7 @@ class StopwatchService : Service() {
             builder.setContentTitle("$timeText Paused")
                 .setContentText(lapItem)
                 .addAction(R.drawable.round_play_arrow_24, "Resume", intentStartResume)
-                .addAction(R.drawable.round_stop_24, "Stop", intentStop)
+                .addAction(R.drawable.round_stop_24, "Stop", intentReset)
         }
         return builder.build()
     }
@@ -164,7 +164,7 @@ class StopwatchService : Service() {
                 val currentSecond = currentTime / 1000
                 if (isNotificationMode && currentSecond != previousSecond) {
                     previousSecond = currentSecond
-                    val timeText = TimeF(currentTime).toSecondsFull()
+                    val timeText = TimeF(currentTime).toSeconds()
                     updateNotification(timeText)
                 }
                 delay(10.milliseconds)
@@ -211,7 +211,7 @@ class StopwatchService : Service() {
         startStopwatchLoop()
 
         if (isNotificationMode) {
-            val timeText = TimeF(_elapsedTime.value).toSecondsFull()
+            val timeText = TimeF(_elapsedTime.value).toSeconds()
             val notification = getNotification(timeText)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 startForeground(
@@ -233,7 +233,7 @@ class StopwatchService : Service() {
         elapsedTimeBeforePause = _elapsedTime.value
 
         if (isNotificationMode) {
-            val timeText = TimeF(_elapsedTime.value).toSecondsFullWithMilliseconds()
+            val timeText = TimeF(_elapsedTime.value).toSecondsWithMilliseconds()
             updateNotification(timeText)
         }
     }
@@ -241,12 +241,11 @@ class StopwatchService : Service() {
     fun reset() {
         if (!_isStarted.value) return
 
-        _isRunning.value = false
         _isStarted.value = false
+        _isRunning.value = false
         job?.cancel()
         _elapsedTime.value = 0L
         elapsedTimeBeforePause = 0L
-        previousSecond = 0L
         _laps.value = emptyList()
 
         if (isNotificationMode) {
@@ -261,12 +260,12 @@ class StopwatchService : Service() {
         val currentTime = _elapsedTime.value
         val currentLaps = _laps.value
         val delta = currentTime - if (currentLaps.isEmpty()) 0 else currentLaps.first().elapsedTime
-        val deltaString = "+ " + TimeF(delta).toSecondsFullWithMilliseconds()
+        val deltaString = "+ " + TimeF(delta).toSecondsWithMilliseconds()
         val newLap = Lap(currentLaps.size + 1, currentTime, deltaString)
         _laps.value = listOf(newLap) + currentLaps
 
         if (isNotificationMode) {
-            val timeText = TimeF(currentTime).toSecondsFullWithMilliseconds()
+            val timeText = TimeF(currentTime).toSecondsWithMilliseconds()
             updateNotification(timeText)
         }
     }

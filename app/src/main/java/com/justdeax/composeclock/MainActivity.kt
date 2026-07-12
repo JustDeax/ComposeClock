@@ -119,6 +119,7 @@ class MainActivity : ComponentActivity() {
         val tmElapsedTime by timer.elapsedTime.collectAsStateWithLifecycle(0)
         val tmIsStarted by timer.isStarted.collectAsStateWithLifecycle(false)
         val tmIsRunning by timer.isRunning.collectAsStateWithLifecycle(false)
+        val tmIsEnded by timer.isEnded.collectAsStateWithLifecycle(false)
         val tmTimerChars by timer.timerChars.collectAsStateWithLifecycle()
         val tmCharIndex by timer.charIndex.collectAsStateWithLifecycle(0)
 
@@ -211,7 +212,7 @@ class MainActivity : ComponentActivity() {
                                         }
                                         FloatingDropdownMenuItem(
                                             text = {
-                                                Text(text = "Vibration")
+                                                Text(text = "Vibration on action")
                                                 Spacer(Modifier.width(12.dp))
                                                 Switch(
                                                     checked = swVibrationOnAction,
@@ -307,11 +308,13 @@ class MainActivity : ComponentActivity() {
                                 elapsedTime = tmElapsedTime,
                                 isStarted = tmIsStarted,
                                 isRunning = tmIsRunning,
+                                isEnded = tmIsEnded,
                                 start = { timer.start(tmNotificationMode) },
                                 resume = { timer.resume() },
                                 pause = { timer.pause() },
                                 reset = { timer.reset() },
                                 resetStop = { timer.resetStop() },
+                                addMinute = { },
                                 timerChars = tmTimerChars,
                                 charIndex = tmCharIndex,
                                 textAppend = { char -> timer.textAppend(char) },

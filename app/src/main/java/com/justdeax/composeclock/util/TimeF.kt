@@ -7,27 +7,50 @@ value class TimeF(val milliseconds: Long) {
     val seconds get() = (milliseconds / 1000) % 60
     val hundredths get() = (milliseconds % 1000) / 10
 
-    fun Long.toTwoDigits() = "$this".padStart(2, '0')
+    fun Long.toTwoDigits() = if (this < 10) "0$this" else this.toString()
 
     fun cutToMilliseconds() = hundredths.toTwoDigits()
 
-    fun cutToHours() = "${hours}h"
+    fun cutToHours() = "$hours hours"
 
-    fun toSecondsFull(): String {
-        return if (hours > 0) {
-            "$hours:${minutes.toTwoDigits()}:${seconds.toTwoDigits()}"
-        } else {
-            "$minutes:${seconds.toTwoDigits()}"
-        }
+    fun toSeconds(): String {
+        return if (hours > 0) "$hours:${minutes.toTwoDigits()}:${seconds.toTwoDigits()}"
+        else "$minutes:${seconds.toTwoDigits()}"
     }
 
-    fun toSecondsFullWithoutHours(): String {
-        return if (hours > 0) {
-            "${minutes.toTwoDigits()}:${seconds.toTwoDigits()}."
-        } else {
-            "$minutes:${seconds.toTwoDigits()}."
-        }
+    fun toSecondsWithoutHours(): String {
+        return if (hours > 0) "${minutes.toTwoDigits()}:${seconds.toTwoDigits()}."
+        else "$minutes:${seconds.toTwoDigits()}."
     }
 
-    fun toSecondsFullWithMilliseconds() = "${toSecondsFull()}.${cutToMilliseconds()}"
+    fun toSecondsWithMilliseconds() = "${toSeconds()}.${cutToMilliseconds()}"
+
+    fun toTimerSeconds(): String {
+        return if (milliseconds >= 0) toSeconds()
+        else "-" + TimeF(-milliseconds + 1000L).toSeconds()
+    }
+
+    fun toTimerWords(): String {
+        val stringBuilder = StringBuilder()
+        var appends = 0
+
+        if (hours > 0) appends++
+        if (minutes > 0) appends++
+        if (seconds > 0) appends++
+
+        if (appends > 1) {
+            if (hours > 0) stringBuilder.append("${hours}h ")
+            if (minutes > 0) stringBuilder.append("${minutes}m ")
+            if (seconds > 0) stringBuilder.append("${seconds}s ")
+        } else {
+            stringBuilder.append(
+                if (hours > 0) "$hours hours "
+                else if (minutes > 0) "$minutes minutes "
+                else if (seconds > 0) "$seconds seconds "
+                else ""
+            )
+        }
+
+        return stringBuilder.toString()
+    }
 }
