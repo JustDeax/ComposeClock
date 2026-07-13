@@ -14,14 +14,18 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -54,12 +58,10 @@ fun TimerScreen(
     isStarted: Boolean,
     isRunning: Boolean,
     isEnded: Boolean,
-    start: () -> Unit,
-    resume: () -> Unit,
+    startResume: () -> Unit,
     pause: () -> Unit,
+    reset: (Boolean) -> Unit,
     addMinute: () -> Unit,
-    reset: () -> Unit,
-    resetStop: () -> Unit,
     timerChars: CharArray,
     charIndex: Int,
     textAppend: (Char) -> Unit,
@@ -163,18 +165,19 @@ fun TimerScreen(
                         .align(Alignment.TopCenter)
                 )
             }
+
+            CircularProgressIndicator(
+                progress = { 0.5f },
+                modifier = Modifier.fillMaxHeight().aspectRatio(1f),
+                color = MaterialTheme.colorScheme.primary,
+                strokeWidth = 8.dp,
+                trackColor = MaterialTheme.colorScheme.surfaceContainer
+            )
+
             Column(
                 modifier = Modifier
                     .alpha(blinkAnimation)
-                    .clickable {
-                        if (!isRunning && !isStarted) {
-                            start()
-                        } else if (!isRunning) {
-                            resume()
-                        } else {
-                            pause()
-                        }
-                    }
+                    .clickable(onClick = if (isRunning && isStarted) pause else startResume)
             ) {
                 Text(
                     text = timerText,
@@ -357,9 +360,9 @@ fun TimerScreen(
                 AnimatedButton(
                     onClick = {
                         if (isRunning) {
-                            reset()
+                            reset(false)
                         } else {
-                            resetStop()
+                            reset(true)
                         }
                     },
                     modifier = Modifier
@@ -393,13 +396,7 @@ fun TimerScreen(
                 }
             }
             Button(
-                onClick = {
-                    if (!isRunning) {
-                        if (!isStarted) start() else resume()
-                    } else {
-                        pause()
-                    }
-                },
+                onClick = if (isRunning && isStarted) pause else startResume,
                 modifier = Modifier
                     .weight(1f)
                     .height(100.dp)
@@ -420,7 +417,7 @@ fun TimerScreen(
                 AnimatedButton(
                     onClick = {
                         if (isEnded) {
-                            resetStop()
+                            reset(true)
                         } else {
                             addMinute()
                         }
@@ -470,11 +467,9 @@ fun TimerScreenPreview() {
                     isStarted = false,
                     isRunning = false,
                     isEnded = false,
-                    start = { },
-                    resume = { },
+                    startResume = { },
                     pause = { },
                     reset = { },
-                    resetStop = { },
                     addMinute = { },
                     timerChars = "00:00:00".toCharArray(),
                     charIndex = 3,

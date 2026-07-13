@@ -110,14 +110,18 @@ class StopwatchService : Service() {
 
         intentApp = PendingIntent.getActivity(
             this,
-            1,
+            NOTIFICATION_REQUEST_CODE + 1,
             Intent(this, MainActivity::class.java).also { it.action = Page.Stopwatch.name },
             flag
         )
-        intentStartResume = createPendingIntentService(2, StopwatchAction.START_RESUME)
-        intentPause = createPendingIntentService(3, StopwatchAction.PAUSE)
-        intentReset = createPendingIntentService(4, StopwatchAction.RESET)
-        intentAddLap = createPendingIntentService(5, StopwatchAction.ADD_LAP)
+        intentStartResume =
+            createPendingIntentService(NOTIFICATION_REQUEST_CODE + 2, StopwatchAction.START_RESUME)
+        intentPause =
+            createPendingIntentService(NOTIFICATION_REQUEST_CODE + 3, StopwatchAction.PAUSE)
+        intentReset =
+            createPendingIntentService(NOTIFICATION_REQUEST_CODE + 4, StopwatchAction.RESET)
+        intentAddLap =
+            createPendingIntentService(NOTIFICATION_REQUEST_CODE + 5, StopwatchAction.ADD_LAP)
     }
 
     private fun getNotification(timeText: String): Notification {
@@ -136,12 +140,14 @@ class StopwatchService : Service() {
             .setSilent(true)
 
         if (_isRunning.value) {
-            builder.setContentTitle(timeText)
+            builder
+                .setContentTitle("Stopwatch $timeText")
                 .setContentText(lapItem)
                 .addAction(R.drawable.round_pause_24, "Pause", intentPause)
                 .addAction(R.drawable.round_flag_24, "Add lap", intentAddLap)
         } else {
-            builder.setContentTitle("$timeText Paused")
+            builder
+                .setContentTitle("Stopwatch $timeText Paused")
                 .setContentText(lapItem)
                 .addAction(R.drawable.round_play_arrow_24, "Resume", intentStartResume)
                 .addAction(R.drawable.round_stop_24, "Stop", intentReset)
@@ -273,5 +279,6 @@ class StopwatchService : Service() {
     companion object {
         private const val NOTIFICATION_CHANNEL_ID = "stopwatch_service_channel"
         private const val NOTIFICATION_ID = 42
+        private const val NOTIFICATION_REQUEST_CODE = 312
     }
 }

@@ -51,6 +51,6 @@ value class TimeF(val milliseconds: Long) {
             )
         }
 
-        return stringBuilder.toString()
+        return stringBuilder.toString().trim()
     }
 }

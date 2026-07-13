@@ -44,13 +44,13 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         service?.isRunning ?: flowOf(false)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    val isEnded = _serviceInstance.flatMapLatest { service ->
-        service?.isEnded ?: flowOf(false)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
     val elapsedTime = _serviceInstance.flatMapLatest { service ->
         service?.elapsedTime ?: flowOf(0L)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
+
+    val isEnded = _serviceInstance.flatMapLatest { service ->
+        service?.isEnded ?: flowOf(false)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     init {
         val intent = Intent(application, TimerService::class.java)
@@ -99,34 +99,31 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 //    }
 
     fun start(notificationMode: Boolean) {
-        val chars = _timerChars.value
-            .filter { it != ':' }
-            .map { it.digitToInt() }
+        if (!isStarted.value) {
+            val chars = _timerChars.value
+                .filter { it != ':' }
+                .map { it.digitToInt() }
 
-        val hours = chars[0] * 10 + chars[1]
-        val minutes = chars[2] * 10 + chars[3]
-        val seconds = chars[4] * 10 + chars[5]
+            val hours = chars[0] * 10 + chars[1]
+            val minutes = chars[2] * 10 + chars[3]
+            val seconds = chars[4] * 10 + chars[5]
 
-        val totalSeconds = (hours * 3600) + (minutes * 60) + seconds
+            val totalSeconds = (hours * 3600) + (minutes * 60) + seconds
 
-        if (totalSeconds == 0) return
+            if (totalSeconds == 0) return
 
-        _timerChars.value = DEFAULT_TIMER_CHARS.toCharArray()
-        _charIndex.value = INITIAL_CHAR_INDEX
+            _timerChars.value = DEFAULT_TIMER_CHARS.toCharArray()
+            _charIndex.value = INITIAL_CHAR_INDEX
 
-        if (notificationMode) {
-            val intent = Intent(application, TimerService::class.java).also {
-                it.action = TimerAction.START_RESUME.name
+            if (notificationMode) {
+                val intent = Intent(application, TimerService::class.java).also {
+                    it.action = TimerAction.START_RESUME.name
+                }
+                ContextCompat.startForegroundService(application, intent)
             }
-            ContextCompat.startForegroundService(application, intent)
+            serviceState.isNotificationMode = notificationMode
+            serviceState.totalTime = totalSeconds * 1000L + 100L
         }
-        serviceState.isNotificationMode = notificationMode
-        serviceState.totalTime = totalSeconds * 1000L + 100L
-        serviceState.startResume()
-//        saveStopwatchState()
-    }
-
-    fun resume() {
         serviceState.startResume()
 //        saveStopwatchState()
     }
@@ -136,18 +133,16 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 //        saveStopwatchState()
     }
 
-    fun reset() {
-        serviceState.reset()
+    fun reset(isStop: Boolean) {
+        serviceState.reset(isStop)
 //        resetStopwatchState()
         val intent = Intent(application, TimerService::class.java)
         application.stopService(intent)
     }
 
-    fun resetStop() {
-        serviceState.resetStop()
-//        resetStopwatchState()
-        val intent = Intent(application, TimerService::class.java)
-        application.stopService(intent)
+    fun addMinute() {
+        serviceState.addMinute()
+//        saveStopwatchState()
     }
 
     override fun onCleared() {
