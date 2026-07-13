@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,7 +28,7 @@ fun SettingsRow(
 }
 
 @Composable
-fun SettingsRowExtended(content: @Composable RowScope.() -> Unit) {
+fun SettingsRowExtended(text: String, content: @Composable RowScope.() -> Unit) {
     SettingsRow(
         Modifier.padding(
             start = 16.dp,
@@ -34,6 +36,22 @@ fun SettingsRowExtended(content: @Composable RowScope.() -> Unit) {
             end = 8.dp,
             bottom = 8.dp
         ),
-        content = content
+        content = {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.titleLarge
+            )
+
+            content()
+        }
+    )
+}
+
+@Composable
+fun SettingsTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.headlineMedium,
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
     )
 }

@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.PageData
 import com.justdeax.composeclock.data.SettingsViewModel
+import com.justdeax.composeclock.stopwatch.StopwatchClickAction
 import com.justdeax.composeclock.stopwatch.StopwatchScreen
 import com.justdeax.composeclock.stopwatch.StopwatchViewModel
 import com.justdeax.composeclock.timer.TimerScreen
@@ -76,10 +77,6 @@ class MainActivity : ComponentActivity() {
                 settingsViewModel.mainInitialPage
             )
         }
-        //Make via strings.xml
-        //Make dimens data
-        //Make theme changes
-        //Make new default theme
     }
 
     @Composable
@@ -186,7 +183,16 @@ class MainActivity : ComponentActivity() {
                                     showTopAppBarMenu = false
                                     startActivity(intent)
                                 }
+
                                 when (Page.entries[pagerState.currentPage]) {
+                                    Page.Alarm -> {
+
+                                    }
+
+                                    Page.Timer -> {
+
+                                    }
+
                                     Page.Stopwatch -> {
                                         FloatingDropdownMenuItem(
                                             text = {
@@ -236,13 +242,13 @@ class MainActivity : ComponentActivity() {
                                             text = {
                                                 Text(text = "Time Click Action")
                                                 Spacer(Modifier.width(12.dp))
-                                                if (swTimeClickAction != 0) {
+                                                if (swTimeClickAction == 0) {
+                                                    Spacer(Modifier.width(24.dp))
+                                                } else {
                                                     Icon(
                                                         painter = painterResource(R.drawable.round_play_arrow_24),
                                                         contentDescription = null
                                                     )
-                                                } else {
-                                                    Spacer(Modifier.width(24.dp))
                                                 }
                                                 Icon(
                                                     painter = painterResource(
@@ -257,14 +263,6 @@ class MainActivity : ComponentActivity() {
                                         ) {
                                             showSwTimeClickActionDialog = true
                                         }
-                                    }
-
-                                    Page.Alarm -> {
-
-                                    }
-
-                                    Page.Timer -> {
-
                                     }
 
                                     Page.WorldClock -> {
@@ -329,7 +327,7 @@ class MainActivity : ComponentActivity() {
                                 pause = { stopwatch.pause() },
                                 reset = { stopwatch.reset() },
                                 addLap = { stopwatch.addLap() },
-                                timeClickAction = swTimeClickAction
+                                timeClickAction = StopwatchClickAction.entries[swTimeClickAction]
                             )
 
                             Page.WorldClock -> {

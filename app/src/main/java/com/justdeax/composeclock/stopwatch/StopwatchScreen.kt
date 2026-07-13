@@ -52,6 +52,10 @@ import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.TimeF
 
+enum class StopwatchClickAction {
+    NONE, RESUME_PAUSE, RESUME_RESET, RESUME_ADD_LAP
+}
+
 @Composable
 fun StopwatchScreen(
     elapsedTime: Long,
@@ -62,7 +66,7 @@ fun StopwatchScreen(
     pause: () -> Unit,
     reset: () -> Unit,
     addLap: () -> Unit,
-    timeClickAction: Int
+    timeClickAction: StopwatchClickAction
 ) {
     val timeF = remember(elapsedTime) { TimeF(elapsedTime) }
     val hoursText = remember(timeF) { if (timeF.hours != 0L) timeF.cutToHours() else null }
@@ -129,12 +133,15 @@ fun StopwatchScreen(
                     .clickable {
                         if (isRunning) {
                             when (timeClickAction) {
-                                0 -> pause()
-                                1 -> reset()
-                                2 -> addLap()
+                                StopwatchClickAction.RESUME_PAUSE -> pause()
+                                StopwatchClickAction.RESUME_RESET -> reset()
+                                StopwatchClickAction.RESUME_ADD_LAP -> addLap()
+                                StopwatchClickAction.NONE -> {}
                             }
                         } else {
-                            startResume()
+                            if (timeClickAction != StopwatchClickAction.NONE) {
+                                startResume()
+                            }
                         }
                     }
             ) {
@@ -328,7 +335,7 @@ fun StopwatchScreenPreview() {
                     pause = { },
                     reset = { },
                     addLap = { },
-                    timeClickAction = 0
+                    timeClickAction = StopwatchClickAction.NONE
                 )
             }
         }

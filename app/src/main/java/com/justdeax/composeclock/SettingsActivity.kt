@@ -8,7 +8,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -26,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.SettingsViewModel
@@ -37,6 +35,7 @@ import com.justdeax.composeclock.ui.FloatingDropdownMenuItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.SettingsRowExtended
+import com.justdeax.composeclock.ui.SettingsTitle
 import com.justdeax.composeclock.ui.dialog.RadioDialog
 import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.StringGenerator
@@ -65,7 +64,9 @@ class SettingsActivity : ComponentActivity() {
 
         val appThemeMode by settings.appThemeMode.flow.collectAsStateWithLifecycle(0)
         val appStartPage by settings.appStartPage.flow.collectAsStateWithLifecycle(0)
-        val swVibrationOnAction by settings.swVibrationOnAction.flow.collectAsStateWithLifecycle(false)
+        val swVibrationOnAction by settings.swVibrationOnAction.flow.collectAsStateWithLifecycle(
+            false
+        )
         val appScreenAlwaysOn by settings.appScreenAlwaysOn.flow.collectAsStateWithLifecycle(false)
 
         val swNotificationMode by settings.swNotificationMode.flow.collectAsStateWithLifecycle(false)
@@ -114,18 +115,9 @@ class SettingsActivity : ComponentActivity() {
             ) { innerPadding ->
                 FloatingPage(innerPadding) {
                     Column(Modifier.fillMaxSize()) {
-                        Text(
-                            text = "General",
-                            style = MaterialTheme.typography.headlineMedium,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                        )
+                        SettingsTitle("General")
 
-                        SettingsRowExtended {
-                            Text(
-                                text = "Theme",
-                                style = MaterialTheme.typography.titleLarge
-                            )
-
+                        SettingsRowExtended("Theme") {
                             ElevatedButton(onClick = {
                                 showAppThemeModeDialog = true
                             }) {
@@ -138,12 +130,7 @@ class SettingsActivity : ComponentActivity() {
 
                         FloatingSpacer()
 
-                        SettingsRowExtended {
-                            Text(
-                                text = "Start page",
-                                style = MaterialTheme.typography.titleLarge
-                            )
-
+                        SettingsRowExtended("Start page") {
                             ElevatedButton(onClick = {
                                 showAppStartPage = true
                             }) {
@@ -156,12 +143,7 @@ class SettingsActivity : ComponentActivity() {
 
                         FloatingSpacer()
 
-                        SettingsRowExtended {
-                            Text(
-                                text = "Screen Always On",
-                                style = MaterialTheme.typography.titleLarge
-                            )
-
+                        SettingsRowExtended("Screen Always On") {
                             Switch(
                                 checked = appScreenAlwaysOn,
                                 onCheckedChange = { enable ->
@@ -172,18 +154,9 @@ class SettingsActivity : ComponentActivity() {
 
                         FloatingSpacer()
 
-                        Text(
-                            text = "Stopwatch",
-                            style = MaterialTheme.typography.headlineMedium,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                        )
+                        SettingsTitle("Stopwatch")
 
-                        SettingsRowExtended {
-                            Text(
-                                text = "Notification",
-                                style = MaterialTheme.typography.titleLarge
-                            )
-
+                        SettingsRowExtended("Notification") {
                             Switch(
                                 checked = swNotificationMode,
                                 onCheckedChange = { enable ->
@@ -194,12 +167,7 @@ class SettingsActivity : ComponentActivity() {
 
                         FloatingSpacer()
 
-                        SettingsRowExtended {
-                            Text(
-                                text = "Vibration on action",
-                                style = MaterialTheme.typography.titleLarge
-                            )
-
+                        SettingsRowExtended("Vibration on action") {
                             Switch(
                                 checked = swVibrationOnAction,
                                 onCheckedChange = { enable ->
@@ -210,11 +178,7 @@ class SettingsActivity : ComponentActivity() {
 
                         FloatingSpacer()
 
-                        SettingsRowExtended {
-                            Text(
-                                text = "Time Click Action",
-                                style = MaterialTheme.typography.titleLarge
-                            )
+                        SettingsRowExtended("Time Click Action") {
                             ElevatedButton(onClick = {
                                 showSwTimeClickActionDialog = true
                             }) {
