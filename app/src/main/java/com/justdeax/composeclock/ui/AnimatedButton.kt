@@ -32,8 +32,8 @@ fun AnimatedButton(
 
     FilledTonalButton(
         onClick = {
+            onClick()
             if (!isPressed) {
-                onClick()
                 scope.launch {
                     isPressed = true
                     delay(250.milliseconds)

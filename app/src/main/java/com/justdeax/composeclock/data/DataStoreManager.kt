@@ -34,14 +34,12 @@ class DataStoreManager(context: Context) {
     val arVolume = 0
 
     //Timer (tm)
-    val tmNotificationMode = preference(booleanPreferencesKey("TM_NM"), true)
     val tmSound = preference(booleanPreferencesKey("TM_S"), true)
     val tmGraduallyIncreaseVolume = preference(booleanPreferencesKey("TM_GIV"), true)
     val tmVibrate = preference(booleanPreferencesKey("TM_V"), false)
 
     //Stopwatch (sw)
     val swNotificationMode = preference(booleanPreferencesKey("SW_NM"), true)
-    val swVibrationOnAction = preference(booleanPreferencesKey("IVM"), false)
     val swTimeClickAction = preference(intPreferencesKey("SW_TCA"), 1)
 
     val swElapsedTimeBeforePause = preference(longPreferencesKey("SW_ETBP"), 0L)

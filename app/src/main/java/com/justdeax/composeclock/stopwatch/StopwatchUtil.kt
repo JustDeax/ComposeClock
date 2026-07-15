@@ -14,6 +14,10 @@ enum class StopwatchAction {
     START_RESUME, PAUSE, RESET, ADD_LAP
 }
 
+enum class StopwatchClickAction {
+    NONE, RESUME_PAUSE, RESUME_RESET, RESUME_ADD_LAP
+}
+
 @Immutable
 @Serializable
 data class Lap(

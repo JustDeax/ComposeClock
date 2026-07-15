@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,10 +24,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -45,16 +47,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.data.Page
+import com.justdeax.composeclock.data.PageData
 import com.justdeax.composeclock.ui.AnimatedButton
+import com.justdeax.composeclock.ui.ExpandDropdownMenu
+import com.justdeax.composeclock.ui.FloatingBottomBar
+import com.justdeax.composeclock.ui.FloatingNavigationBarItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.TimeF
-
-enum class StopwatchClickAction {
-    NONE, RESUME_PAUSE, RESUME_RESET, RESUME_ADD_LAP
-}
 
 @Composable
 fun StopwatchScreen(
@@ -75,15 +78,13 @@ fun StopwatchScreen(
 
     val additionalButtonSizeAnimation by animateIntAsState(
         targetValue = if (isStarted) 100 else 0,
-        animationSpec = keyframes { durationMillis = 250 },
-        label = ""
+        animationSpec = tween(250)
     )
     val playButtonCornerAnimation by animateIntAsState(
         targetValue = if (isStarted && isRunning) 99 else 18,
-        animationSpec = keyframes { durationMillis = 200 },
-        label = ""
+        animationSpec = tween(200)
     )
-    val blinkAnimation = if (isStarted && !isRunning) {
+    val textBlinkAnimation = if (isStarted && !isRunning) {
         val infiniteTransition = rememberInfiniteTransition("")
         infiniteTransition.animateFloat(
             initialValue = 1f,
@@ -91,7 +92,7 @@ fun StopwatchScreen(
             animationSpec = infiniteRepeatable(
                 animation = tween(1000),
                 repeatMode = RepeatMode.Reverse
-            ), label = ""
+            )
         ).value
     } else {
         1f
@@ -123,13 +124,13 @@ fun StopwatchScreen(
                     color = MaterialTheme.colorScheme.outline,
                     modifier = Modifier
                         .padding(top = 8.dp)
-                        .alpha(blinkAnimation)
+                        .alpha(textBlinkAnimation)
                 )
             }
             Row(
                 modifier = Modifier
                     .padding(8.dp)
-                    .alpha(blinkAnimation)
+                    .alpha(textBlinkAnimation)
                     .clickable {
                         if (isRunning) {
                             when (timeClickAction) {
@@ -171,8 +172,7 @@ fun StopwatchScreen(
 
             val heightAnimation by animateFloatAsState(
                 targetValue = if (laps.isEmpty()) 0f else 1f,
-                animationSpec = tween(300),
-                label = ""
+                animationSpec = tween(300)
             )
 
             LazyColumn(
@@ -186,11 +186,7 @@ fun StopwatchScreen(
                             "+ ${TimeF(elapsedTime - laps.first().elapsedTime).toSecondsWithMilliseconds()}"
                         }
 
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .then(animateLazyItem())
-                        ) {
+                        Column(animateLazyItem().fillMaxWidth()) {
                             FloatingSpacer()
                             LapItem(
                                 indexText = "+",
@@ -205,15 +201,11 @@ fun StopwatchScreen(
                     items = laps,
                     key = { it.index }
                 ) { lap ->
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(animateLazyItem())
-                    ) {
+                    Column(animateLazyItem().fillMaxWidth()) {
                         FloatingSpacer()
                         LapItem(
                             indexText = lap.index.toString(),
-                            indexColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            indexColor = MaterialTheme.colorScheme.tertiary,
                             elapsedTime = lap.elapsedTime,
                             delta = lap.deltaString
                         )
@@ -222,6 +214,7 @@ fun StopwatchScreen(
                 if (laps.isNotEmpty()) {
                     item(key = 0) {
                         FloatingSpacer(animateLazyItem())
+                        Spacer(Modifier.height((100 + 8).dp))
                     }
                 }
             }
@@ -289,12 +282,16 @@ fun LapItem(indexText: String, indexColor: Color, elapsedTime: Long, delta: Stri
     }
 
     Row(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .padding(12.dp)
     ) {
         Text(
-            text = indexText.padEnd(3, ' '),
+            text = when (indexText.length) {
+                1 -> "  $indexText"
+                2 -> " $indexText"
+                else -> indexText
+            },
             modifier = Modifier.padding(horizontal = 4.dp),
             style = textStyle,
             fontWeight = FontWeight.Bold,
@@ -324,7 +321,58 @@ fun LapItem(indexText: String, indexColor: Color, elapsedTime: Long, delta: Stri
 @Composable
 fun StopwatchScreenPreview() {
     AppTheme(2) {
-        Scaffold { innerPadding ->
+        Scaffold(
+            topBar = {
+                @OptIn(ExperimentalMaterial3Api::class)
+                TopAppBar(
+                    title = {
+                        Text("Settings")
+                    },
+                    actions = {
+                        ExpandDropdownMenu {}
+                    }
+                )
+            },
+            bottomBar = {
+                val bottomAppBarItems = remember {
+                    listOf(
+                        PageData(
+                            Page.Alarm,
+                            "Alarm",
+                            R.drawable.alarm_24dp_e3e3e3_fill0_wght400_grad0_opsz24
+                        ),
+                        PageData(
+                            Page.Timer,
+                            "Timer",
+                            R.drawable.hourglass_empty_24dp_e3e3e3_fill0_wght500_grad0_opsz24
+                        ),
+                        PageData(
+                            Page.Stopwatch,
+                            "Stopwatch",
+                            R.drawable.timer_24dp_e3e3e3_fill0_wght500_grad0_opsz24
+                        ),
+                        PageData(
+                            Page.WorldClock,
+                            "World Clock",
+                            R.drawable.globe_24dp_e3e3e3_fill0_wght500_grad0_opsz24
+                        )
+                    )
+                }
+
+                FloatingBottomBar {
+                    bottomAppBarItems.forEach { i ->
+                        FloatingNavigationBarItem(
+                            currentPage = 0,
+                            pageOrdinal = i.page.ordinal,
+                            title = i.title,
+                            idResource = i.idResource,
+                        ) {
+
+                        }
+                    }
+                }
+            },
+        ) { innerPadding ->
             FloatingPage(innerPadding) {
                 StopwatchScreen(
                     elapsedTime = 0,

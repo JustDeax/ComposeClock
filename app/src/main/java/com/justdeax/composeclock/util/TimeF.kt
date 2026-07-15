@@ -26,8 +26,8 @@ value class TimeF(val milliseconds: Long) {
     fun toSecondsWithMilliseconds() = "${toSeconds()}.${cutToMilliseconds()}"
 
     fun toTimerSeconds(): String {
-        return if (milliseconds >= 0) toSeconds()
-        else "-" + TimeF(-milliseconds + 1000L).toSeconds()
+        return if (milliseconds >= 0) " ${TimeF(milliseconds + 999L).toSeconds()} "
+        else "-" + TimeF(-milliseconds).toSeconds() + " "
     }
 
     fun toTimerWords(): String {

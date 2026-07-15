@@ -16,13 +16,11 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val appStartPage = dataStoreManager.appStartPage
     val appScreenAlwaysOn = dataStoreManager.appScreenAlwaysOn
 
-    val tmNotificationMode = dataStoreManager.tmNotificationMode
     val tmSound = dataStoreManager.tmSound
     val tmGraduallyIncreaseVolume = dataStoreManager.tmGraduallyIncreaseVolume
     val tmVibrate = dataStoreManager.tmVibrate
 
     val swNotificationMode = dataStoreManager.swNotificationMode
-    val swVibrationOnAction = dataStoreManager.swVibrationOnAction
     val swTimeClickAction = dataStoreManager.swTimeClickAction
 
 //    val swNotificationModeFirstTime = dataStoreManager.swNotificationModeFirstTime

@@ -32,7 +32,6 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
             _serviceInstance.value = (service as StopwatchService.LocalBinder).getService()
-
             restoreStopwatchState()
         }
 

@@ -69,8 +69,10 @@ class TimerService : Service() {
     private val _isEnded = MutableStateFlow(false)
     val isEnded = _isEnded.asStateFlow()
 
+    private val _totalTime = MutableStateFlow(0L)
+    val totalTime = _totalTime.asStateFlow()
+
     var isNotificationMode = true
-    var totalTime = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -109,7 +111,24 @@ class TimerService : Service() {
             "Timer Channel",
             NotificationManager.IMPORTANCE_DEFAULT
         )
+        val notificationEndedChannel = NotificationChannel(
+            NOTIFICATION_FINISH_CHANNEL_ID,
+            "Timer Expired channel",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            val alarmSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            val audioAttributes = AudioAttributes.Builder()
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .build()
+            setSound(alarmSoundUri, audioAttributes)
+
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0, 500, 250, 500)
+        }
         notificationManager.createNotificationChannel(notificationChannel)
+        notificationManager.createNotificationChannel(notificationEndedChannel)
 
         intentApp = PendingIntent.getActivity(
             this,
@@ -135,11 +154,7 @@ class TimerService : Service() {
             .setOngoing(true)
             .setSilent(true)
 
-        if (_isEnded.value) {
-            builder
-                .setContentTitle("Timer $timeText")
-                .addAction(R.drawable.round_stop_24, "Stop", intentReset)
-        } else if (_isRunning.value) {
+        if (_isRunning.value) {
             builder
                 .setContentTitle("Timer $timeText")
                 .addAction(R.drawable.round_pause_24, "Pause", intentPause)
@@ -153,8 +168,28 @@ class TimerService : Service() {
         return builder.build()
     }
 
+    private fun getEndedNotification(timeText: String): Notification {
+        val builder = NotificationCompat.Builder(this, NOTIFICATION_FINISH_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle("Timer ${TimeF(_totalTime.value).toTimerWords()} Expired")
+            .setContentText(timeText)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setContentIntent(intentApp)
+            .setColorized(true)
+            .setAutoCancel(true)
+            .setOngoing(true)
+            .addAction(R.drawable.round_stop_24, "Stop", intentReset)
+
+        return builder.build()
+    }
+
     private fun updateNotification(timeText: String) {
-        notificationManager.notify(NOTIFICATION_ID, getNotification(timeText))
+        notificationManager.notify(
+            NOTIFICATION_ID,
+            if (_isEnded.value) getEndedNotification(timeText)
+            else getNotification(timeText)
+        )
     }
 
     fun startTimerLoop() {
@@ -164,10 +199,7 @@ class TimerService : Service() {
                 val currentTime = onPauseTime - (System.currentTimeMillis() - startTimeStamp)
                 _elapsedTime.value = currentTime
 
-                if (currentTime <= 0L) {
-                    _isEnded.value = true
-                    triggerTimerFinish()
-                }
+                if (currentTime <= 0L) _isEnded.value = true
 
                 val currentSecond = currentTime / 1000
                 if (isNotificationMode && currentSecond != previousSecond) {
@@ -175,15 +207,17 @@ class TimerService : Service() {
                     val timeText = TimeF(currentTime).toTimerSeconds()
                     updateNotification(timeText)
                 }
-                delay(500.milliseconds)
+                delay(250.milliseconds)
             }
         }
     }
 
-    fun startResume() {
+    fun startResume(setTotalTime: Long = 0L) {
         if (_isRunning.value) return
 
-        if (!_isStarted.value) onPauseTime = totalTime
+        if (setTotalTime != 0L) _totalTime.value = setTotalTime
+
+        if (!_isStarted.value) onPauseTime = _totalTime.value
 
         _isStarted.value = true
         _isRunning.value = true
@@ -192,7 +226,7 @@ class TimerService : Service() {
         startTimerLoop()
 
         if (isNotificationMode) {
-            val timeText = TimeF(_elapsedTime.value).toTimerWords()
+            val timeText = TimeF(_elapsedTime.value).toTimerSeconds()
             val notification = getNotification(timeText)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 startForeground(
@@ -227,13 +261,8 @@ class TimerService : Service() {
         _isEnded.value = false
         job?.cancel()
 
-        if (isStop) {
-            _elapsedTime.value = 0L
-            onPauseTime = 0L
-        } else {
-            _elapsedTime.value = totalTime
-            onPauseTime = totalTime
-        }
+        _elapsedTime.value = if (isStop) 0L else _totalTime.value
+        onPauseTime = if (isStop) 0L else _totalTime.value
 
         if (isNotificationMode) {
             notificationManager.cancel(NOTIFICATION_FINISH_ID)
@@ -245,81 +274,16 @@ class TimerService : Service() {
     fun addMinute() {
         if (!_isStarted.value) return
 
-        val currentTime = _elapsedTime.value
-        onPauseTime += 60000
+        val minute = 60000L
+        _totalTime.value += minute
+        onPauseTime += minute
+        _elapsedTime.value += minute
 
         if (isNotificationMode) {
-            val timeText = TimeF(currentTime).toTimerSeconds()
+            val timeText = TimeF(_elapsedTime.value).toTimerSeconds()
             updateNotification(timeText)
         }
     }
-
-    fun triggerTimerFinish() {
-        val alarmSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-
-        val channel = NotificationChannel(
-            NOTIFICATION_FINISH_CHANNEL_ID,
-            "Timer finish channel",
-            NotificationManager.IMPORTANCE_HIGH
-        ).apply {
-            val audioAttributes = AudioAttributes.Builder()
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .build()
-            setSound(alarmSoundUri, audioAttributes)
-
-            enableVibration(true)
-            vibrationPattern = longArrayOf(0, 500, 250, 500)
-        }
-        notificationManager.createNotificationChannel(channel)
-
-        val contentIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        }
-        val pendingIntent = PendingIntent.getActivity(
-            this, NOTIFICATION_REQUEST_CODE + 6, contentIntent, PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val builder = NotificationCompat.Builder(this, NOTIFICATION_FINISH_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("Timer finished")
-            .setContentText(TimeF(totalTime).toTimerWords())
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setContentIntent(pendingIntent)
-            .setAutoCancel(true)
-            .setSound(alarmSoundUri)
-            .setVibrate(longArrayOf(0, 500, 250, 500))
-
-        notificationManager.notify(NOTIFICATION_FINISH_ID, builder.build())
-
-//        triggerHardwareVibration()
-    }
-
-//    private fun triggerHardwareVibration() {
-//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-//            val vibratorManager =
-//                getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-//            val vibrator = vibratorManager.defaultVibrator
-//            // Вибрируем 1 секунду
-//            vibrator.vibrate(VibrationEffect.createOneShot(1000, VibrationEffect.DEFAULT_AMPLITUDE))
-//        } else {
-//            @Suppress("DEPRECATION")
-//            val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-//                vibrator.vibrate(
-//                    VibrationEffect.createOneShot(
-//                        1000,
-//                        VibrationEffect.DEFAULT_AMPLITUDE
-//                    )
-//                )
-//            } else {
-//                @Suppress("DEPRECATION")
-//                vibrator.vibrate(1000)
-//            }
-//        }
-//    }
 
     companion object {
         private const val NOTIFICATION_CHANNEL_ID = "timer_service_channel"

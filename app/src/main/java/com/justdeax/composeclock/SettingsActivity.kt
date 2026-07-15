@@ -12,6 +12,7 @@ import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -64,9 +65,6 @@ class SettingsActivity : ComponentActivity() {
 
         val appThemeMode by settings.appThemeMode.flow.collectAsStateWithLifecycle(0)
         val appStartPage by settings.appStartPage.flow.collectAsStateWithLifecycle(0)
-        val swVibrationOnAction by settings.swVibrationOnAction.flow.collectAsStateWithLifecycle(
-            false
-        )
         val appScreenAlwaysOn by settings.appScreenAlwaysOn.flow.collectAsStateWithLifecycle(false)
 
         val swNotificationMode by settings.swNotificationMode.flow.collectAsStateWithLifecycle(false)
@@ -102,7 +100,11 @@ class SettingsActivity : ComponentActivity() {
                         },
                         navigationIcon = {
                             IconButton(
-                                onClick = { finish() }
+                                onClick = { finish() },
+                                colors = IconButtonDefaults.filledIconButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSurface
+                                )
                             ) {
                                 Icon(
                                     painter = painterResource(R.drawable.round_arrow_back_24),
@@ -115,6 +117,7 @@ class SettingsActivity : ComponentActivity() {
             ) { innerPadding ->
                 FloatingPage(innerPadding) {
                     Column(Modifier.fillMaxSize()) {
+
                         SettingsTitle("General")
 
                         SettingsRowExtended("Theme") {
@@ -154,7 +157,25 @@ class SettingsActivity : ComponentActivity() {
 
                         FloatingSpacer()
 
-                        SettingsTitle("Stopwatch")
+                        SettingsTitle("Timer")
+
+                        SettingsRowExtended("Notification") {
+                            Switch(
+                                checked = swNotificationMode,
+                                onCheckedChange = { enable ->
+                                    settings.set(settings.swNotificationMode, enable)
+                                }
+                            )
+                        }
+
+                        SettingsRowExtended("Notification") {
+                            Switch(
+                                checked = swNotificationMode,
+                                onCheckedChange = { enable ->
+                                    settings.set(settings.swNotificationMode, enable)
+                                }
+                            )
+                        }
 
                         SettingsRowExtended("Notification") {
                             Switch(
@@ -167,11 +188,13 @@ class SettingsActivity : ComponentActivity() {
 
                         FloatingSpacer()
 
-                        SettingsRowExtended("Vibration on action") {
+                        SettingsTitle("Stopwatch")
+
+                        SettingsRowExtended("Notification") {
                             Switch(
-                                checked = swVibrationOnAction,
+                                checked = swNotificationMode,
                                 onCheckedChange = { enable ->
-                                    settings.set(settings.swVibrationOnAction, enable)
+                                    settings.set(settings.swNotificationMode, enable)
                                 }
                             )
                         }

@@ -27,7 +27,6 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
             _serviceInstance.value = (service as TimerService.LocalBinder).getService()
-
             //restoreStopwatchState()
         }
 
@@ -52,101 +51,13 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         service?.isEnded ?: flowOf(false)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
+    val totalTime = _serviceInstance.flatMapLatest { service ->
+        service?.totalTime ?: flowOf(0L)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
+
     init {
         val intent = Intent(application, TimerService::class.java)
         application.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
-    }
-
-//    private val dataStoreManager = (application as App).dataStoreManager
-
-//    private fun saveStopwatchState() {
-//        viewModelScope.launch(Dispatchers.IO) {
-//            if (!serviceState.isNotificationMode) {
-//                val stopwatchState = serviceState.saveStopwatchState()
-//                dataStoreManager.swElapsedTimeBeforePause.set(stopwatchState.elapsedTimeBeforePause)
-//                dataStoreManager.swStartTimeStamp.set(stopwatchState.startTimeStamp)
-//                dataStoreManager.swIsRunning.set(stopwatchState.isRunning)
-//            }
-//        }
-//    }
-
-//    private fun restoreStopwatchState() {
-//        viewModelScope.launch {
-//            if (!dataStoreManager.swNotificationMode.flow.first()) {
-//                val stopwatchState = StopwatchState(
-//                    dataStoreManager.swElapsedTimeBeforePause.flow.first(),
-//                    dataStoreManager.swStartTimeStamp.flow.first(),
-//                    dataStoreManager.swIsRunning.flow.first()
-//                )
-//                val lapsJson = dataStoreManager.swLapsJson.flow.first()
-//                val laps =
-//                    if (lapsJson == "") emptyList() else Json.decodeFromString<List<Lap>>(lapsJson)
-//
-//                serviceState.restoreStopwatchState(stopwatchState, laps)
-//            }
-//        }
-//    }
-
-//    private fun resetStopwatchState() {
-//        viewModelScope.launch {
-//            if (!serviceState.isNotificationMode) {
-//                dataStoreManager.swElapsedTimeBeforePause.reset()
-//                dataStoreManager.swStartTimeStamp.reset()
-//                dataStoreManager.swIsRunning.reset()
-//                dataStoreManager.swLapsJson.reset()
-//            }
-//        }
-//    }
-
-    fun start(notificationMode: Boolean) {
-        if (!isStarted.value) {
-            val chars = _timerChars.value
-                .filter { it != ':' }
-                .map { it.digitToInt() }
-
-            val hours = chars[0] * 10 + chars[1]
-            val minutes = chars[2] * 10 + chars[3]
-            val seconds = chars[4] * 10 + chars[5]
-
-            val totalSeconds = (hours * 3600) + (minutes * 60) + seconds
-
-            if (totalSeconds == 0) return
-
-            _timerChars.value = DEFAULT_TIMER_CHARS.toCharArray()
-            _charIndex.value = INITIAL_CHAR_INDEX
-
-            if (notificationMode) {
-                val intent = Intent(application, TimerService::class.java).also {
-                    it.action = TimerAction.START_RESUME.name
-                }
-                ContextCompat.startForegroundService(application, intent)
-            }
-            serviceState.isNotificationMode = notificationMode
-            serviceState.totalTime = totalSeconds * 1000L + 100L
-        }
-        serviceState.startResume()
-//        saveStopwatchState()
-    }
-
-    fun pause() {
-        serviceState.pause()
-//        saveStopwatchState()
-    }
-
-    fun reset(isStop: Boolean) {
-        serviceState.reset(isStop)
-//        resetStopwatchState()
-        val intent = Intent(application, TimerService::class.java)
-        application.stopService(intent)
-    }
-
-    fun addMinute() {
-        serviceState.addMinute()
-//        saveStopwatchState()
-    }
-
-    override fun onCleared() {
-        application.unbindService(serviceConnection)
     }
 
     private val _timerChars = MutableStateFlow(DEFAULT_TIMER_CHARS.toCharArray())
@@ -205,6 +116,53 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
         _timerChars.value = text
         _charIndex.value = index
+    }
+
+    fun startResume(notificationMode: Boolean = true) {
+        if (!isStarted.value) {
+            val chars = _timerChars.value
+                .filter { it != ':' }
+                .map { it.digitToInt() }
+
+            val hours = chars[0] * 10 + chars[1]
+            val minutes = chars[2] * 10 + chars[3]
+            val seconds = chars[4] * 10 + chars[5]
+
+            val totalSeconds = (hours * 3600) + (minutes * 60) + seconds
+
+            if (totalSeconds == 0) return
+
+            _timerChars.value = DEFAULT_TIMER_CHARS.toCharArray()
+            _charIndex.value = INITIAL_CHAR_INDEX
+
+            if (notificationMode) {
+                val intent = Intent(application, TimerService::class.java).also {
+                    it.action = TimerAction.START_RESUME.name
+                }
+                ContextCompat.startForegroundService(application, intent)
+            }
+            serviceState.isNotificationMode = notificationMode
+            serviceState.startResume(totalSeconds * 1000L)
+        }
+        serviceState.startResume()
+    }
+
+    fun pause() {
+        serviceState.pause()
+    }
+
+    fun reset(isStop: Boolean) {
+        serviceState.reset(isStop)
+        val intent = Intent(application, TimerService::class.java)
+        application.stopService(intent)
+    }
+
+    fun addMinute() {
+        serviceState.addMinute()
+    }
+
+    override fun onCleared() {
+        application.unbindService(serviceConnection)
     }
 
     companion object {

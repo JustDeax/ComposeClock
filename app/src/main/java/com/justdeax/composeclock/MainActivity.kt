@@ -3,6 +3,7 @@ package com.justdeax.composeclock
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -28,6 +29,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -89,16 +91,26 @@ class MainActivity : ComponentActivity() {
         val scope = rememberCoroutineScope()
         val bottomAppBarItems = remember {
             listOf(
-                PageData(Page.Alarm, "Alarm", R.drawable.round_alarm_24),
+                PageData(
+                    Page.Alarm,
+                    "Alarm",
+                    R.drawable.alarm_24dp_e3e3e3_fill0_wght400_grad0_opsz24
+                ),
                 PageData(Page.Timer, "Timer", R.drawable.round_timer_24),
                 PageData(Page.Stopwatch, "Stopwatch", R.drawable.round_timelapse_24),
-                PageData(Page.WorldClock, "World Clock", R.drawable.round_map_24)
+                PageData(
+                    Page.WorldClock,
+                    "World Clock",
+                    R.drawable.globe_24dp_e3e3e3_fill0_wght500_grad0_opsz24
+                )
             )
         }
         val pagerState = rememberPagerState(
             pageCount = { Page.entries.size },
             initialPage = initialPage.ordinal
         )
+        val view = LocalView.current
+
         var showTopAppBarMenu by remember { mutableStateOf(false) }
         var showMainTitle by remember { mutableStateOf(true) }
         var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
@@ -106,7 +118,6 @@ class MainActivity : ComponentActivity() {
         val appThemeMode by settings.appThemeMode.flow.collectAsStateWithLifecycle(0)
         val appScreenAlwaysOn by settings.appScreenAlwaysOn.flow.collectAsStateWithLifecycle(false)
 
-        val tmNotificationMode by settings.tmNotificationMode.flow.collectAsStateWithLifecycle(false)
         val tmSound by settings.tmSound.flow.collectAsStateWithLifecycle(false)
         val tmGraduallyIncreaseVolume by settings.tmGraduallyIncreaseVolume.flow.collectAsStateWithLifecycle(
             false
@@ -117,13 +128,11 @@ class MainActivity : ComponentActivity() {
         val tmIsStarted by timer.isStarted.collectAsStateWithLifecycle(false)
         val tmIsRunning by timer.isRunning.collectAsStateWithLifecycle(false)
         val tmIsEnded by timer.isEnded.collectAsStateWithLifecycle(false)
+        val tmTotalTime by timer.totalTime.collectAsStateWithLifecycle(0)
         val tmTimerChars by timer.timerChars.collectAsStateWithLifecycle()
         val tmCharIndex by timer.charIndex.collectAsStateWithLifecycle(0)
 
         val swNotificationMode by settings.swNotificationMode.flow.collectAsStateWithLifecycle(false)
-        val swVibrationOnAction by settings.swVibrationOnAction.flow.collectAsStateWithLifecycle(
-            false
-        )
         val swTimeClickAction by settings.swTimeClickAction.flow.collectAsStateWithLifecycle(0)
 
         val swElapsedTime by stopwatch.elapsedTime.collectAsStateWithLifecycle(0)
@@ -190,7 +199,74 @@ class MainActivity : ComponentActivity() {
                                     }
 
                                     Page.Timer -> {
-
+                                        FloatingDropdownMenuItem(
+                                            text = {
+                                                Text(text = "Sound")
+                                                Spacer(Modifier.width(12.dp))
+                                                Switch(
+                                                    checked = tmSound,
+                                                    onCheckedChange = { enable ->
+                                                        settings.set(
+                                                            settings.tmSound,
+                                                            enable
+                                                        )
+                                                    }
+                                                )
+                                            },
+                                            idResource =
+                                                if (tmSound) R.drawable.round_volume_up_24
+                                                else R.drawable.round_volume_off_24,
+                                        ) {
+                                            settings.set(
+                                                settings.tmSound,
+                                                !tmSound
+                                            )
+                                            showTopAppBarMenu = false
+                                        }
+                                        FloatingDropdownMenuItem(
+                                            text = {
+                                                Text(text = "Gradually increase volume")
+                                                Spacer(Modifier.width(12.dp))
+                                                Switch(
+                                                    checked = tmGraduallyIncreaseVolume,
+                                                    onCheckedChange = { enable ->
+                                                        settings.set(
+                                                            settings.tmGraduallyIncreaseVolume,
+                                                            enable
+                                                        )
+                                                    }
+                                                )
+                                            },
+                                            idResource = R.drawable.round_gradient_24,
+                                        ) {
+                                            settings.set(
+                                                settings.tmGraduallyIncreaseVolume,
+                                                !tmGraduallyIncreaseVolume
+                                            )
+                                            showTopAppBarMenu = false
+                                        }
+                                        FloatingDropdownMenuItem(
+                                            text = {
+                                                Text(text = "Vibrate")
+                                                Spacer(Modifier.width(12.dp))
+                                                Switch(
+                                                    checked = tmGraduallyIncreaseVolume,
+                                                    onCheckedChange = { enable ->
+                                                        settings.set(
+                                                            settings.tmVibrate,
+                                                            enable
+                                                        )
+                                                    }
+                                                )
+                                            },
+                                            idResource = R.drawable.round_gradient_24,
+                                        ) {
+                                            settings.set(
+                                                settings.tmVibrate,
+                                                !tmVibrate
+                                            )
+                                            showTopAppBarMenu = false
+                                        }
                                     }
 
                                     Page.Stopwatch -> {
@@ -213,28 +289,6 @@ class MainActivity : ComponentActivity() {
                                             settings.set(
                                                 settings.swNotificationMode,
                                                 !swNotificationMode
-                                            )
-                                            showTopAppBarMenu = false
-                                        }
-                                        FloatingDropdownMenuItem(
-                                            text = {
-                                                Text(text = "Vibration on action")
-                                                Spacer(Modifier.width(12.dp))
-                                                Switch(
-                                                    checked = swVibrationOnAction,
-                                                    onCheckedChange = { enable ->
-                                                        settings.set(
-                                                            settings.swVibrationOnAction,
-                                                            enable
-                                                        )
-                                                    }
-                                                )
-                                            },
-                                            idResource = R.drawable.round_vibration_24,
-                                        ) {
-                                            settings.set(
-                                                settings.swVibrationOnAction,
-                                                !swVibrationOnAction
                                             )
                                             showTopAppBarMenu = false
                                         }
@@ -307,7 +361,8 @@ class MainActivity : ComponentActivity() {
                                 isStarted = tmIsStarted,
                                 isRunning = tmIsRunning,
                                 isEnded = tmIsEnded,
-                                startResume = { timer.start(tmNotificationMode) },
+                                totalTime = tmTotalTime,
+                                startResume = { timer.startResume() },
                                 pause = { timer.pause() },
                                 reset = { isStop -> timer.reset(isStop) },
                                 addMinute = { timer.addMinute() },
@@ -323,10 +378,22 @@ class MainActivity : ComponentActivity() {
                                 isStarted = swIsStarted,
                                 isRunning = swIsRunning,
                                 laps = swLaps,
-                                startResume = { stopwatch.startResume(swNotificationMode) },
-                                pause = { stopwatch.pause() },
-                                reset = { stopwatch.reset() },
-                                addLap = { stopwatch.addLap() },
+                                startResume = {
+                                    stopwatch.startResume(swNotificationMode)
+                                    view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                                },
+                                pause = {
+                                    stopwatch.pause()
+                                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                },
+                                reset = {
+                                    stopwatch.reset()
+                                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                                },
+                                addLap = {
+                                    stopwatch.addLap()
+                                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                },
                                 timeClickAction = StopwatchClickAction.entries[swTimeClickAction]
                             )
 
