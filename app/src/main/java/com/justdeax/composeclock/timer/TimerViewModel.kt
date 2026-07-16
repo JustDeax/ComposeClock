@@ -10,13 +10,17 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
+import com.justdeax.composeclock.App
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TimerViewModel(application: Application) : AndroidViewModel(application) {
@@ -27,7 +31,6 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
             _serviceInstance.value = (service as TimerService.LocalBinder).getService()
-            //restoreStopwatchState()
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
@@ -60,6 +63,20 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         application.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
     }
 
+    private val dataStoreManager = (application as App).dataStoreManager
+
+    fun updateSettings() {
+        viewModelScope.launch(Dispatchers.IO) {
+            dataStoreManager.apply {
+                serviceState.updateSettings(
+                    tmSound.flow.first(),
+                    tmGraduallyIncreaseVolume.flow.first(),
+                    tmVibrate.flow.first()
+                )
+            }
+        }
+    }
+
     private val _timerChars = MutableStateFlow(DEFAULT_TIMER_CHARS.toCharArray())
     val timerChars = _timerChars.asStateFlow()
 
@@ -72,12 +89,10 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
         text[index] = char
 
-        if (index == text.lastIndex) {
-            index = 0
-        } else if (text[index + 1] == ':') {
-            index += 2
-        } else {
-            index++
+        when {
+            index == text.lastIndex -> index = 0
+            text[index + 1] == ':' -> index += 2
+            else -> index++
         }
 
         _timerChars.value = text
@@ -88,12 +103,10 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         val text = _timerChars.value.copyOf()
         var index = _charIndex.value
 
-        if (index == 0) {
-            index = text.lastIndex
-        } else if (text[index - 1] == ':') {
-            index -= 2
-        } else {
-            index--
+        when {
+            index == 0 -> index = text.lastIndex
+            text[index - 1] == ':' -> index -= 2
+            else -> index--
         }
 
         text[index] = '0'
@@ -106,12 +119,10 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         val text = _timerChars.value.copyOf()
         var index = _charIndex.value
 
-        if (index == text.lastIndex || index == text.lastIndex - 1) {
-            index = 0
-        } else if (text[index + 1] == ':') {
-            index += 2
-        } else {
-            index += 3
+        when {
+            index == text.lastIndex || index == text.lastIndex - 1 -> index = 0
+            text[index + 1] == ':' -> index += 2
+            else -> index += 3
         }
 
         _timerChars.value = text
@@ -141,7 +152,6 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 ContextCompat.startForegroundService(application, intent)
             }
-            serviceState.isNotificationMode = notificationMode
             serviceState.startResume(totalSeconds * 1000L)
         }
         serviceState.startResume()

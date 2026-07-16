@@ -8,12 +8,14 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -37,6 +39,7 @@ import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.SettingsRowExtended
 import com.justdeax.composeclock.ui.SettingsTitle
+import com.justdeax.composeclock.ui.dialog.FloatingDialog
 import com.justdeax.composeclock.ui.dialog.RadioDialog
 import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.StringGenerator
@@ -59,6 +62,7 @@ class SettingsActivity : ComponentActivity() {
     @Composable
     fun SettingsScreen(settings: SettingsViewModel) {
         var showTopAppBarMenu by remember { mutableStateOf(false) }
+        var showClearSettingsDialog by remember { mutableStateOf(false) }
         var showAppThemeModeDialog by remember { mutableStateOf(false) }
         var showAppStartPage by remember { mutableStateOf(false) }
         var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
@@ -94,6 +98,7 @@ class SettingsActivity : ComponentActivity() {
                                     text = { Text("Reset") },
                                     idResource = R.drawable.round_refresh_24
                                 ) {
+                                    showClearSettingsDialog = true
                                     showTopAppBarMenu = false
                                 }
                             }
@@ -222,10 +227,33 @@ class SettingsActivity : ComponentActivity() {
                     }
                 }
 
+                if (showClearSettingsDialog) {
+                    FloatingDialog(
+                        title = { Text("Clear all settings?") },
+                        text = null,
+                        isPortrait = isPortrait,
+                        confirmButton = {
+                            Button(onClick = {
+                                settings.clearSettings()
+                                showClearSettingsDialog = false
+                            }) {
+                                Text("Clear")
+                            }
+                        },
+                        dismissButton = {
+                            OutlinedButton(onClick = {
+                                showClearSettingsDialog = false
+                            }) {
+                                Text("Dismiss")
+                            }
+                        },
+                        onDismissRequest = { showClearSettingsDialog = false }
+                    )
+                }
                 if (showAppThemeModeDialog) {
                     RadioDialog(
                         title = "Theme",
-                        desc = "",
+                        text = "",
                         isPortrait = isPortrait,
                         defaultIndex = appThemeMode,
                         options = StringGenerator.appThemeModeStringArray,
@@ -241,7 +269,7 @@ class SettingsActivity : ComponentActivity() {
                 if (showAppStartPage) {
                     RadioDialog(
                         title = "Choose app start page",
-                        desc = "",
+                        text = "",
                         isPortrait = isPortrait,
                         defaultIndex = appStartPage,
                         options = StringGenerator.appStartPageStringArray,
@@ -257,7 +285,7 @@ class SettingsActivity : ComponentActivity() {
                 if (showSwTimeClickActionDialog) {
                     RadioDialog(
                         title = "Change Time Click Action",
-                        desc = "You can choose whats action will be use if you click on time",
+                        text = "You can choose whats action will be use if you click on time",
                         isPortrait = isPortrait,
                         defaultIndex = swTimeClickAction,
                         options = StringGenerator.swTimeClickActionStringArray,

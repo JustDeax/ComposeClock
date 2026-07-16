@@ -20,16 +20,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -38,19 +39,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.data.Page
+import com.justdeax.composeclock.data.PageData
 import com.justdeax.composeclock.ui.AnimatedButton
+import com.justdeax.composeclock.ui.ExpandDropdownMenu
+import com.justdeax.composeclock.ui.FloatingBottomBar
+import com.justdeax.composeclock.ui.FloatingNavigationBarItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.TimeF
 import java.math.RoundingMode
+import kotlin.math.min
 
 @Composable
 fun TimerScreen(
@@ -79,6 +88,9 @@ fun TimerScreen(
     val isTimerDefined = remember(timerChars, isStarted, isEnded) {
         timerText != TimerViewModel.DEFAULT_TIMER_CHARS || (isStarted && !isEnded)
     }
+
+    val localWindowInfo = LocalWindowInfo.current
+    val windowHeight = remember(localWindowInfo) { localWindowInfo.containerDpSize.height }
 
     val spacerPositionAnimation by animateFloatAsState(
         targetValue = charIndex.toFloat(),
@@ -206,18 +218,14 @@ fun TimerScreen(
             }
         }
 
-        val heightAnimation by animateIntAsState(
-            targetValue = if (isStarted) 0 else 380,
-            animationSpec = keyframes { durationMillis = 300 },
+        NumberPad(
+            windowHeight = windowHeight,
+            isStarted = isStarted,
+            textAppend = { char -> textAppend(char) },
+            textBackspace = textBackspace,
+            textNextField = textNextField
         )
 
-        Column(Modifier.height(heightAnimation.dp)) {
-            NumberPad(
-                textAppend = { char -> textAppend(char) },
-                textBackspace = textBackspace,
-                textNextField = textNextField
-            )
-        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -325,165 +333,186 @@ fun TimerScreen(
 
 @Composable
 fun NumberPad(
+    windowHeight: Dp,
+    isStarted: Boolean,
     textAppend: (Char) -> Unit,
     textBackspace: () -> Unit,
     textNextField: () -> Unit
 ) {
-    val numberButton = Modifier
-        .size(100.dp)
-        .padding(4.dp)
-    val smallNumberButtonModifier = Modifier
-        .width(100.dp)
-        .height(80.dp)
-        .padding(4.dp)
-
-    val numberStyle = remember {
+    val maxHeight = remember(windowHeight) {
+        min(windowHeight.value.toInt() - 460, 380)
+    }
+    val heightAnimation by animateIntAsState(
+        targetValue = if (isStarted) 0 else maxHeight,
+        animationSpec = keyframes { durationMillis = 300 },
+    )
+    val numberStyle = remember(windowHeight) {
         TextStyle(
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
-            fontSize = 36.sp
+            fontSize =
+                when {
+                    windowHeight < 720.dp -> 16.sp
+                    windowHeight < 750.dp -> 26.sp
+                    else -> 36.sp
+                }
         )
     }
 
-    Row {
-        AnimatedButton(
-            modifier = numberButton,
-            onClick = {
-                textAppend('1')
-            }
-        ) {
-            Text(
-                text = "1",
-                style = numberStyle
-            )
-        }
-        AnimatedButton(
-            modifier = numberButton,
-            onClick = {
-                textAppend('2')
-            }
-        ) {
-            Text(
-                text = "2",
-                style = numberStyle
-            )
-        }
-        AnimatedButton(
-            modifier = numberButton,
-            onClick = {
-                textAppend('3')
-            }
-        ) {
-            Text(
-                text = "3",
-                style = numberStyle
-            )
-        }
+    Column(Modifier.height(heightAnimation.dp)) {
+        val numberButton =
+            if (isStarted)
+                Modifier.padding(4.dp)
+            else Modifier
+                .aspectRatio(1f)
+                .padding(4.dp)
+        val smallNumberButtonModifier =
+            if (isStarted)
+                Modifier.padding(4.dp)
+            else Modifier
+            .aspectRatio(1.25f)
+            .padding(4.dp)
 
-    }
-    Row {
-        AnimatedButton(
-            modifier = numberButton,
-            onClick = {
-                textAppend('4')
+        Row(Modifier.weight(5f)) {
+            AnimatedButton(
+                modifier = numberButton,
+                onClick = {
+                    textAppend('1')
+                }
+            ) {
+                Text(
+                    text = "1",
+                    style = numberStyle
+                )
             }
-        ) {
-            Text(
-                text = "4",
-                style = numberStyle
-            )
+            AnimatedButton(
+                modifier = numberButton,
+                onClick = {
+                    textAppend('2')
+                }
+            ) {
+                Text(
+                    text = "2",
+                    style = numberStyle
+                )
+            }
+            AnimatedButton(
+                modifier = numberButton,
+                onClick = {
+                    textAppend('3')
+                }
+            ) {
+                Text(
+                    text = "3",
+                    style = numberStyle
+                )
+            }
+
         }
-        AnimatedButton(
-            modifier = numberButton,
-            onClick = {
-                textAppend('5')
+        Row(Modifier.weight(5f)) {
+            AnimatedButton(
+                modifier = numberButton,
+                onClick = {
+                    textAppend('4')
+                }
+            ) {
+                Text(
+                    text = "4",
+                    style = numberStyle
+                )
             }
-        ) {
-            Text(
-                text = "5",
-                style = numberStyle
-            )
+            AnimatedButton(
+                modifier = numberButton,
+                onClick = {
+                    textAppend('5')
+                }
+            ) {
+                Text(
+                    text = "5",
+                    style = numberStyle
+                )
+            }
+            AnimatedButton(
+                modifier = numberButton,
+                onClick = {
+                    textAppend('6')
+                }
+            ) {
+                Text(
+                    text = "6",
+                    style = numberStyle
+                )
+            }
         }
-        AnimatedButton(
-            modifier = numberButton,
-            onClick = {
-                textAppend('6')
+        Row(Modifier.weight(5f)) {
+            AnimatedButton(
+                modifier = numberButton,
+                onClick = {
+                    textAppend('7')
+                }
+            ) {
+                Text(
+                    text = "7",
+                    style = numberStyle
+                )
             }
-        ) {
-            Text(
-                text = "6",
-                style = numberStyle
-            )
+            AnimatedButton(
+                modifier = numberButton,
+                onClick = {
+                    textAppend('8')
+                }
+            ) {
+                Text(
+                    text = "8",
+                    style = numberStyle
+                )
+            }
+            AnimatedButton(
+                modifier = numberButton,
+                onClick = {
+                    textAppend('9')
+                }
+            ) {
+                Text(
+                    text = "9",
+                    style = numberStyle
+                )
+            }
         }
-    }
-    Row {
-        AnimatedButton(
-            modifier = numberButton,
-            onClick = {
-                textAppend('7')
+        Row(Modifier.weight(4f)) {
+            AnimatedButton(
+                modifier = smallNumberButtonModifier,
+                onClick = {
+                    textBackspace()
+                }
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.round_backspace_24),
+                    contentDescription = null
+                )
             }
-        ) {
-            Text(
-                text = "7",
-                style = numberStyle
-            )
-        }
-        AnimatedButton(
-            modifier = numberButton,
-            onClick = {
-                textAppend('8')
+            AnimatedButton(
+                modifier = smallNumberButtonModifier,
+                onClick = {
+                    textAppend('0')
+                }
+            ) {
+                Text(
+                    text = "0",
+                    style = numberStyle
+                )
             }
-        ) {
-            Text(
-                text = "8",
-                style = numberStyle
-            )
-        }
-        AnimatedButton(
-            modifier = numberButton,
-            onClick = {
-                textAppend('9')
+            AnimatedButton(
+                modifier = smallNumberButtonModifier,
+                onClick = {
+                    textNextField()
+                }
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.round_skip_next_24),
+                    contentDescription = null
+                )
             }
-        ) {
-            Text(
-                text = "9",
-                style = numberStyle
-            )
-        }
-    }
-    Row {
-        AnimatedButton(
-            modifier = smallNumberButtonModifier,
-            onClick = {
-                textBackspace()
-            }
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.round_backspace_24),
-                contentDescription = null
-            )
-        }
-        AnimatedButton(
-            modifier = smallNumberButtonModifier,
-            onClick = {
-                textAppend('0')
-            }
-        ) {
-            Text(
-                text = "0",
-                style = numberStyle
-            )
-        }
-        AnimatedButton(
-            modifier = smallNumberButtonModifier,
-            onClick = {
-                textNextField()
-            }
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.round_skip_next_24),
-                contentDescription = null
-            )
         }
     }
 }
@@ -492,7 +521,56 @@ fun NumberPad(
 @Composable
 fun TimerScreenPreview() {
     AppTheme(2) {
-        Scaffold { innerPadding ->
+        Scaffold(
+            topBar = {
+                @OptIn(ExperimentalMaterial3Api::class)
+                TopAppBar(
+                    title = {
+                        Text("Settings")
+                    },
+                    actions = {
+                        ExpandDropdownMenu {}
+                    }
+                )
+            },
+            bottomBar = {
+                val bottomAppBarItems = remember {
+                    listOf(
+                        PageData(
+                            Page.Alarm,
+                            "Alarm",
+                            R.drawable.alarm_24dp_e3e3e3_fill0_wght400_grad0_opsz24
+                        ),
+                        PageData(
+                            Page.Timer,
+                            "Timer",
+                            R.drawable.hourglass_empty_24dp_e3e3e3_fill0_wght500_grad0_opsz24
+                        ),
+                        PageData(
+                            Page.Stopwatch,
+                            "Stopwatch",
+                            R.drawable.timer_24dp_e3e3e3_fill0_wght500_grad0_opsz24
+                        ),
+                        PageData(
+                            Page.WorldClock,
+                            "World Clock",
+                            R.drawable.globe_24dp_e3e3e3_fill0_wght500_grad0_opsz24
+                        )
+                    )
+                }
+
+                FloatingBottomBar {
+                    bottomAppBarItems.forEach { i ->
+                        FloatingNavigationBarItem(
+                            currentPage = 0,
+                            pageOrdinal = i.page.ordinal,
+                            title = i.title,
+                            idResource = i.idResource,
+                        ) {}
+                    }
+                }
+            },
+        ) { innerPadding ->
             FloatingPage(innerPadding) {
                 TimerScreen(
                     elapsedTime = 0L,

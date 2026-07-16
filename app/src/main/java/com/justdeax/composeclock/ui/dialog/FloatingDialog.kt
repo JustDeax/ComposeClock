@@ -8,9 +8,9 @@ import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun FloatingDialog(
-    isPortrait: Boolean,
     title: @Composable (() -> Unit)?,
     text: @Composable (() -> Unit)?,
+    isPortrait: Boolean,
     confirmButton: @Composable () -> Unit,
     dismissButton: @Composable (() -> Unit)? = null,
     onDismissRequest: () -> Unit

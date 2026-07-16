@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun RadioDialog(
     title: String,
-    desc: String,
+    text: String,
     isPortrait: Boolean,
     defaultIndex: Int,
     options: Array<String>,
@@ -44,7 +44,7 @@ fun RadioDialog(
                 item {
                     Text(
                         modifier = Modifier.padding(bottom = 12.dp),
-                        text = desc,
+                        text = text,
                         fontSize = 14.sp,
                         style = MaterialTheme.typography.bodyMedium
                     )

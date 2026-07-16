@@ -22,8 +22,14 @@ class DataStoreManager(context: Context) {
         default: T
     ) = PreferenceItem(dataStore, key, default)
 
+    suspend fun clearDataStore() {
+        dataStore.edit { preferences ->
+            preferences.clear()
+        }
+    }
+
     val appThemeMode = preference(intPreferencesKey("TM"), 0)
-    val appStartPage = preference(intPreferencesKey("FP"), 2)
+    val appStartPage = preference(intPreferencesKey("FP"), 0)
     val appScreenAlwaysOn = preference(booleanPreferencesKey("SAO"), false)
 
     //Alarm (ar)
@@ -52,8 +58,8 @@ class DataStoreManager(context: Context) {
 
     //World Clock (wc)
     val wcStyle = 0
-    val wsAutoHomeClock = 0
-    val wsHomeTimeZone = 0
+    val wcAutoHomeClock = 0
+    val wcHomeTimeZone = 0
 }
 
 class PreferenceItem<T>(

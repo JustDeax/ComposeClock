@@ -214,7 +214,7 @@ fun StopwatchScreen(
                 if (laps.isNotEmpty()) {
                     item(key = 0) {
                         FloatingSpacer(animateLazyItem())
-                        Spacer(Modifier.height((100 + 8).dp))
+                        Spacer(Modifier.height((100 + 8 + 8).dp))
                     }
                 }
             }
@@ -366,9 +366,7 @@ fun StopwatchScreenPreview() {
                             pageOrdinal = i.page.ordinal,
                             title = i.title,
                             idResource = i.idResource,
-                        ) {
-
-                        }
+                        ) {}
                     }
                 }
             },

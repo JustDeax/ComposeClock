@@ -54,4 +54,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             isReady.value = true
         }
     }
+
+    fun clearSettings() {
+        viewModelScope.launch { dataStoreManager.clearDataStore() }
+    }
 }
