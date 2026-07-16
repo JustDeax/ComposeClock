@@ -12,7 +12,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,9 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -70,10 +66,6 @@ import com.justdeax.composeclock.ui.FloatingNavigationBarItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.TimeF
-import org.burnoutcrew.reorderable.ReorderableItem
-import org.burnoutcrew.reorderable.detectReorderAfterLongPress
-import org.burnoutcrew.reorderable.rememberReorderableLazyGridState
-import org.burnoutcrew.reorderable.reorderable
 import java.math.RoundingMode
 import kotlin.math.max
 import kotlin.math.min
@@ -176,6 +168,13 @@ fun TimerScreen(
                         if (isEnded) MaterialTheme.colorScheme.secondaryContainer
                         else MaterialTheme.colorScheme.surfaceContainer,
                     shape = RoundedCornerShape(24.dp)
+                )
+                .clickable(
+                    onClick = {
+                        if (isEnded) reset(false)
+                        else if (isRunning) pause()
+                        else startResume()
+                    }
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -212,17 +211,7 @@ fun TimerScreen(
                 gapSize = 12.dp
             )
 
-            Column(
-                modifier = Modifier
-                    .graphicsLayer { alpha = textBlinkAnimation }
-                    .clickable(
-                        onClick = {
-                            if (isEnded) reset(false)
-                            else if (isRunning) pause()
-                            else startResume()
-                        }
-                    )
-            ) {
+            Column(Modifier.graphicsLayer { alpha = textBlinkAnimation }) {
                 Text(
                     text = timerText,
                     fontSize = calculatedFontSize,

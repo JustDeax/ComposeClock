@@ -112,7 +112,21 @@ fun StopwatchScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = if (laps.size <= 1) (100 + 8 + 8).dp else 0.dp),
+                .padding(bottom = if (laps.size <= 1) (100 + 8 + 8).dp else 0.dp)
+                .clickable {
+                    if (isRunning) {
+                        when (timeClickAction) {
+                            StopwatchClickAction.RESUME_PAUSE -> pause()
+                            StopwatchClickAction.RESUME_RESET -> reset()
+                            StopwatchClickAction.RESUME_ADD_LAP -> addLap()
+                            StopwatchClickAction.NONE -> {}
+                        }
+                    } else {
+                        if (timeClickAction != StopwatchClickAction.NONE) {
+                            startResume()
+                        }
+                    }
+                },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -131,20 +145,6 @@ fun StopwatchScreen(
                 modifier = Modifier
                     .padding(8.dp)
                     .graphicsLayer(alpha = textBlinkAnimation)
-                    .clickable {
-                        if (isRunning) {
-                            when (timeClickAction) {
-                                StopwatchClickAction.RESUME_PAUSE -> pause()
-                                StopwatchClickAction.RESUME_RESET -> reset()
-                                StopwatchClickAction.RESUME_ADD_LAP -> addLap()
-                                StopwatchClickAction.NONE -> {}
-                            }
-                        } else {
-                            if (timeClickAction != StopwatchClickAction.NONE) {
-                                startResume()
-                            }
-                        }
-                    }
             ) {
                 BoxWithConstraints(Modifier.weight(1f)) {
                     val density = LocalDensity.current
