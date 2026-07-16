@@ -92,7 +92,13 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
                 )
                 val lapsJson = dataStoreManager.swLapsJson.flow.first()
                 val laps =
-                    if (lapsJson == "") emptyList() else Json.decodeFromString<List<Lap>>(lapsJson)
+                    if (lapsJson == "") {
+                        emptyList()
+                    } else try {
+                        Json.decodeFromString<List<Lap>>(lapsJson)
+                    } catch (_: Exception) {
+                        emptyList()
+                    }
 
                 serviceState.restoreStopwatchState(stopwatchState, laps)
             }

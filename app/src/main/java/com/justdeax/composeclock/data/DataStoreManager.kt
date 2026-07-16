@@ -44,6 +44,8 @@ class DataStoreManager(context: Context) {
     val tmGraduallyIncreaseVolume = preference(booleanPreferencesKey("TM_GIV"), true)
     val tmVibrate = preference(booleanPreferencesKey("TM_V"), false)
 
+    val tmSavedJson = preference(stringPreferencesKey("TM_SJ"), "")
+
     //Stopwatch (sw)
     val swNotificationMode = preference(booleanPreferencesKey("SW_NM"), true)
     val swTimeClickAction = preference(intPreferencesKey("SW_TCA"), 1)
@@ -52,9 +54,6 @@ class DataStoreManager(context: Context) {
     val swStartTimeStamp = preference(longPreferencesKey("SW_STT"), 0L)
     val swIsRunning = preference(booleanPreferencesKey("SW_IR"), false)
     val swLapsJson = preference(stringPreferencesKey("SW_L"), "")
-
-//    val swNotificationModeFirstTime = preference(booleanPreferencesKey("SW_NMFTD"), true)
-//    val swNotifyHoldStartButtonFirstTime = preference(booleanPreferencesKey("SW_LSFTD"), true)
 
     //World Clock (wc)
     val wcStyle = 0

@@ -15,12 +15,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TimerViewModel(application: Application) : AndroidViewModel(application) {
@@ -64,6 +68,39 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private val dataStoreManager = (application as App).dataStoreManager
+
+    val savedTimers: StateFlow<List<SavedTimer>> = dataStoreManager.tmSavedJson.flow.map { json ->
+        if (json == "") emptyList()
+        else Json.decodeFromString<List<SavedTimer>>(json)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun updateSavedTimer(newList: List<SavedTimer>) {
+        val newJson = Json.encodeToString(newList)
+        viewModelScope.launch(Dispatchers.IO) {
+            dataStoreManager.tmSavedJson.set(newJson)
+        }
+    }
+
+    fun moveSavedTimer(fromIndex: Int, toIndex: Int) {
+        val currentList = savedTimers.value.toMutableList()
+        if (fromIndex !in currentList.indices || toIndex !in currentList.indices) return
+
+        val movedItem = currentList.removeAt(fromIndex)
+        currentList.add(toIndex, movedItem)
+        updateSavedTimer(currentList)
+    }
+
+    fun addSavedTimer() {
+        val currentList = savedTimers.value.toMutableList()
+        currentList.add(SavedTimer(timerChars = _timerChars.value))
+        updateSavedTimer(currentList)
+    }
+
+    fun removeSavedTimer(index: Int) {
+        val currentList = savedTimers.value.toMutableList()
+        currentList.removeAt(index)
+        updateSavedTimer(currentList)
+    }
 
     fun updateSettings() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -155,6 +192,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
             serviceState.startResume(totalSeconds * 1000L)
         }
         serviceState.startResume()
+        updateSettings()
     }
 
     fun pause() {

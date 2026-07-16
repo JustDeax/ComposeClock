@@ -19,7 +19,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -141,6 +140,7 @@ class MainActivity : ComponentActivity() {
         val tmIsEnded by timer.isEnded.collectAsStateWithLifecycle(false)
         val tmTotalTime by timer.totalTime.collectAsStateWithLifecycle(0)
 
+        val tmSavedTimers by timer.savedTimers.collectAsStateWithLifecycle()
         val tmTimerChars by timer.timerChars.collectAsStateWithLifecycle()
         val tmCharIndex by timer.charIndex.collectAsStateWithLifecycle(0)
 
@@ -196,7 +196,7 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                                 FloatingDropdownMenuItem(
-                                    text = { Text("Settings") },
+                                    text = "Settings",
                                     idResource = R.drawable.round_settings_24
                                 ) {
                                     showTopAppBarMenu = false
@@ -231,9 +231,8 @@ class MainActivity : ComponentActivity() {
                                             timer.updateSettings()
                                         }
                                         FloatingDropdownMenuItem(
-                                            text = {
-                                                Text(text = "Sound")
-                                                Spacer(Modifier.width(12.dp))
+                                            text = "Sound",
+                                            content = {
                                                 Switch(
                                                     checked = tmSound,
                                                     onCheckedChange = { _ ->
@@ -247,9 +246,8 @@ class MainActivity : ComponentActivity() {
                                             onClick = soundAction
                                         )
                                         FloatingDropdownMenuItem(
-                                            text = {
-                                                Text(text = "Gradually increase volume")
-                                                Spacer(Modifier.width(12.dp))
+                                            text = "Gradually increase volume",
+                                            content = {
                                                 Switch(
                                                     checked = tmGraduallyIncreaseVolume,
                                                     onCheckedChange = { _ ->
@@ -261,11 +259,10 @@ class MainActivity : ComponentActivity() {
                                             onClick = graduallyIncreaseVolumeAction
                                         )
                                         FloatingDropdownMenuItem(
-                                            text = {
-                                                Text(text = "Vibrate")
-                                                Spacer(Modifier.width(12.dp))
+                                            text = "Vibrate",
+                                            content = {
                                                 Switch(
-                                                    checked = tmGraduallyIncreaseVolume,
+                                                    checked = tmVibrate,
                                                     onCheckedChange = { _ ->
                                                         vibrateAction()
                                                     }
@@ -297,17 +294,13 @@ class MainActivity : ComponentActivity() {
                                             showSwTimeClickActionDialog = true
                                         }
                                         FloatingDropdownMenuItem(
-                                            text = {
-                                                Text(text = "Auto start")
-                                                Spacer(Modifier.width(12.dp))
-                                            },
+                                            text = "Auto start",
                                             idResource = R.drawable.round_play_arrow_24,
                                             onClick = autostartAction
                                         )
                                         FloatingDropdownMenuItem(
-                                            text = {
-                                                Text(text = "Notification")
-                                                Spacer(Modifier.width(12.dp))
+                                            text = "Notification",
+                                            content = {
                                                 Switch(
                                                     checked = swNotificationMode,
                                                     onCheckedChange = { _ ->
@@ -319,9 +312,8 @@ class MainActivity : ComponentActivity() {
                                             onClick = notificationAction
                                         )
                                         FloatingDropdownMenuItem(
-                                            text = {
-                                                Text(text = "Time Click Action")
-                                                Spacer(Modifier.width(12.dp))
+                                            text = "Time Click Action",
+                                            content = {
                                                 if (swTimeClickAction == 0) {
                                                     Spacer(Modifier.width(24.dp))
                                                 } else {
@@ -391,6 +383,10 @@ class MainActivity : ComponentActivity() {
                                 pause = { timer.pause() },
                                 reset = { isStop -> timer.reset(isStop) },
                                 addMinute = { timer.addMinute() },
+                                savedTimers = tmSavedTimers,
+                                moveSaved = { from, to -> timer.moveSavedTimer(from, to) },
+                                addSaved = { timer.addSavedTimer() },
+                                removeSaved = { index -> timer.removeSavedTimer(index)},
                                 timerChars = tmTimerChars,
                                 charIndex = tmCharIndex,
                                 textAppend = { char -> timer.textAppend(char) },

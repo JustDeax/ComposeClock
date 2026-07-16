@@ -28,7 +28,7 @@ fun SettingsRow(
 }
 
 @Composable
-fun SettingsRowExtended(text: String, content: @Composable RowScope.() -> Unit) {
+fun ActivitySettingsRow(text: String, content: @Composable RowScope.() -> Unit) {
     SettingsRow(
         Modifier.padding(
             start = 16.dp,
@@ -39,6 +39,8 @@ fun SettingsRowExtended(text: String, content: @Composable RowScope.() -> Unit) 
         content = {
             Text(
                 text = text,
+                modifier = Modifier.weight(1f),
+                softWrap = true,
                 style = MaterialTheme.typography.titleLarge
             )
 

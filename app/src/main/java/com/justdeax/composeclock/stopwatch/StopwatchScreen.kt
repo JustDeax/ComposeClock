@@ -35,8 +35,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -85,7 +85,7 @@ fun StopwatchScreen(
         animationSpec = tween(200)
     )
     val textBlinkAnimation = if (isStarted && !isRunning) {
-        val infiniteTransition = rememberInfiniteTransition("")
+        val infiniteTransition = rememberInfiniteTransition()
         infiniteTransition.animateFloat(
             initialValue = 1f,
             targetValue = 0.25f,
@@ -124,13 +124,13 @@ fun StopwatchScreen(
                     color = MaterialTheme.colorScheme.outline,
                     modifier = Modifier
                         .padding(top = 8.dp)
-                        .alpha(textBlinkAnimation)
+                        .graphicsLayer(alpha = textBlinkAnimation)
                 )
             }
             Row(
                 modifier = Modifier
                     .padding(8.dp)
-                    .alpha(textBlinkAnimation)
+                    .graphicsLayer(alpha = textBlinkAnimation)
                     .clickable {
                         if (isRunning) {
                             when (timeClickAction) {

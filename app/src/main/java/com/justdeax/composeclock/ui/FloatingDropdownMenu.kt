@@ -2,8 +2,10 @@ package com.justdeax.composeclock.ui
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -11,6 +13,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -36,12 +39,23 @@ fun FloatingDropdownMenu(
 
 @Composable
 fun FloatingDropdownMenuItem(
-    text: @Composable RowScope.() -> Unit,
+    text: String,
+    content: @Composable RowScope.() -> Unit = {},
     idResource: Int,
     onClick: () -> Unit
 ) {
     DropdownMenuItem(
-        text = { SettingsRow(content = text) },
+        text = {
+            SettingsRow {
+                Text(
+                    text = text,
+                    modifier = Modifier.weight(1f),
+                    softWrap = true
+                )
+                Spacer(Modifier.width(12.dp))
+                content()
+            }
+        },
         leadingIcon = {
             Icon(
                 painter = painterResource(idResource),

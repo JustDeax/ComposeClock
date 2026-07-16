@@ -1,6 +1,8 @@
 package com.justdeax.composeclock.timer
 
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
@@ -10,6 +12,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +24,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -28,16 +34,21 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
@@ -54,11 +65,17 @@ import com.justdeax.composeclock.data.PageData
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
 import com.justdeax.composeclock.ui.FloatingBottomBar
+import com.justdeax.composeclock.ui.FloatingBottomSheet
 import com.justdeax.composeclock.ui.FloatingNavigationBarItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.TimeF
+import org.burnoutcrew.reorderable.ReorderableItem
+import org.burnoutcrew.reorderable.detectReorderAfterLongPress
+import org.burnoutcrew.reorderable.rememberReorderableLazyGridState
+import org.burnoutcrew.reorderable.reorderable
 import java.math.RoundingMode
+import kotlin.math.max
 import kotlin.math.min
 
 @Composable
@@ -72,6 +89,10 @@ fun TimerScreen(
     pause: () -> Unit,
     reset: (Boolean) -> Unit,
     addMinute: () -> Unit,
+    savedTimers: List<SavedTimer>,
+    moveSaved: (Int, Int) -> Unit,
+    addSaved: () -> Unit,
+    removeSaved: (Int) -> Unit,
     timerChars: CharArray,
     charIndex: Int,
     textAppend: (Char) -> Unit,
@@ -89,9 +110,6 @@ fun TimerScreen(
         timerText != TimerViewModel.DEFAULT_TIMER_CHARS || (isStarted && !isEnded)
     }
 
-    val localWindowInfo = LocalWindowInfo.current
-    val windowHeight = remember(localWindowInfo) { localWindowInfo.containerDpSize.height }
-
     val spacerPositionAnimation by animateFloatAsState(
         targetValue = charIndex.toFloat(),
         animationSpec = tween(200)
@@ -107,17 +125,20 @@ fun TimerScreen(
     val circularProgressAnimation by animateFloatAsState(
         targetValue =
             if (isStarted) elapsedTime.toBigDecimal()
-                .divide(totalTime.toBigDecimal(), 3, RoundingMode.HALF_UP)
+                .divide(totalTime.toBigDecimal(), 2, RoundingMode.HALF_UP)
                 .toFloat()
             else 0f,
-        animationSpec = tween(500)
+        animationSpec = tween(
+            durationMillis = 250,
+            easing = LinearEasing
+        )
     )
     val circularAlphaAnimation by animateFloatAsState(
-        targetValue = if (isStarted) 1f else 0f,
+        targetValue = if (isStarted && !isEnded) 1f else 0f,
         animationSpec = tween(500)
     )
     val textBlinkAnimation = if (isStarted && !isRunning) {
-        val infiniteTransition = rememberInfiniteTransition("")
+        val infiniteTransition = rememberInfiniteTransition()
         infiniteTransition.animateFloat(
             initialValue = 1f,
             targetValue = 0.25f,
@@ -137,6 +158,11 @@ fun TimerScreen(
         )
     }
 
+    val localWindowInfo = LocalWindowInfo.current
+    val windowHeight = remember(localWindowInfo) { localWindowInfo.containerDpSize.height }
+
+    var showSavedTimerSheet by remember { mutableStateOf(false) }
+
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -146,9 +172,9 @@ fun TimerScreen(
                 .weight(1f)
                 .padding(18.dp)
                 .background(
-                    color = if (isEnded)
-                        MaterialTheme.colorScheme.secondaryContainer
-                    else MaterialTheme.colorScheme.surfaceContainer,
+                    color =
+                        if (isEnded) MaterialTheme.colorScheme.secondaryContainer
+                        else MaterialTheme.colorScheme.surfaceContainer,
                     shape = RoundedCornerShape(24.dp)
                 ),
             contentAlignment = Alignment.Center
@@ -178,15 +204,17 @@ fun TimerScreen(
                 modifier = Modifier
                     .fillMaxHeight()
                     .aspectRatio(1f)
-                    .alpha(circularAlphaAnimation),
+                    .graphicsLayer { alpha = circularAlphaAnimation },
                 color = MaterialTheme.colorScheme.primary,
-                strokeWidth = 12.dp,
-                trackColor = MaterialTheme.colorScheme.surfaceContainer
+                strokeWidth = 16.dp,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                strokeCap = StrokeCap.Round,
+                gapSize = 12.dp
             )
 
             Column(
                 modifier = Modifier
-                    .alpha(textBlinkAnimation)
+                    .graphicsLayer { alpha = textBlinkAnimation }
                     .clickable(
                         onClick = {
                             if (isEnded) reset(false)
@@ -313,7 +341,7 @@ fun TimerScreen(
             } else {
                 TextButton(
                     onClick = {
-
+                        showSavedTimerSheet = true
                     },
                     modifier = Modifier
                         .width(100.dp)
@@ -329,6 +357,42 @@ fun TimerScreen(
             }
         }
     }
+
+    if (showSavedTimerSheet) {
+        @OptIn(ExperimentalMaterial3Api::class)
+        FloatingBottomSheet({ showSavedTimerSheet = false }) {
+//            val state = rememberReorderableLazyGridState(onMove = { from, to ->
+//                moveSaved(from.index, to.index)
+//            })
+//
+//            LazyVerticalGrid(
+//                columns = GridCells.Fixed(2),
+//                state = state.gridState,
+//                modifier = Modifier
+//                    .reorderable(state)
+//                    .padding(16.dp),
+//                verticalArrangement = Arrangement.spacedBy(12.dp),
+//                horizontalArrangement = Arrangement.spacedBy(12.dp)
+//            ) {
+//                items(savedTimers, key = { it.id }) { item ->
+//                    ReorderableItem(state, key = item.id) { isDragging ->
+//                        TimerGridItem(
+//                            timer = item,
+//                            isDragging = isDragging,
+//                            modifier = Modifier.detectReorderAfterLongPress(state)
+//                        )
+//                    }
+//                }
+//                item {
+//                    Button(
+//                        onClick = addSaved,
+//                    ) {
+//                        Text("Add")
+//                    }
+//                }
+//            }
+        }
+    }
 }
 
 @Composable
@@ -339,13 +403,10 @@ fun NumberPad(
     textBackspace: () -> Unit,
     textNextField: () -> Unit
 ) {
-    val maxHeight = remember(windowHeight) {
-        min(windowHeight.value.toInt() - 460, 380)
-    }
-    val heightAnimation by animateIntAsState(
-        targetValue = if (isStarted) 0 else maxHeight,
-        animationSpec = keyframes { durationMillis = 300 },
-    )
+    val maxHeight = remember(windowHeight) { min(windowHeight.value.toInt() - 460, 380) }
+    val standardButtonHeight = remember(windowHeight) { maxHeight / 19 * 5 }
+    val smallButtonHeight = remember(windowHeight) { maxHeight / 19 * 4 }
+    val buttonWidth = remember(windowHeight) { max(standardButtonHeight, 70) }
     val numberStyle = remember(windowHeight) {
         TextStyle(
             fontFamily = FontFamily.Monospace,
@@ -359,160 +420,192 @@ fun NumberPad(
         )
     }
 
+    val heightAnimation by animateIntAsState(
+        targetValue = if (isStarted) 0 else maxHeight,
+        animationSpec = keyframes { durationMillis = 300 },
+    )
+
     Column(Modifier.height(heightAnimation.dp)) {
-        val numberButton =
-            if (isStarted)
-                Modifier.padding(4.dp)
-            else Modifier
-                .aspectRatio(1f)
+        if (heightAnimation > 0) {
+            val numberButton = Modifier
+                .width(buttonWidth.dp)
+                .height(standardButtonHeight.dp)
                 .padding(4.dp)
-        val smallNumberButtonModifier =
-            if (isStarted)
-                Modifier.padding(4.dp)
-            else Modifier
-            .aspectRatio(1.25f)
-            .padding(4.dp)
+            val smallNumberButtonModifier = Modifier
+                .width(buttonWidth.dp)
+                .height(smallButtonHeight.dp)
+                .padding(4.dp)
 
-        Row(Modifier.weight(5f)) {
-            AnimatedButton(
-                modifier = numberButton,
-                onClick = {
-                    textAppend('1')
+            Row {
+                AnimatedButton(
+                    modifier = numberButton,
+                    onClick = {
+                        textAppend('1')
+                    }
+                ) {
+                    Text(
+                        text = "1",
+                        style = numberStyle
+                    )
                 }
-            ) {
-                Text(
-                    text = "1",
-                    style = numberStyle
-                )
-            }
-            AnimatedButton(
-                modifier = numberButton,
-                onClick = {
-                    textAppend('2')
+                AnimatedButton(
+                    modifier = numberButton,
+                    onClick = {
+                        textAppend('2')
+                    }
+                ) {
+                    Text(
+                        text = "2",
+                        style = numberStyle
+                    )
                 }
-            ) {
-                Text(
-                    text = "2",
-                    style = numberStyle
-                )
-            }
-            AnimatedButton(
-                modifier = numberButton,
-                onClick = {
-                    textAppend('3')
+                AnimatedButton(
+                    modifier = numberButton,
+                    onClick = {
+                        textAppend('3')
+                    }
+                ) {
+                    Text(
+                        text = "3",
+                        style = numberStyle
+                    )
                 }
-            ) {
-                Text(
-                    text = "3",
-                    style = numberStyle
-                )
-            }
 
+            }
+            Row {
+                AnimatedButton(
+                    modifier = numberButton,
+                    onClick = {
+                        textAppend('4')
+                    }
+                ) {
+                    Text(
+                        text = "4",
+                        style = numberStyle
+                    )
+                }
+                AnimatedButton(
+                    modifier = numberButton,
+                    onClick = {
+                        textAppend('5')
+                    }
+                ) {
+                    Text(
+                        text = "5",
+                        style = numberStyle
+                    )
+                }
+                AnimatedButton(
+                    modifier = numberButton,
+                    onClick = {
+                        textAppend('6')
+                    }
+                ) {
+                    Text(
+                        text = "6",
+                        style = numberStyle
+                    )
+                }
+            }
+            Row {
+                AnimatedButton(
+                    modifier = numberButton,
+                    onClick = {
+                        textAppend('7')
+                    }
+                ) {
+                    Text(
+                        text = "7",
+                        style = numberStyle
+                    )
+                }
+                AnimatedButton(
+                    modifier = numberButton,
+                    onClick = {
+                        textAppend('8')
+                    }
+                ) {
+                    Text(
+                        text = "8",
+                        style = numberStyle
+                    )
+                }
+                AnimatedButton(
+                    modifier = numberButton,
+                    onClick = {
+                        textAppend('9')
+                    }
+                ) {
+                    Text(
+                        text = "9",
+                        style = numberStyle
+                    )
+                }
+            }
+            Row {
+                AnimatedButton(
+                    modifier = smallNumberButtonModifier,
+                    onClick = {
+                        textBackspace()
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.round_backspace_24),
+                        contentDescription = null
+                    )
+                }
+                AnimatedButton(
+                    modifier = smallNumberButtonModifier,
+                    onClick = {
+                        textAppend('0')
+                    }
+                ) {
+                    Text(
+                        text = "0",
+                        style = numberStyle
+                    )
+                }
+                AnimatedButton(
+                    modifier = smallNumberButtonModifier,
+                    onClick = {
+                        textNextField()
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.round_skip_next_24),
+                        contentDescription = null
+                    )
+                }
+            }
         }
-        Row(Modifier.weight(5f)) {
-            AnimatedButton(
-                modifier = numberButton,
-                onClick = {
-                    textAppend('4')
-                }
-            ) {
-                Text(
-                    text = "4",
-                    style = numberStyle
-                )
-            }
-            AnimatedButton(
-                modifier = numberButton,
-                onClick = {
-                    textAppend('5')
-                }
-            ) {
-                Text(
-                    text = "5",
-                    style = numberStyle
-                )
-            }
-            AnimatedButton(
-                modifier = numberButton,
-                onClick = {
-                    textAppend('6')
-                }
-            ) {
-                Text(
-                    text = "6",
-                    style = numberStyle
-                )
-            }
-        }
-        Row(Modifier.weight(5f)) {
-            AnimatedButton(
-                modifier = numberButton,
-                onClick = {
-                    textAppend('7')
-                }
-            ) {
-                Text(
-                    text = "7",
-                    style = numberStyle
-                )
-            }
-            AnimatedButton(
-                modifier = numberButton,
-                onClick = {
-                    textAppend('8')
-                }
-            ) {
-                Text(
-                    text = "8",
-                    style = numberStyle
-                )
-            }
-            AnimatedButton(
-                modifier = numberButton,
-                onClick = {
-                    textAppend('9')
-                }
-            ) {
-                Text(
-                    text = "9",
-                    style = numberStyle
-                )
-            }
-        }
-        Row(Modifier.weight(4f)) {
-            AnimatedButton(
-                modifier = smallNumberButtonModifier,
-                onClick = {
-                    textBackspace()
-                }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.round_backspace_24),
-                    contentDescription = null
-                )
-            }
-            AnimatedButton(
-                modifier = smallNumberButtonModifier,
-                onClick = {
-                    textAppend('0')
-                }
-            ) {
-                Text(
-                    text = "0",
-                    style = numberStyle
-                )
-            }
-            AnimatedButton(
-                modifier = smallNumberButtonModifier,
-                onClick = {
-                    textNextField()
-                }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.round_skip_next_24),
-                    contentDescription = null
-                )
-            }
+    }
+}
+
+@Composable
+fun TimerGridItem(timer: SavedTimer, isDragging: Boolean, modifier: Modifier = Modifier) {
+    val scale by animateFloatAsState(targetValue = if (isDragging) 1.05f else 1f)
+    val elevation by animateDpAsState(if (isDragging) 8.dp else 2.dp)
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shadowElevation = elevation
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = timer.timerChars.concatToString(),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
@@ -582,6 +675,10 @@ fun TimerScreenPreview() {
                     pause = { },
                     reset = { },
                     addMinute = { },
+                    savedTimers = emptyList(),
+                    moveSaved = { _, _ -> },
+                    addSaved = {},
+                    removeSaved = { _ -> },
                     timerChars = "00:00:00".toCharArray(),
                     charIndex = 3,
                     textAppend = { },

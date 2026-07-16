@@ -6,11 +6,24 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -25,19 +38,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.SettingsViewModel
+import com.justdeax.composeclock.ui.ActivitySettingsRow
 import com.justdeax.composeclock.ui.AnimatedTitle
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
 import com.justdeax.composeclock.ui.FloatingDropdownMenu
 import com.justdeax.composeclock.ui.FloatingDropdownMenuItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.FloatingSpacer
-import com.justdeax.composeclock.ui.SettingsRowExtended
 import com.justdeax.composeclock.ui.SettingsTitle
 import com.justdeax.composeclock.ui.dialog.FloatingDialog
 import com.justdeax.composeclock.ui.dialog.RadioDialog
@@ -53,9 +73,7 @@ class SettingsActivity : ComponentActivity() {
         enableEdgeToEdge()
         requestNotificationPermission()
         setContent {
-            SettingsScreen(
-                settingsViewModel,
-            )
+            SettingsScreen(settingsViewModel)
         }
     }
 
@@ -67,10 +85,17 @@ class SettingsActivity : ComponentActivity() {
         var showAppStartPage by remember { mutableStateOf(false) }
         var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
 
+        val scrollState = rememberScrollState()
+
         val appThemeMode by settings.appThemeMode.flow.collectAsStateWithLifecycle(0)
         val appStartPage by settings.appStartPage.flow.collectAsStateWithLifecycle(0)
         val appScreenAlwaysOn by settings.appScreenAlwaysOn.flow.collectAsStateWithLifecycle(false)
 
+        val tmSound by settings.tmSound.flow.collectAsStateWithLifecycle(false)
+        val tmGraduallyIncreaseVolume by settings.tmGraduallyIncreaseVolume.flow.collectAsStateWithLifecycle(
+            false
+        )
+        val tmVibrate by settings.tmVibrate.flow.collectAsStateWithLifecycle(false)
         val swNotificationMode by settings.swNotificationMode.flow.collectAsStateWithLifecycle(false)
         val swTimeClickAction by settings.swTimeClickAction.flow.collectAsStateWithLifecycle(0)
 
@@ -95,7 +120,7 @@ class SettingsActivity : ComponentActivity() {
                                 shrink = { showTopAppBarMenu = false }
                             ) {
                                 FloatingDropdownMenuItem(
-                                    text = { Text("Reset") },
+                                    text = "Reset",
                                     idResource = R.drawable.round_refresh_24
                                 ) {
                                     showClearSettingsDialog = true
@@ -121,11 +146,18 @@ class SettingsActivity : ComponentActivity() {
                 },
             ) { innerPadding ->
                 FloatingPage(innerPadding) {
-                    Column(Modifier.fillMaxSize()) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(scrollState)
+                    ) {
+                        AboutApplication()
+
+                        FloatingSpacer()
 
                         SettingsTitle("General")
 
-                        SettingsRowExtended("Theme") {
+                        ActivitySettingsRow("Theme") {
                             ElevatedButton(onClick = {
                                 showAppThemeModeDialog = true
                             }) {
@@ -138,7 +170,7 @@ class SettingsActivity : ComponentActivity() {
 
                         FloatingSpacer()
 
-                        SettingsRowExtended("Start page") {
+                        ActivitySettingsRow("Start page") {
                             ElevatedButton(onClick = {
                                 showAppStartPage = true
                             }) {
@@ -151,7 +183,7 @@ class SettingsActivity : ComponentActivity() {
 
                         FloatingSpacer()
 
-                        SettingsRowExtended("Screen Always On") {
+                        ActivitySettingsRow("Screen Always On") {
                             Switch(
                                 checked = appScreenAlwaysOn,
                                 onCheckedChange = { enable ->
@@ -164,29 +196,33 @@ class SettingsActivity : ComponentActivity() {
 
                         SettingsTitle("Timer")
 
-                        SettingsRowExtended("Notification") {
+                        ActivitySettingsRow("Sound") {
                             Switch(
-                                checked = swNotificationMode,
+                                checked = tmSound,
                                 onCheckedChange = { enable ->
-                                    settings.set(settings.swNotificationMode, enable)
+                                    settings.set(settings.tmSound, enable)
                                 }
                             )
                         }
 
-                        SettingsRowExtended("Notification") {
+                        FloatingSpacer()
+
+                        ActivitySettingsRow("Gradually increase volume") {
                             Switch(
-                                checked = swNotificationMode,
+                                checked = tmGraduallyIncreaseVolume,
                                 onCheckedChange = { enable ->
-                                    settings.set(settings.swNotificationMode, enable)
+                                    settings.set(settings.tmGraduallyIncreaseVolume, enable)
                                 }
                             )
                         }
 
-                        SettingsRowExtended("Notification") {
+                        FloatingSpacer()
+
+                        ActivitySettingsRow("Vibrate") {
                             Switch(
-                                checked = swNotificationMode,
+                                checked = tmVibrate,
                                 onCheckedChange = { enable ->
-                                    settings.set(settings.swNotificationMode, enable)
+                                    settings.set(settings.tmVibrate, enable)
                                 }
                             )
                         }
@@ -195,7 +231,7 @@ class SettingsActivity : ComponentActivity() {
 
                         SettingsTitle("Stopwatch")
 
-                        SettingsRowExtended("Notification") {
+                        ActivitySettingsRow("Notification") {
                             Switch(
                                 checked = swNotificationMode,
                                 onCheckedChange = { enable ->
@@ -206,7 +242,7 @@ class SettingsActivity : ComponentActivity() {
 
                         FloatingSpacer()
 
-                        SettingsRowExtended("Time Click Action") {
+                        ActivitySettingsRow("Time Click Action") {
                             ElevatedButton(onClick = {
                                 showSwTimeClickActionDialog = true
                             }) {
@@ -224,6 +260,10 @@ class SettingsActivity : ComponentActivity() {
                                 )
                             }
                         }
+
+                        FloatingSpacer()
+
+                        Spacer(Modifier.height(48.dp))
                     }
                 }
 
@@ -250,6 +290,7 @@ class SettingsActivity : ComponentActivity() {
                         onDismissRequest = { showClearSettingsDialog = false }
                     )
                 }
+
                 if (showAppThemeModeDialog) {
                     RadioDialog(
                         title = "Theme",
@@ -281,7 +322,6 @@ class SettingsActivity : ComponentActivity() {
                         }
                     )
                 }
-
                 if (showSwTimeClickActionDialog) {
                     RadioDialog(
                         title = "Change Time Click Action",
@@ -296,6 +336,142 @@ class SettingsActivity : ComponentActivity() {
                             showSwTimeClickActionDialog = false
                         }
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AboutApplication() {
+    val uriHandler = LocalUriHandler.current
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 26.dp, bottom = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.ic_launcher_foreground),
+            contentDescription = null,
+            modifier = Modifier
+                .size(160.dp)
+                .background(
+                    color = MaterialTheme.colorScheme.background,
+                    shape = RoundedCornerShape(24.dp)
+                )
+        )
+    }
+    Text(
+        text = stringResource(R.string.app_name),
+        style = MaterialTheme.typography.headlineLarge,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.fillMaxWidth(),
+        textAlign = TextAlign.Center
+    )
+    Text(
+        text = "by JustDeax",
+        style = MaterialTheme.typography.headlineSmall,
+        modifier = Modifier.fillMaxWidth(),
+        textAlign = TextAlign.Center
+    )
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(8.dp)
+    ) {
+        TextFAB(
+            text = "| ${BuildConfig.VERSION_NAME} |\nCheck update",
+            modifier = Modifier
+                .weight(1f)
+                .padding(8.dp),
+            onClick = {
+                uriHandler.openUri("https://github.com/JustDeax/ComposeClock/releases/latest")
+            }
+        )
+        TextFAB(
+            text = "| Application |\nGithub",
+            modifier = Modifier
+                .weight(1f)
+                .padding(8.dp),
+            onClick = {
+                uriHandler.openUri("https://github.com/JustDeax/ComposeClock")
+            }
+        )
+        TextFAB(
+            text = "| Author |\nGithub",
+            modifier = Modifier
+                .weight(1f)
+                .padding(8.dp),
+            onClick = {
+                uriHandler.openUri("https://github.com/JustDeax")
+            }
+        )
+    }
+}
+
+@Composable
+fun TextFAB(text: String, modifier: Modifier, onClick: () -> Unit) {
+    FloatingActionButton(
+        onClick = onClick,
+        modifier = modifier
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.padding(8.dp),
+            softWrap = true,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Preview
+@Composable
+fun SettingsActivityPreview() {
+    AppTheme(2) {
+        Scaffold(
+            topBar = {
+                @OptIn(ExperimentalMaterial3Api::class)
+                TopAppBar(
+                    title = {
+                        AnimatedTitle("Settings")
+                    },
+                    actions = {
+                        ExpandDropdownMenu {}
+                    },
+                    navigationIcon = {
+                        IconButton(
+                            onClick = {},
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            )
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.round_arrow_back_24),
+                                contentDescription = null
+                            )
+                        }
+                    }
+                )
+            },
+        ) { innerPadding ->
+            FloatingPage(innerPadding) {
+                Column(Modifier.fillMaxSize()) {
+                    AboutApplication()
+
+                    FloatingSpacer()
+
+                    SettingsTitle("General")
+
+                    ActivitySettingsRow("Theme") {
+                        ElevatedButton(onClick = {}) {
+                            Text("Default")
+                        }
+                    }
+
+                    FloatingSpacer()
                 }
             }
         }

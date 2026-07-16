@@ -191,7 +191,7 @@ class TimerService : Service() {
     private fun getEndedNotification(timeText: String): Notification {
         val builder = NotificationCompat.Builder(this, NOTIFICATION_FINISH_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("${TimeF(_totalTime.value).toTimerWords()} Timer expired")
+            .setContentTitle("${TimeF(_totalTime.value).toTimerWords()} timer expired")
             .setContentText(timeText)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -223,12 +223,6 @@ class TimerService : Service() {
     private fun startRinging() {
         stopRinging()
 
-        if (endedVibrate) {
-            val pattern = longArrayOf(0, 500, 250, 500)
-            val effect = VibrationEffect.createWaveform(pattern, 0)
-            vibrator?.vibrate(effect)
-        }
-
         if (endedSound) {
             val initialVolume = if (endedGraduallyIncreaseVolume) 0.15f else 1f
 
@@ -251,6 +245,7 @@ class TimerService : Service() {
 
             if (endedGraduallyIncreaseVolume) {
                 val durationVolume = 20000L
+
                 volumeAnimator = ValueAnimator.ofFloat(initialVolume, 1f).apply {
                     duration = durationVolume
                     addUpdateListener { animator ->
@@ -260,6 +255,12 @@ class TimerService : Service() {
                     start()
                 }
             }
+        }
+
+        if (endedVibrate) {
+            val pattern = longArrayOf(0, 500, 250, 500)
+            val effect = VibrationEffect.createWaveform(pattern, 0)
+            vibrator?.vibrate(effect)
         }
     }
 

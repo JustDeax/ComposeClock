@@ -23,9 +23,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val swNotificationMode = dataStoreManager.swNotificationMode
     val swTimeClickAction = dataStoreManager.swTimeClickAction
 
-//    val swNotificationModeFirstTime = dataStoreManager.swNotificationModeFirstTime
-//    val swNotifyHoldStartButtonFirstTime = dataStoreManager.swNotifyHoldStartButtonFirstTime
-
     fun <T> set(item: PreferenceItem<T>, value: T) {
         viewModelScope.launch {
             item.set(value)
