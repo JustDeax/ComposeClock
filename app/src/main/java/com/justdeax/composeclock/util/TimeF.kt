@@ -1,7 +1,7 @@
 package com.justdeax.composeclock.util
 
 @JvmInline
-value class TimeF(val milliseconds: Long) {
+value class TimeF(val milliseconds: Long = 0L) {
     val hours get() = milliseconds / 3600000
     val minutes get() = (milliseconds / 60000) % 60
     val seconds get() = (milliseconds / 1000) % 60
@@ -52,5 +52,17 @@ value class TimeF(val milliseconds: Long) {
         }
 
         return stringBuilder.toString().trim()
+    }
+
+    fun fromCharsToSeconds(charArray: CharArray): Int {
+        val chars = charArray
+            .filter { it != ':' }
+            .map { it.digitToInt() }
+
+        val hours = chars[0] * 10 + chars[1]
+        val minutes = chars[2] * 10 + chars[3]
+        val seconds = chars[4] * 10 + chars[5]
+
+        return (hours * 3600) + (minutes * 60) + seconds
     }
 }

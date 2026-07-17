@@ -102,7 +102,11 @@ class TimerService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         intent?.action?.let { actionName ->
             when (actionName) {
-                TimerAction.START_RESUME.name -> startResume()
+                TimerAction.START_RESUME.name -> {
+                    val setTotalTime = intent.getLongExtra(TimerAction.SET_TOTAL_TIME.name, 0L)
+                    startResume(setTotalTime)
+                }
+
                 TimerAction.PAUSE.name -> pause()
                 TimerAction.RESET.name -> reset(true)
                 TimerAction.ADD_MINUTE.name -> addMinute()

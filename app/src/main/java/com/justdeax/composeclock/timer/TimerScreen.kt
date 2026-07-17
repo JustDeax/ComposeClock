@@ -23,10 +23,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -47,9 +49,12 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
@@ -383,10 +388,13 @@ fun TimerScreenContent(
         }
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     if (showSavedTimerSheet) {
-        @OptIn(ExperimentalMaterial3Api::class)
         FloatingBottomSheet({ showSavedTimerSheet = false }) {
             val timers = remember(savedTimers) { savedTimers.toMutableStateList() }
+            var trashCanBounds by remember { mutableStateOf<Rect?>(null) }
+            var isOverTrash by remember { mutableStateOf(false) }
+
             val state = rememberReorderableLazyGridState(
                 onMove = { from, to ->
                     timers.apply {
@@ -395,37 +403,88 @@ fun TimerScreenContent(
                     }
                 },
                 onDragEnd = { from, to ->
-                    if (from != to) moveSaved(from, to)
+                    if (isOverTrash) removeSaved(from)
+                    else if (from != to) moveSaved(from, to)
+                    isOverTrash = false
                 }
             )
 
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                state = state.gridState,
-                modifier = Modifier
-                    .reorderable(state)
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(timers, key = { it.id }) { item ->
-                    val isDragging = state.draggingItemKey == item.id
-                    TimerItem(
-                        timer = item,
-                        isDragging = isDragging,
+            Box(Modifier.fillMaxWidth()) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    state = state.gridState,
+                    modifier = Modifier
+                        .reorderable(state)
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(timers, key = { it.id }) { item ->
+                        val isDragging = state.draggingItemKey == item.id
+                        TimerItem(
+                            timer = item,
+                            isDragging = isDragging,
+                            modifier = Modifier
+                                .clickable {
+                                    textChange(item.chars)
+                                }
+                                .zIndex(if (isDragging) 10f else 1f)
+                                .graphicsLayer {
+                                    translationX = if (isDragging) state.draggingItemLeft else 0f
+                                    translationY = if (isDragging) state.draggingItemTop else 0f
+                                    alpha = if (isDragging) 0.9f else 1f
+                                    scaleX = if (isDragging && isOverTrash) 0.8f else 1f
+                                    scaleY = if (isDragging && isOverTrash) 0.8f else 1f
+                                }
+                                .onGloballyPositioned { positions ->
+                                    if (isDragging) {
+                                        val itemBounds = positions.boundsInWindow()
+                                        isOverTrash =
+                                            trashCanBounds?.contains(itemBounds.center) == true
+                                    }
+                                }
+                                .then(if (isDragging) Modifier else Modifier.animateItem())
+                                .detectReorderAfterLongPress(state)
+                        )
+                    }
+                }
+
+                if (state.draggingItemKey != null) {
+                    Surface(
                         modifier = Modifier
-                            .clickable(
-                                onClick = { textChange(item.timerChars) }
+                            .size(if (isOverTrash) 80.dp else 70.dp)
+                            .align(Alignment.TopCenter)
+                            .onGloballyPositioned { positions ->
+                                trashCanBounds = positions.boundsInWindow()
+                            },
+                        shape = CircleShape,
+                        color = if (isOverTrash) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.errorContainer,
+                        shadowElevation = 4.dp
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(R.drawable.round_do_not_disturb_24),
+                                contentDescription = null,
+                                tint = if (isOverTrash) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(28.dp)
                             )
-                            .zIndex(if (isDragging) 10f else 1f)
-                            .graphicsLayer {
-                                translationX = if (isDragging) state.draggingItemLeft else 0f
-                                translationY = if (isDragging) state.draggingItemTop else 0f
-                                alpha = if (isDragging) 0.9f else 1f
-                            }
-                            .then(if (isDragging) Modifier else Modifier.animateItem())
-                            .detectReorderAfterLongPress(state)
-                    )
+                        }
+                    }
+                } else {
+                    AnimatedButton(
+                        onClick = { addSaved() },
+                        modifier = Modifier
+                            .size(80.dp)
+                            .align(Alignment.BottomCenter)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(R.drawable.round_bookmark_36),
+                                contentDescription = "Delete",
+                                modifier = Modifier.size(42.dp)
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -624,23 +683,29 @@ fun TimerItem(
     isDragging: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val corner by animateIntAsState(targetValue = if (isDragging) 8 else 24)
     val elevation by animateIntAsState(if (isDragging) 8 else 2)
+//TODO Make adaptive timer item
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(2f),
-        shape = RoundedCornerShape(corner.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
+            .aspectRatio(1.8f),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = elevation.dp
     ) {
-        Box(
+        Column(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = timer.timerChars.concatToString(),
+                text = timer.words,
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = timer.chars.concatToString(),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )

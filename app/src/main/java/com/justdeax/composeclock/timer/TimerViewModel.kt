@@ -11,6 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
+import com.justdeax.composeclock.util.TimeF
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,7 +93,9 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
     fun addSavedTimer() {
         val currentList = savedTimers.value.toMutableList()
-        currentList.add(SavedTimer(timerChars = _timerChars.value))
+        val chars = _timerChars.value
+        val words = TimeF(TimeF().fromCharsToSeconds(chars) * 1000L).toTimerWords()
+        currentList.add(SavedTimer(words = words, chars = chars))
         updateSavedTimer(currentList)
     }
 
@@ -170,33 +173,25 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         _timerChars.value = timerChars
     }
 
-    fun startResume(notificationMode: Boolean = true) {
+    fun startResume() {
         if (!isStarted.value) {
-            val chars = _timerChars.value
-                .filter { it != ':' }
-                .map { it.digitToInt() }
-
-            val hours = chars[0] * 10 + chars[1]
-            val minutes = chars[2] * 10 + chars[3]
-            val seconds = chars[4] * 10 + chars[5]
-
-            val totalSeconds = (hours * 3600) + (minutes * 60) + seconds
-
-            if (totalSeconds == 0) return
+            val totalTime = TimeF().fromCharsToSeconds(_timerChars.value) * 1000L
+            if (totalTime == 0L) return
 
             _timerChars.value = DEFAULT_TIMER_CHARS.toCharArray()
             _charIndex.value = INITIAL_CHAR_INDEX
 
-            if (notificationMode) {
-                val intent = Intent(application, TimerService::class.java).also {
-                    it.action = TimerAction.START_RESUME.name
-                }
-                ContextCompat.startForegroundService(application, intent)
+            updateSettings()
+
+            val intent = Intent(application, TimerService::class.java).apply {
+                action = TimerAction.START_RESUME.name
+                putExtra(TimerAction.SET_TOTAL_TIME.name, totalTime)
             }
-            serviceState.startResume(totalSeconds * 1000L)
+            ContextCompat.startForegroundService(application, intent)
+            serviceState.startResume(totalTime)
+        } else {
+            serviceState.startResume()
         }
-        serviceState.startResume()
-        updateSettings()
     }
 
     fun pause() {

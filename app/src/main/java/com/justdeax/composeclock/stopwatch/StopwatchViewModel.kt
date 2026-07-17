@@ -118,8 +118,8 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun startResume(notificationMode: Boolean) {
         if (notificationMode) {
-            val intent = Intent(application, StopwatchService::class.java).also {
-                it.action = StopwatchAction.START_RESUME.name
+            val intent = Intent(application, StopwatchService::class.java).apply {
+                action = StopwatchAction.START_RESUME.name
             }
             ContextCompat.startForegroundService(application, intent)
         }
