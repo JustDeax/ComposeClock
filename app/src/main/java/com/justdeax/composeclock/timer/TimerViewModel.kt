@@ -92,10 +92,12 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun addSavedTimer() {
+        if (_timerChars.value.concatToString() == DEFAULT_TIMER_CHARS) return
+
         val currentList = savedTimers.value.toMutableList()
         val chars = _timerChars.value
         val words = TimeF(TimeF().fromCharsToSeconds(chars) * 1000L).toTimerWords()
-        currentList.add(SavedTimer(words = words, chars = chars))
+        currentList.add(SavedTimer(words, chars))
         updateSavedTimer(currentList)
     }
 
@@ -169,8 +171,8 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         _charIndex.value = index
     }
 
-    fun textChange(timerChars: CharArray) {
-        _timerChars.value = timerChars
+    fun textChange(savedTimer: SavedTimer) {
+        _timerChars.value = savedTimer.chars
     }
 
     fun startResume() {

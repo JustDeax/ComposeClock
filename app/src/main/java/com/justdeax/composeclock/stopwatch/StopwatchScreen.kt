@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,7 +63,11 @@ import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.TimeF
 
 @Composable
-fun StopwatchScreen(stopwatch: StopwatchViewModel, notificationMode: Boolean, timeClickAction: Int) {
+fun StopwatchScreen(
+    stopwatch: StopwatchViewModel,
+    notificationMode: Boolean,
+    timeClickAction: Int
+) {
     val elapsedTime by stopwatch.elapsedTime.collectAsStateWithLifecycle(0)
     val isStarted by stopwatch.isStarted.collectAsStateWithLifecycle(false)
     val isRunning by stopwatch.isRunning.collectAsStateWithLifecycle(false)
@@ -215,7 +219,10 @@ fun StopwatchScreenContent(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight(heightAnimation)
+                    .fillMaxHeight(heightAnimation),
+                contentPadding = PaddingValues(
+                    bottom = (100 + 8 + 8).dp
+                ),
             ) {
                 if (laps.isNotEmpty()) {
                     item(key = -1) {
@@ -251,7 +258,6 @@ fun StopwatchScreenContent(
                 if (laps.isNotEmpty()) {
                     item(key = 0) {
                         FloatingSpacer(animateLazyItem())
-                        Spacer(Modifier.height((100 + 8 + 8).dp))
                     }
                 }
             }

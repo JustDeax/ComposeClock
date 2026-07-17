@@ -1,5 +1,6 @@
 package com.justdeax.composeclock.timer
 
+import android.widget.Toast
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -41,26 +43,34 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -97,6 +107,8 @@ fun TimerScreen(timer: TimerViewModel) {
     val timerChars by timer.timerChars.collectAsStateWithLifecycle()
     val charIndex by timer.charIndex.collectAsStateWithLifecycle(0)
 
+    val context = LocalContext.current
+
     TimerScreenContent(
         elapsedTime = elapsedTime,
         isStarted = isStarted,
@@ -109,14 +121,24 @@ fun TimerScreen(timer: TimerViewModel) {
         addMinute = { timer.addMinute() },
         savedTimers = savedTimers,
         moveSaved = { from, to -> timer.moveSavedTimer(from, to) },
-        addSaved = { timer.addSavedTimer() },
+        addSaved = {
+            if (timerChars.concatToString() != TimerViewModel.DEFAULT_TIMER_CHARS) {
+                timer.addSavedTimer()
+            } else {
+                Toast.makeText(
+                    context,
+                    "Enter time to save",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        },
         removeSaved = { index -> timer.removeSavedTimer(index) },
         timerChars = timerChars,
         charIndex = charIndex,
         textAppend = { char -> timer.textAppend(char) },
         textBackspace = { timer.textBackspace() },
         textNextField = { timer.textNextField() },
-        textChange = { charArray -> timer.textChange(charArray) }
+        textChange = { savedTimer -> timer.textChange(savedTimer) }
     )
 }
 
@@ -140,7 +162,7 @@ fun TimerScreenContent(
     textAppend: (Char) -> Unit,
     textBackspace: () -> Unit,
     textNextField: () -> Unit,
-    textChange: (CharArray) -> Unit
+    textChange: (SavedTimer) -> Unit
 ) {
     val timerText = remember(timerChars, elapsedTime) {
         if (isStarted) TimeF(elapsedTime).toTimerSeconds()
@@ -388,10 +410,17 @@ fun TimerScreenContent(
         }
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
+
     if (showSavedTimerSheet) {
+        @OptIn(ExperimentalMaterial3Api::class)
         FloatingBottomSheet({ showSavedTimerSheet = false }) {
-            val timers = remember(savedTimers) { savedTimers.toMutableStateList() }
+            val timers = remember { mutableStateListOf<SavedTimer>() }
+            LaunchedEffect(savedTimers) {
+                if (timers.toList() != savedTimers) {
+                    timers.clear()
+                    timers.addAll(savedTimers)
+                }
+            }
             var trashCanBounds by remember { mutableStateOf<Rect?>(null) }
             var isOverTrash by remember { mutableStateOf(false) }
 
@@ -409,13 +438,44 @@ fun TimerScreenContent(
                 }
             )
 
+            val nestedScrollConnection = remember {
+                object : NestedScrollConnection {
+                    override fun onPreScroll(
+                        available: Offset,
+                        source: NestedScrollSource
+                    ): Offset {
+                        return if (state.draggingItemKey != null) {
+                            Offset(0f, available.y)
+                        } else {
+                            Offset.Zero
+                        }
+                    }
+                }
+            }
+
             Box(Modifier.fillMaxWidth()) {
+                if (timers.isEmpty()) {
+                    Text(
+                        text = "No saved timers\n\nPress the button to save the current timer (except 00:00:00)",
+                        modifier = Modifier.padding(bottom = (80 + 12 + 12).dp),
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center,
+                        softWrap = true,
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                }
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     state = state.gridState,
                     modifier = Modifier
-                        .reorderable(state)
-                        .padding(12.dp),
+                        .nestedScroll(nestedScrollConnection)
+                        .reorderable(state),
+                    contentPadding = PaddingValues(
+                        top = 12.dp,
+                        start = 12.dp,
+                        end = 12.dp,
+                        bottom = (80 + 12 + 12).dp
+                    ),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -426,11 +486,14 @@ fun TimerScreenContent(
                             isDragging = isDragging,
                             modifier = Modifier
                                 .clickable {
-                                    textChange(item.chars)
+                                    textChange(item)
+                                    startResume()
+                                    showSavedTimerSheet = false
                                 }
                                 .zIndex(if (isDragging) 10f else 1f)
                                 .graphicsLayer {
-                                    translationX = if (isDragging) state.draggingItemLeft else 0f
+                                    translationX =
+                                        if (isDragging) state.draggingItemLeft else 0f
                                     translationY = if (isDragging) state.draggingItemTop else 0f
                                     alpha = if (isDragging) 0.9f else 1f
                                     scaleX = if (isDragging && isOverTrash) 0.8f else 1f
@@ -452,8 +515,9 @@ fun TimerScreenContent(
                 if (state.draggingItemKey != null) {
                     Surface(
                         modifier = Modifier
-                            .size(if (isOverTrash) 80.dp else 70.dp)
-                            .align(Alignment.TopCenter)
+                            .padding(if (isOverTrash) 8.dp else 12.dp)
+                            .size(if (isOverTrash) 90.dp else 80.dp)
+                            .align(Alignment.BottomCenter)
                             .onGloballyPositioned { positions ->
                                 trashCanBounds = positions.boundsInWindow()
                             },
@@ -466,7 +530,6 @@ fun TimerScreenContent(
                                 painter = painterResource(R.drawable.round_do_not_disturb_24),
                                 contentDescription = null,
                                 tint = if (isOverTrash) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(28.dp)
                             )
                         }
                     }
@@ -474,16 +537,14 @@ fun TimerScreenContent(
                     AnimatedButton(
                         onClick = { addSaved() },
                         modifier = Modifier
+                            .padding(12.dp)
                             .size(80.dp)
                             .align(Alignment.BottomCenter)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(R.drawable.round_bookmark_36),
-                                contentDescription = "Delete",
-                                modifier = Modifier.size(42.dp)
-                            )
-                        }
+                        Icon(
+                            painter = painterResource(R.drawable.round_add_24),
+                            contentDescription = null
+                        )
                     }
                 }
             }
@@ -685,24 +746,38 @@ fun TimerItem(
 ) {
     val elevation by animateIntAsState(if (isDragging) 8 else 2)
 //TODO Make adaptive timer item
-
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(1.8f),
+            .aspectRatio(1f),
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = elevation.dp
     ) {
+        CircularProgressIndicator(
+            progress = { 1f },
+            modifier = Modifier
+                .padding(12.dp)
+                .fillMaxHeight()
+                .aspectRatio(1f),
+            color = MaterialTheme.colorScheme.primary,
+            strokeWidth = 6.dp,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            strokeCap = StrokeCap.Round,
+            gapSize = 12.dp
+        )
         Column(
             modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             Text(
                 text = timer.words,
                 style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                fontWeight = FontWeight.Bold
+                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f),
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = timer.chars.concatToString(),

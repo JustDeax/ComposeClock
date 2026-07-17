@@ -63,7 +63,6 @@ import com.justdeax.composeclock.ui.dialog.FloatingDialog
 import com.justdeax.composeclock.ui.dialog.RadioDialog
 import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.StringGenerator
-import com.justdeax.composeclock.util.requestNotificationPermission
 
 class SettingsActivity : ComponentActivity() {
     private val settingsViewModel: SettingsViewModel by viewModels()
@@ -71,7 +70,6 @@ class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        requestNotificationPermission()
         setContent {
             SettingsScreen(settingsViewModel)
         }
@@ -382,7 +380,7 @@ fun AboutApplication() {
             .padding(8.dp)
     ) {
         TextFAB(
-            text = "| ${BuildConfig.VERSION_NAME} |\nCheck update",
+            text = "${BuildConfig.VERSION_NAME}\nCheck update",
             modifier = Modifier
                 .weight(1f)
                 .padding(8.dp),
@@ -391,7 +389,7 @@ fun AboutApplication() {
             }
         )
         TextFAB(
-            text = "| Application |\nGithub",
+            text = "Application\nGithub",
             modifier = Modifier
                 .weight(1f)
                 .padding(8.dp),
@@ -400,7 +398,7 @@ fun AboutApplication() {
             }
         )
         TextFAB(
-            text = "| Author |\nGithub",
+            text = "Author\nGithub",
             modifier = Modifier
                 .weight(1f)
                 .padding(8.dp),

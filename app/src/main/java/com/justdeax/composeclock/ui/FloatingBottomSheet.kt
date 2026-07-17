@@ -19,7 +19,7 @@ fun FloatingBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.95f),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
         tonalElevation = 8.dp,
         content = content
     )

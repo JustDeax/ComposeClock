@@ -12,12 +12,12 @@ enum class TimerAction {
 @Immutable
 @Serializable
 data class SavedTimer(
-    @SerialName("id")
-    val id: String = UUID.randomUUID().toString(),
     @SerialName("words")
     val words: String,
     @SerialName("chars")
-    val chars: CharArray
+    val chars: CharArray,
+    @SerialName("id")
+    val id: String = UUID.randomUUID().toString()
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -25,17 +25,17 @@ data class SavedTimer(
 
         other as SavedTimer
 
-        if (id != other.id) return false
         if (words != other.words) return false
         if (!chars.contentEquals(other.chars)) return false
+        if (id != other.id) return false
 
         return true
     }
 
     override fun hashCode(): Int {
-        var result = id.hashCode()
-        result = 31 * result + words.hashCode()
+        var result = words.hashCode()
         result = 31 * result + chars.contentHashCode()
+        result = 31 * result + id.hashCode()
         return result
     }
 }
