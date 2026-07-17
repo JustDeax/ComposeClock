@@ -166,6 +166,10 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         _charIndex.value = index
     }
 
+    fun textChange(timerChars: CharArray) {
+        _timerChars.value = timerChars
+    }
+
     fun startResume(notificationMode: Boolean = true) {
         if (!isStarted.value) {
             val chars = _timerChars.value

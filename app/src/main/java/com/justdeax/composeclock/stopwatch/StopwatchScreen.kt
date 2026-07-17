@@ -1,5 +1,6 @@
 package com.justdeax.composeclock.stopwatch
 
+import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -38,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -46,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.PageData
@@ -60,7 +63,41 @@ import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.TimeF
 
 @Composable
-fun StopwatchScreen(
+fun StopwatchScreen(stopwatch: StopwatchViewModel, notificationMode: Boolean, timeClickAction: Int) {
+    val elapsedTime by stopwatch.elapsedTime.collectAsStateWithLifecycle(0)
+    val isStarted by stopwatch.isStarted.collectAsStateWithLifecycle(false)
+    val isRunning by stopwatch.isRunning.collectAsStateWithLifecycle(false)
+    val laps by stopwatch.laps.collectAsStateWithLifecycle(emptyList())
+
+    val view = LocalView.current
+
+    StopwatchScreenContent(
+        elapsedTime = elapsedTime,
+        isStarted = isStarted,
+        isRunning = isRunning,
+        laps = laps,
+        startResume = {
+            stopwatch.startResume(notificationMode)
+            view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+        },
+        pause = {
+            stopwatch.pause()
+            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        },
+        reset = {
+            stopwatch.reset()
+            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        },
+        addLap = {
+            stopwatch.addLap()
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        },
+        timeClickAction = StopwatchClickAction.entries[timeClickAction]
+    )
+}
+
+@Composable
+fun StopwatchScreenContent(
     elapsedTime: Long,
     isStarted: Boolean,
     isRunning: Boolean,
@@ -372,7 +409,7 @@ fun StopwatchScreenPreview() {
             },
         ) { innerPadding ->
             FloatingPage(innerPadding) {
-                StopwatchScreen(
+                StopwatchScreenContent(
                     elapsedTime = 0,
                     isStarted = true,
                     isRunning = true,

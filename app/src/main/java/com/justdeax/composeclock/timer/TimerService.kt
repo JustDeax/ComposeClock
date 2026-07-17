@@ -337,7 +337,6 @@ class TimerService : Service() {
         _elapsedTime.value = if (isStop) 0L else _totalTime.value
         onPauseTime = if (isStop) 0L else _totalTime.value
 
-        notificationManager.cancel(NOTIFICATION_FINISH_ID)
         scope.coroutineContext.cancelChildren()
         stopForeground(STOP_FOREGROUND_REMOVE)
     }
@@ -356,9 +355,8 @@ class TimerService : Service() {
 
     companion object {
         private const val NOTIFICATION_CHANNEL_ID = "timer_service_channel"
+        private const val NOTIFICATION_FINISH_CHANNEL_ID = "timer_finish_channel"
         private const val NOTIFICATION_ID = 67
         private const val NOTIFICATION_REQUEST_CODE = 764
-        private const val NOTIFICATION_FINISH_CHANNEL_ID = "timer_finish_channel"
-        private const val NOTIFICATION_FINISH_ID = 144
     }
 }
