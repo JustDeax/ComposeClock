@@ -56,7 +56,7 @@ class DataStoreManager(context: Context) {
     val swNotificationMode = preference(booleanPreferencesKey("SW_NM"), true)
     val swTimeClickAction = preference(intPreferencesKey("SW_TCA"), 1)
 
-    val swElapsedTimeBeforePause = preference(longPreferencesKey("SW_ETBP"), 0L)
+    val swElapsedTimeBeforePause = preference(longPreferencesKey("SW_ETP"), 0L)
     val swStartTimeStamp = preference(longPreferencesKey("SW_STT"), 0L)
     val swIsRunning = preference(booleanPreferencesKey("SW_IR"), false)
     val swLapsJson = preference(stringPreferencesKey("SW_L"), "")
