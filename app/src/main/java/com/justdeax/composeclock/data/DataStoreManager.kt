@@ -46,6 +46,12 @@ class DataStoreManager(context: Context) {
 
     val tmSavedJson = preference(stringPreferencesKey("TM_SJ"), "")
 
+    //Pomodoro Timer (pt)
+    val ptWorkMinutes = preference(intPreferencesKey("PT_WM"), 30)
+    val ptBreakMinutes = preference(intPreferencesKey("PT_BM"), 5)
+    val ptLongBreakPeriod = preference(intPreferencesKey("PT_LBP"), 3)
+    val ptLongBreakMinutes = preference(intPreferencesKey("PT_LBM"), 15)
+
     //Stopwatch (sw)
     val swNotificationMode = preference(booleanPreferencesKey("SW_NM"), true)
     val swTimeClickAction = preference(intPreferencesKey("SW_TCA"), 1)

@@ -18,8 +18,8 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
-import com.justdeax.composeclock.MainActivity
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.activity.MainActivity
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.util.TimeF
 import kotlinx.coroutines.CoroutineScope

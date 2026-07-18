@@ -1,14 +1,9 @@
-package com.justdeax.composeclock
+package com.justdeax.composeclock.activity
 
 import android.content.Intent
 import android.content.res.Configuration
-import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
@@ -31,8 +26,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.PageData
 import com.justdeax.composeclock.data.SettingsViewModel
@@ -51,42 +46,16 @@ import com.justdeax.composeclock.ui.dialog.AutostartDialog
 import com.justdeax.composeclock.ui.dialog.RadioDialog
 import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.StringGenerator
-import com.justdeax.composeclock.util.requestNotificationPermission
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-class MainActivity : ComponentActivity() {
-    private val settingsViewModel: SettingsViewModel by viewModels()
-    private val timerViewModel: TimerViewModel by viewModels()
-    private val stopwatchViewModel: StopwatchViewModel by viewModels()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        val splashScreen = installSplashScreen()
-        super.onCreate(savedInstanceState)
-        settingsViewModel.mainSetupInitialPage(intent)
-        splashScreen.setKeepOnScreenCondition { !settingsViewModel.isReady.value }
-
-        enableEdgeToEdge()
-        requestNotificationPermission()
-        setContent {
-            ClockScreen(
-                this,
-                settingsViewModel,
-                timerViewModel,
-                stopwatchViewModel,
-                settingsViewModel.mainInitialPage
-            )
-        }
-    }
-}
-
 @Composable
-fun ClockScreen(
+fun MainScreen(
     activity: MainActivity,
-    settingsViewModel: SettingsViewModel,
-    timerViewModel: TimerViewModel,
-    stopwatchViewModel: StopwatchViewModel,
+    settings: SettingsViewModel,
+    timer: TimerViewModel,
+    stopwatch: StopwatchViewModel,
     initialPage: Page
 ) {
     val scope = rememberCoroutineScope()
@@ -124,21 +93,21 @@ fun ClockScreen(
     var showSwAutostartDialog by remember { mutableStateOf(false) }
     var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
 
-    val appThemeMode by settingsViewModel.appThemeMode.flow
-        .collectAsStateWithLifecycle(0)
-    val appScreenAlwaysOn by settingsViewModel.appScreenAlwaysOn.flow
-        .collectAsStateWithLifecycle(false)
+    val appThemeMode by settings.appThemeMode
+        .flow.collectAsStateWithLifecycle(0)
+    val appScreenAlwaysOn by settings.appScreenAlwaysOn
+        .flow.collectAsStateWithLifecycle(false)
 
-    val tmSound by settingsViewModel.tmSound.flow
-        .collectAsStateWithLifecycle(false)
-    val tmGraduallyIncreaseVolume by settingsViewModel.tmGraduallyIncreaseVolume.flow
-        .collectAsStateWithLifecycle(false)
-    val tmVibrate by settingsViewModel.tmVibrate.flow
-        .collectAsStateWithLifecycle(false)
-    val swNotificationMode by settingsViewModel.swNotificationMode.flow
-        .collectAsStateWithLifecycle(false)
-    val swTimeClickAction by settingsViewModel.swTimeClickAction.flow
-        .collectAsStateWithLifecycle(0)
+    val tmSound by settings.tmSound
+        .flow.collectAsStateWithLifecycle(false)
+    val tmGraduallyIncreaseVolume by settings.tmGraduallyIncreaseVolume
+        .flow.collectAsStateWithLifecycle(false)
+    val tmVibrate by settings.tmVibrate
+        .flow.collectAsStateWithLifecycle(false)
+    val swNotificationMode by settings.swNotificationMode
+        .flow.collectAsStateWithLifecycle(false)
+    val swTimeClickAction by settings.swTimeClickAction
+        .flow.collectAsStateWithLifecycle(0)
 
     val configuration = LocalConfiguration.current
     val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
@@ -197,25 +166,25 @@ fun ClockScreen(
 
                                 Page.Timer -> {
                                     val soundAction = {
-                                        settingsViewModel.set(
-                                            settingsViewModel.tmSound,
+                                        settings.set(
+                                            settings.tmSound,
                                             !tmSound
                                         )
-                                        timerViewModel.updateSettings()
+                                        timer.updateSettings()
                                     }
                                     val graduallyIncreaseVolumeAction = {
-                                        settingsViewModel.set(
-                                            settingsViewModel.tmGraduallyIncreaseVolume,
+                                        settings.set(
+                                            settings.tmGraduallyIncreaseVolume,
                                             !tmGraduallyIncreaseVolume
                                         )
-                                        timerViewModel.updateSettings()
+                                        timer.updateSettings()
                                     }
                                     val vibrateAction = {
-                                        settingsViewModel.set(
-                                            settingsViewModel.tmVibrate,
+                                        settings.set(
+                                            settings.tmVibrate,
                                             !tmVibrate
                                         )
-                                        timerViewModel.updateSettings()
+                                        timer.updateSettings()
                                     }
                                     FloatingDropdownMenuItem(
                                         text = "Sound",
@@ -266,14 +235,14 @@ fun ClockScreen(
                                         showTopAppBarMenu = false
                                     }
                                     val notificationAction = {
-                                        if (stopwatchViewModel.isRunning.value)
+                                        if (stopwatch.isRunning.value)
                                             Toast.makeText(
                                                 activity,
                                                 "Restart stopwatch to apply this settings",
                                                 Toast.LENGTH_LONG
                                             ).show()
-                                        settingsViewModel.set(
-                                            settingsViewModel.swNotificationMode,
+                                        settings.set(
+                                            settings.swNotificationMode,
                                             !swNotificationMode
                                         )
                                     }
@@ -357,9 +326,9 @@ fun ClockScreen(
                 FloatingPage(innerPadding) {
                     when (Page.entries[i]) {
                         Page.Alarm -> {}
-                        Page.Timer -> TimerScreen(timerViewModel)
+                        Page.Timer -> TimerScreen(timer)
                         Page.Stopwatch -> StopwatchScreen(
-                            stopwatchViewModel, swNotificationMode, swTimeClickAction
+                            stopwatch, swNotificationMode, swTimeClickAction
                         )
 
                         Page.WorldClock -> {}
@@ -372,7 +341,7 @@ fun ClockScreen(
                     isPortrait = isPortrait
                 ) {
                     showSwAutostartDialog = false
-                    stopwatchViewModel.startResume(swNotificationMode)
+                    stopwatch.startResume(swNotificationMode)
                 }
             }
 
@@ -386,7 +355,7 @@ fun ClockScreen(
                     onDismiss = { showSwTimeClickActionDialog = false },
                     confirmText = "Apply",
                     onConfirm = { i ->
-                        settingsViewModel.set(settingsViewModel.swTimeClickAction, i)
+                        settings.set(settings.swTimeClickAction, i)
                         showSwTimeClickActionDialog = false
                     }
                 )

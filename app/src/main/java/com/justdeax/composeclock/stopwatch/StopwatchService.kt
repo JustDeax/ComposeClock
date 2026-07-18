@@ -11,8 +11,8 @@ import android.os.Binder
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
-import com.justdeax.composeclock.MainActivity
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.activity.MainActivity
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.util.TimeF
 import kotlinx.coroutines.CoroutineScope

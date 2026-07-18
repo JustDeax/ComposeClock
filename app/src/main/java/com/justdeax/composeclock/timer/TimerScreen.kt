@@ -138,7 +138,14 @@ fun TimerScreen(timer: TimerViewModel) {
         textAppend = { char -> timer.textAppend(char) },
         textBackspace = { timer.textBackspace() },
         textNextField = { timer.textNextField() },
-        textChange = { savedTimer -> timer.textChange(savedTimer) }
+        textChange = { savedTimer -> timer.textChange(savedTimer) },
+        changePomodoroMode = {
+            Toast.makeText(
+                context,
+                "Pomodoro mode not available now",
+                Toast.LENGTH_LONG
+            ).show()
+        }
     )
 }
 
@@ -162,7 +169,8 @@ fun TimerScreenContent(
     textAppend: (Char) -> Unit,
     textBackspace: () -> Unit,
     textNextField: () -> Unit,
-    textChange: (SavedTimer) -> Unit
+    textChange: (SavedTimer) -> Unit,
+    changePomodoroMode: () -> Unit
 ) {
     val timerText = remember(timerChars, elapsedTime) {
         if (isStarted) TimeF(elapsedTime).toTimerSeconds()
@@ -342,9 +350,7 @@ fun TimerScreenContent(
                 }
             } else {
                 TextButton(
-                    onClick = {
-
-                    },
+                    onClick = { changePomodoroMode() },
                     modifier = Modifier
                         .width(100.dp)
                         .height(100.dp)
@@ -352,7 +358,7 @@ fun TimerScreenContent(
                     shape = RoundedCornerShape(18.dp)
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.round_donut_small_36),
+                        painter = painterResource(R.drawable.tomato_svgrepo_com_3_36),
                         contentDescription = null
                     )
                 }
@@ -849,20 +855,21 @@ fun TimerScreenPreview() {
                     isRunning = false,
                     isEnded = false,
                     totalTime = 0L,
-                    startResume = { },
-                    pause = { },
-                    reset = { },
-                    addMinute = { },
+                    startResume = {},
+                    pause = {},
+                    reset = {},
+                    addMinute = {},
                     savedTimers = emptyList(),
                     moveSaved = { _, _ -> },
                     addSaved = {},
                     removeSaved = { _ -> },
                     timerChars = "00:00:00".toCharArray(),
                     charIndex = 3,
-                    textAppend = { },
-                    textBackspace = { },
-                    textNextField = { },
-                    textChange = { }
+                    textAppend = {},
+                    textBackspace = {},
+                    textNextField = {},
+                    textChange = {},
+                    changePomodoroMode = {},
                 )
             }
         }
