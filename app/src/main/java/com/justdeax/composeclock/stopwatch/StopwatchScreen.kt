@@ -115,7 +115,7 @@ fun StopwatchScreenContent(
     val timeF = remember(elapsedTime) { TimeF(elapsedTime) }
     val hoursText = remember(timeF) { if (timeF.hours != 0L) timeF.cutToHours() else null }
     val secondsText = remember(timeF) { timeF.toSecondsWithoutHours() }
-    val millisecondsText = remember(timeF) { timeF.cutToMilliseconds() }
+    val millisecondsText = remember(timeF) { timeF.cutToHundredths() }
 
     val additionalButtonSizeAnimation by animateIntAsState(
         targetValue = if (isStarted) 100 else 0,

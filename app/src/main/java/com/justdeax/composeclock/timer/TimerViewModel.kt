@@ -96,7 +96,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
         val currentList = savedTimers.value.toMutableList()
         val chars = _timerChars.value
-        val words = TimeF(TimeF().fromCharsToSeconds(chars) * 1000L).toTimerWords()
+        val words = TimeF(TimeF.fromCharsToMilliseconds(chars)).toTimerWords()
         currentList.add(SavedTimer(words, chars))
         updateSavedTimer(currentList)
     }
@@ -177,7 +177,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startResume() {
         if (!isStarted.value) {
-            val totalTime = TimeF().fromCharsToSeconds(_timerChars.value) * 1000L
+            val totalTime = TimeF.fromCharsToMilliseconds(_timerChars.value)
             if (totalTime == 0L) return
 
             _timerChars.value = DEFAULT_TIMER_CHARS.toCharArray()
