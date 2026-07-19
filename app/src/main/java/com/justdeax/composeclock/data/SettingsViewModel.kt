@@ -16,7 +16,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val appStartPage = dataStoreManager.appStartPage
     val appScreenAlwaysOn = dataStoreManager.appScreenAlwaysOn
 
-    val tmSound = dataStoreManager.tmSound
+    val tmSoundUri = dataStoreManager.tmSoundUri
     val tmGraduallyIncreaseVolume = dataStoreManager.tmGraduallyIncreaseVolume
     val tmVibrate = dataStoreManager.tmVibrate
 

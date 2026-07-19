@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.justdeax.composeclock.util.SoundUtil
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -40,7 +41,7 @@ class DataStoreManager(context: Context) {
 //    val arVolume = 0
 
     //Timer (tm)
-    val tmSound = preference(booleanPreferencesKey("TM_S"), true)
+    val tmSoundUri = preference(stringPreferencesKey("TM_S"), SoundUtil.DEFAULT)
     val tmGraduallyIncreaseVolume = preference(booleanPreferencesKey("TM_GIV"), true)
     val tmVibrate = preference(booleanPreferencesKey("TM_V"), false)
 

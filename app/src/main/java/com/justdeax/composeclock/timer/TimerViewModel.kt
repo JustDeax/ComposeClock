@@ -117,7 +117,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             dataStoreManager.apply {
                 serviceState.updateSettings(
-                    tmSound.flow.first(),
+                    tmSoundUri.flow.first(),
                     tmGraduallyIncreaseVolume.flow.first(),
                     tmVibrate.flow.first()
                 )

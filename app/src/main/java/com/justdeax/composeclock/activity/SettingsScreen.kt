@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -58,6 +59,8 @@ import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.SettingsTitle
 import com.justdeax.composeclock.ui.dialog.FloatingDialog
 import com.justdeax.composeclock.ui.dialog.RadioDialog
+import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
+import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.util.StringGenerator
 
 @Composable
@@ -118,13 +121,13 @@ fun SettingsScreen(
     }
 }
 
-
 @Composable
 fun SettingsScreenContent(
     settings: SettingsViewModel,
     isPortrait: Boolean
 ) {
     var showAppThemeModeDialog by remember { mutableStateOf(false) }
+    var showTmSoundPickerDialog by remember { mutableStateOf(false) }
     var showAppStartPage by remember { mutableStateOf(false) }
     var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
 
@@ -135,8 +138,8 @@ fun SettingsScreenContent(
     val appScreenAlwaysOn by settings.appScreenAlwaysOn
         .flow.collectAsStateWithLifecycle(false)
 
-    val tmSound by settings.tmSound
-        .flow.collectAsStateWithLifecycle(false)
+    val tmSoundUri by settings.tmSoundUri
+        .flow.collectAsStateWithLifecycle("")
     val tmGraduallyIncreaseVolume by settings.tmGraduallyIncreaseVolume
         .flow.collectAsStateWithLifecycle(false)
     val tmVibrate by settings.tmVibrate
@@ -192,12 +195,14 @@ fun SettingsScreenContent(
     SettingsTitle("Timer")
 
     ActivitySettingsRow("Sound") {
-        Switch(
-            checked = tmSound,
-            onCheckedChange = { enable ->
-                settings.set(settings.tmSound, enable)
-            }
-        )
+        ElevatedButton(onClick = {
+            showTmSoundPickerDialog = true
+        }) {
+            Text(
+                text = SoundUtil.getSoundName(LocalContext.current, tmSoundUri),
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
     }
 
     FloatingSpacer()
@@ -298,11 +303,24 @@ fun SettingsScreenContent(
             }
         )
     }
+
+    if (showTmSoundPickerDialog) {
+        SoundPickerDialog(
+            isPortrait = isPortrait,
+            currentUri = tmSoundUri,
+            onDismiss = { showTmSoundPickerDialog = false },
+            onConfirm = { uri ->
+                settings.set(settings.tmSoundUri, uri)
+                showTmSoundPickerDialog = false
+            }
+        )
+    }
+
     if (showSwTimeClickActionDialog) {
         RadioDialog(
+            isPortrait = isPortrait,
             title = "Change Time Click Action",
             text = "You can choose whats action will be use if you click on time",
-            isPortrait = isPortrait,
             defaultIndex = swTimeClickAction,
             options = StringGenerator.swTimeClickActionStringArray,
             onDismiss = { showSwTimeClickActionDialog = false },
@@ -426,9 +444,9 @@ fun SettingsDropdownMenu(
 
     if (showClearSettingsDialog) {
         FloatingDialog(
+            isPortrait = isPortrait,
             title = { Text("Clear all settings?") },
             text = null,
-            isPortrait = isPortrait,
             confirmButton = {
                 Button(onClick = {
                     settings.clearSettings()

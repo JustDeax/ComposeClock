@@ -18,9 +18,11 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
+import androidx.core.net.toUri
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.MainActivity
 import com.justdeax.composeclock.data.Page
+import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.util.TimeF
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -80,16 +82,16 @@ class TimerService : Service() {
     private val _totalTime = MutableStateFlow(0L)
     val totalTime = _totalTime.asStateFlow()
 
-    private var endedSound = false
+    private var endedSoundUri = SoundUtil.DEFAULT
     private var endedGraduallyIncreaseVolume = false
     private var endedVibrate = false
 
     fun updateSettings(
-        endedSound: Boolean,
+        endedSoundUri: String,
         endedGraduallyIncreaseVolume: Boolean,
         endedVibrate: Boolean
     ) {
-        this.endedSound = endedSound
+        this.endedSoundUri = endedSoundUri
         this.endedGraduallyIncreaseVolume = endedGraduallyIncreaseVolume
         this.endedVibrate = endedVibrate
     }
@@ -103,8 +105,7 @@ class TimerService : Service() {
         intent?.action?.let { actionName ->
             when (actionName) {
                 TimerAction.START_RESUME.name -> {
-                    val setTotalTime = intent.getLongExtra(TimerAction.SET_TOTAL_TIME.name, 0L)
-                    startResume(setTotalTime)
+                    startResume(intent.getLongExtra(TimerAction.SET_TOTAL_TIME.name, 0L))
                 }
 
                 TimerAction.PAUSE.name -> pause()
@@ -230,11 +231,17 @@ class TimerService : Service() {
     private fun startRinging() {
         stopRinging()
 
-        if (endedSound) {
-            val initialVolume = if (endedGraduallyIncreaseVolume) 0.15f else 1f
-
-            val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        if (endedSoundUri != SoundUtil.NONE) {
+            val defaultUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
                 ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            val alarmUri = if (endedSoundUri == SoundUtil.DEFAULT) {
+                defaultUri
+            } else try {
+                endedSoundUri.toUri()
+            } catch (_: Exception) {
+                defaultUri
+            }
+            val initialVolume = if (endedGraduallyIncreaseVolume) 0.15f else 1f
 
             mediaPlayer = MediaPlayer().apply {
                 setDataSource(this@TimerService, alarmUri)
@@ -251,10 +258,8 @@ class TimerService : Service() {
             }
 
             if (endedGraduallyIncreaseVolume) {
-                val durationVolume = 20000L
-
                 volumeAnimator = ValueAnimator.ofFloat(initialVolume, 1f).apply {
-                    duration = durationVolume
+                    duration = 20000L
                     addUpdateListener { animator ->
                         val v = animator.animatedValue as Float
                         mediaPlayer?.setVolume(v, v)

@@ -57,7 +57,6 @@ fun RadioDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .minimumInteractiveComponentSize()
-                            .padding(horizontal = 4.dp)
                             .selectable(
                                 selected = isSelected,
                                 onClick = { selectedIndex = index },

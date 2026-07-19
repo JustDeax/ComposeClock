@@ -52,6 +52,8 @@ import com.justdeax.composeclock.ui.FloatingNavigationRailItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.dialog.AutostartDialog
 import com.justdeax.composeclock.ui.dialog.RadioDialog
+import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
+import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.util.StringGenerator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -101,7 +103,6 @@ fun MainScreen(
         .flow.collectAsStateWithLifecycle(false)
 
     var showMainTitle by remember { mutableStateOf(true) }
-
     LaunchedEffect(Unit) {
         showMainTitle = true
         delay(2000.milliseconds)
@@ -109,7 +110,6 @@ fun MainScreen(
     }
 
     val view = LocalView.current
-
     DisposableEffect(appScreenAlwaysOn) {
         view.keepScreenOn = appScreenAlwaysOn
         onDispose {
@@ -246,9 +246,10 @@ fun MainDropdownMenu(
     var showTopAppBarMenu by remember { mutableStateOf(false) }
     var showSwAutostartDialog by remember { mutableStateOf(false) }
     var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
+    var showTmSoundPickerDialog by remember { mutableStateOf(false) }
 
-    val tmSound by settings.tmSound
-        .flow.collectAsStateWithLifecycle(false)
+    val tmSoundUri by settings.tmSoundUri
+        .flow.collectAsStateWithLifecycle("")
     val tmGraduallyIncreaseVolume by settings.tmGraduallyIncreaseVolume
         .flow.collectAsStateWithLifecycle(false)
     val tmVibrate by settings.tmVibrate
@@ -282,24 +283,13 @@ fun MainDropdownMenu(
             Page.Alarm -> {}
             Page.Timer -> {
                 val soundAction = {
-                    settings.set(
-                        settings.tmSound,
-                        !tmSound
-                    )
-                    timer.updateSettings()
+                    showTmSoundPickerDialog = true
+                    showTopAppBarMenu = false
                 }
                 FloatingDropdownMenuItem(
-                    text = "Sound",
-                    content = {
-                        Switch(
-                            checked = tmSound,
-                            onCheckedChange = { _ ->
-                                soundAction()
-                            }
-                        )
-                    },
+                    text = "Sound: ${SoundUtil.getSoundName(context, tmSoundUri)}",
                     idResource =
-                        if (tmSound) R.drawable.round_volume_up_24
+                        if (tmSoundUri != SoundUtil.NONE) R.drawable.round_volume_up_24
                         else R.drawable.round_volume_off_24,
                     onClick = soundAction
                 )
@@ -416,6 +406,19 @@ fun MainDropdownMenu(
         }
     }
 
+    if (showTmSoundPickerDialog) {
+        SoundPickerDialog(
+            isPortrait = isPortrait,
+            currentUri = tmSoundUri,
+            onDismiss = { showTmSoundPickerDialog = false },
+            onConfirm = { uri ->
+                settings.set(settings.tmSoundUri, uri)
+                timer.updateSettings()
+                showTmSoundPickerDialog = false
+            }
+        )
+    }
+
     if (showSwAutostartDialog) {
         AutostartDialog(isPortrait) {
             showSwAutostartDialog = false
@@ -425,9 +428,9 @@ fun MainDropdownMenu(
 
     if (showSwTimeClickActionDialog) {
         RadioDialog(
+            isPortrait = isPortrait,
             title = "Change Time Click Action",
             text = "You can choose whats action will be use if you click on time",
-            isPortrait = isPortrait,
             defaultIndex = swTimeClickAction,
             options = StringGenerator.swTimeClickActionStringArray,
             onDismiss = { showSwTimeClickActionDialog = false },
