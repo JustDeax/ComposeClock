@@ -226,110 +226,148 @@ fun TimerScreenContent(
 
     var showSavedTimersSheet by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .weight(1f)
-                .padding(18.dp)
-                .clickable {
-                    if (isEnded) reset(false)
-                    else if (isRunning) pause()
-                    else startResume()
-                }
-                .background(
-                    color =
-                        if (isEnded) MaterialTheme.colorScheme.secondaryContainer
-                        else MaterialTheme.colorScheme.surfaceContainer,
-                    shape = RoundedCornerShape(24.dp)
-                ),
-            contentAlignment = Alignment.Center
+    if (isPortrait) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (isStarted) {
-                Text(
-                    text = timerTextTotalTime,
-                    fontSize = 36.sp,
-                    style = monospaceStyle,
-                    color = MaterialTheme.colorScheme.outline,
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .align(Alignment.TopCenter)
-                )
-            }
-
-            val density = LocalDensity.current
-            val calculatedFontSize = remember(density, maxWidth, timerText.length) {
-                val containerWidthInSp = with(density) { maxWidth.toSp() }
-                (containerWidthInSp.value / (timerText.length * 0.6f)).sp
-            }
-            val calculatedPanelSize = remember(density, maxWidth, timerText.length) {
-                maxWidth / timerText.length
-            }
-
-            CircularProgressIndicator(
-                progress = { circularProgressAnimation },
+            BoxWithConstraints(
                 modifier = Modifier
-                    .fillMaxHeight()
-                    .aspectRatio(1f)
-                    .graphicsLayer { alpha = circularAlphaAnimation },
-                color = MaterialTheme.colorScheme.primary,
-                strokeWidth = 14.dp,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                strokeCap = StrokeCap.Round,
-                gapSize = 12.dp
-            )
-
-            Column(Modifier.graphicsLayer { alpha = textBlinkAnimation }) {
-                Text(
-                    text = timerText,
-                    fontSize = calculatedFontSize,
-                    style = monospaceStyle,
-                    maxLines = 1,
-                    softWrap = false
-                )
-
-                if (!isStarted) {
-                    Spacer(
-                        Modifier
-                            .padding(start = calculatedPanelSize * spacerPositionAnimation)
-                            .width(calculatedPanelSize)
-                            .height(6.dp)
-                            .background(
-                                color = MaterialTheme.colorScheme.onBackground,
-                                shape = RoundedCornerShape(99.dp)
-                            )
+                    .weight(1f)
+                    .padding(18.dp)
+                    .clickable {
+                        if (isEnded) reset(false)
+                        else if (isRunning) pause()
+                        else startResume()
+                    }
+                    .background(
+                        color =
+                            if (isEnded) MaterialTheme.colorScheme.secondaryContainer
+                            else MaterialTheme.colorScheme.surfaceContainer,
+                        shape = RoundedCornerShape(24.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                if (isStarted) {
+                    Text(
+                        text = timerTextTotalTime,
+                        fontSize = 36.sp,
+                        style = monospaceStyle,
+                        color = MaterialTheme.colorScheme.outline,
+                        modifier = Modifier
+                            .padding(top = 8.dp)
+                            .align(Alignment.TopCenter)
                     )
                 }
+
+                val density = LocalDensity.current
+                val calculatedFontSize = remember(density, maxWidth, timerText.length) {
+                    val containerWidthInSp = with(density) { maxWidth.toSp() }
+                    (containerWidthInSp.value / (timerText.length * 0.6f)).sp
+                }
+                val calculatedPanelSize = remember(density, maxWidth, timerText.length) {
+                    maxWidth / timerText.length
+                }
+
+                CircularProgressIndicator(
+                    progress = { circularProgressAnimation },
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .aspectRatio(1f)
+                        .graphicsLayer { alpha = circularAlphaAnimation },
+                    color = MaterialTheme.colorScheme.primary,
+                    strokeWidth = 14.dp,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    strokeCap = StrokeCap.Round,
+                    gapSize = 12.dp
+                )
+
+                Column(Modifier.graphicsLayer { alpha = textBlinkAnimation }) {
+                    Text(
+                        text = timerText,
+                        fontSize = calculatedFontSize,
+                        style = monospaceStyle,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+
+                    if (!isStarted) {
+                        Spacer(
+                            Modifier
+                                .padding(start = calculatedPanelSize * spacerPositionAnimation)
+                                .width(calculatedPanelSize)
+                                .height(6.dp)
+                                .background(
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    shape = RoundedCornerShape(99.dp)
+                                )
+                        )
+                    }
+                }
+            }
+            NumberPad(
+                isPortrait = true,
+                windowHeight = windowHeight,
+                isStarted = isStarted,
+                textAppend = { char -> textAppend(char) },
+                textBackspace = textBackspace,
+                textNextField = textNextField
+            )
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp)
+            ) {
+                TimerControlPad(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(100.dp),
+                    isStarted = isStarted,
+                    isRunning = isRunning,
+                    isEnded = isEnded,
+                    startResume = startResume,
+                    pause = pause,
+                    reset = reset,
+                    addMinute = addMinute,
+                    isTimerDefined = isTimerDefined,
+                    showSavedTimerSheet = { showSavedTimersSheet = true },
+                    changePomodoroMode = changePomodoroMode
+                )
             }
         }
-
-        NumberPad(
-            windowHeight = windowHeight,
-            isStarted = isStarted,
-            textAppend = { char -> textAppend(char) },
-            textBackspace = textBackspace,
-            textNextField = textNextField
-        )
-
+    } else {
         Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(8.dp)
+            modifier = Modifier.fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            TimerControlPad(
-                modifier = Modifier.weight(1f),
+            Column(
+                Modifier
+                    .fillMaxHeight()
+                    .padding(8.dp)
+            ) {
+                TimerControlPad(
+                    modifier = Modifier
+                        .weight(1f)
+                        .width(100.dp),
+                    isStarted = isStarted,
+                    isRunning = isRunning,
+                    isEnded = isEnded,
+                    startResume = startResume,
+                    pause = pause,
+                    reset = reset,
+                    addMinute = addMinute,
+                    isTimerDefined = isTimerDefined,
+                    showSavedTimerSheet = { showSavedTimersSheet = true },
+                    changePomodoroMode = changePomodoroMode
+                )
+            }
+            NumberPad(
+                isPortrait = false,
+                windowHeight = windowHeight,
                 isStarted = isStarted,
-                isRunning = isRunning,
-                isEnded = isEnded,
-                startResume = startResume,
-                pause = pause,
-                reset = reset,
-                addMinute = addMinute,
-                isTimerDefined = isTimerDefined,
-                showSavedTimerSheet = { showSavedTimersSheet = true },
-                changePomodoroMode = changePomodoroMode
+                textAppend = { char -> textAppend(char) },
+                textBackspace = textBackspace,
+                textNextField = textNextField
             )
         }
     }
@@ -410,7 +448,6 @@ fun TimerControlPad(
     Button(
         onClick = if (isRunning && isStarted) pause else startResume,
         modifier = modifier
-            .height(100.dp)
             .padding(8.dp)
             .alpha(playButtonAlphaAnimation),
         enabled = isTimerDefined,
@@ -459,25 +496,41 @@ fun TimerControlPad(
 
 @Composable
 fun NumberPad(
+    isPortrait: Boolean,
     windowHeight: Dp,
     isStarted: Boolean,
     textAppend: (Char) -> Unit,
     textBackspace: () -> Unit,
     textNextField: () -> Unit
 ) {
-    val maxHeight = remember(windowHeight) { min(windowHeight.value.toInt() - 460, 380) }
-    val standardButtonHeight = remember(windowHeight) { maxHeight / 19 * 5 }
-    val smallButtonHeight = remember(windowHeight) { maxHeight / 19 * 4 }
-    val buttonWidth = remember(windowHeight) { max(standardButtonHeight, 70) }
+    val maxHeight = remember(windowHeight) {
+        if (isPortrait) min(windowHeight.value.toInt() - 460, 380)
+        else windowHeight.value.toInt()
+    }
+    val standardButtonHeight = remember(windowHeight) {
+        if (isPortrait) maxHeight / 19 * 5
+        else maxHeight / 5
+    }
+    val smallButtonHeight = remember(windowHeight) {
+        if (isPortrait) maxHeight / 19 * 4
+        else maxHeight / 5
+    }
+    val buttonWidth = remember(windowHeight) {
+        max(standardButtonHeight, 70)
+    }
     val numberStyle = remember(windowHeight) {
         TextStyle(
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
             fontSize =
-                when {
-                    windowHeight < 720.dp -> 16.sp
-                    windowHeight < 750.dp -> 26.sp
-                    else -> 36.sp
+                if (isPortrait) {
+                    when {
+                        windowHeight < 720.dp -> 16.sp
+                        windowHeight < 750.dp -> 26.sp
+                        else -> 36.sp
+                    }
+                } else {
+                    36.sp
                 }
         )
     }
@@ -487,7 +540,9 @@ fun NumberPad(
         animationSpec = keyframes { durationMillis = 300 },
     )
 
-    Column(Modifier.height(heightAnimation.dp)) {
+    val columnModifier = if (isPortrait) Modifier.height(heightAnimation.dp) else Modifier.width(heightAnimation.dp)
+
+    Column(columnModifier) {
         if (heightAnimation > 0) {
             val numberButton = Modifier
                 .width(buttonWidth.dp)
@@ -824,7 +879,7 @@ fun TimerItem(
 fun TimerScreenPreview() {
     ScreenPreview(title = "Timer") {
         TimerScreenContent(
-            isPortrait = true,
+            isPortrait = false,
             elapsedTime = 0L,
             isStarted = false,
             isRunning = false,

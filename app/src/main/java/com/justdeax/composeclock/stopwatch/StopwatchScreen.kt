@@ -54,7 +54,7 @@ import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.util.TimeF
 
 @Composable
-fun StopwatchScreen(stopwatch: StopwatchViewModel) {
+fun StopwatchScreen(isPortrait: Boolean, stopwatch: StopwatchViewModel) {
     val elapsedTime by stopwatch.elapsedTime.collectAsStateWithLifecycle(0)
     val isStarted by stopwatch.isStarted.collectAsStateWithLifecycle(false)
     val isRunning by stopwatch.isRunning.collectAsStateWithLifecycle(false)
@@ -65,6 +65,7 @@ fun StopwatchScreen(stopwatch: StopwatchViewModel) {
     val view = LocalView.current
 
     StopwatchScreenContent(
+        isPortrait = isPortrait,
         elapsedTime = elapsedTime,
         isStarted = isStarted,
         isRunning = isRunning,
@@ -91,6 +92,7 @@ fun StopwatchScreen(stopwatch: StopwatchViewModel) {
 
 @Composable
 fun StopwatchScreenContent(
+    isPortrait: Boolean,
     elapsedTime: Long,
     isStarted: Boolean,
     isRunning: Boolean,
@@ -134,7 +136,9 @@ fun StopwatchScreenContent(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = if (laps.size <= 1) (100 + 8 + 8).dp else 0.dp)
+                .padding(
+                    bottom = if (isPortrait && laps.size <= 1) (100 + 8 + 8).dp else 0.dp
+                )
                 .clickable {
                     if (isRunning) {
                         when (timeClickAction) {
@@ -166,7 +170,12 @@ fun StopwatchScreenContent(
 
             Row(
                 modifier = Modifier
-                    .padding(8.dp)
+                    .padding(
+                        start = if (!isPortrait) (100 + 8 + 8).dp else 8.dp,
+                        top = 8.dp,
+                        end = 8.dp,
+                        bottom = 8.dp
+                    )
                     .graphicsLayer(alpha = textBlinkAnimation)
             ) {
                 BoxWithConstraints(Modifier.weight(1f)) {
@@ -193,26 +202,52 @@ fun StopwatchScreenContent(
                 )
             }
             LapPad(
+                isPortrait = isPortrait,
                 laps = laps,
                 elapsedTime = elapsedTime
             )
         }
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(8.dp)
-                .align(Alignment.BottomCenter)
-        ) {
-            StopwatchControlPad(
-                modifier = Modifier.weight(1f),
-                isStarted = isStarted,
-                isRunning = isRunning,
-                startResume = startResume,
-                pause = pause,
-                reset = reset,
-                addLap = addLap
-            )
+
+        if (isPortrait) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp)
+                    .align(Alignment.BottomCenter)
+            ) {
+                StopwatchControlPad(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(100.dp),
+                    isStarted = isStarted,
+                    isRunning = isRunning,
+                    startResume = startResume,
+                    pause = pause,
+                    reset = reset,
+                    addLap = addLap
+                )
+            }
+        } else {
+            Column(
+                Modifier
+                    .fillMaxHeight()
+                    .padding(8.dp)
+                    .align(Alignment.CenterStart)
+            ) {
+                StopwatchControlPad(
+                    modifier = Modifier
+                        .weight(1f)
+                        .width(100.dp),
+                    isStarted = isStarted,
+                    isRunning = isRunning,
+                    startResume = startResume,
+                    pause = pause,
+                    reset = reset,
+                    addLap = addLap
+                )
+            }
         }
+
     }
 }
 
@@ -250,7 +285,6 @@ fun StopwatchControlPad(
     Button(
         onClick = if (isRunning && isStarted) pause else startResume,
         modifier = modifier
-            .height(100.dp)
             .padding(8.dp),
         shape = RoundedCornerShape(playButtonCornerAnimation.dp)
     ) {
@@ -278,6 +312,7 @@ fun StopwatchControlPad(
 
 @Composable
 fun LapPad(
+    isPortrait: Boolean,
     laps: List<Lap>,
     elapsedTime: Long
 ) {
@@ -290,7 +325,9 @@ fun LapPad(
         modifier = Modifier
             .fillMaxWidth()
             .fillMaxHeight(heightAnimation),
-        contentPadding = PaddingValues(bottom = (100 + 8 + 8).dp),
+        contentPadding = PaddingValues(
+            bottom = if (isPortrait) (100 + 8 + 8).dp else 0.dp
+        ),
     ) {
         if (heightAnimation > 0) {
             if (laps.isNotEmpty()) {
@@ -302,6 +339,7 @@ fun LapPad(
                     Column(animateLazyItem().fillMaxWidth()) {
                         FloatingSpacer()
                         LapItem(
+                            isPortrait = isPortrait,
                             indexText = "+",
                             indexColor = MaterialTheme.colorScheme.onBackground,
                             elapsedTime = elapsedTime,
@@ -314,6 +352,7 @@ fun LapPad(
                 Column(animateLazyItem().fillMaxWidth()) {
                     FloatingSpacer()
                     LapItem(
+                        isPortrait = isPortrait,
                         indexText = lap.index.toString(),
                         indexColor = MaterialTheme.colorScheme.tertiary,
                         elapsedTime = lap.elapsedTime,
@@ -331,7 +370,13 @@ fun LapPad(
 }
 
 @Composable
-fun LapItem(indexText: String, indexColor: Color, elapsedTime: Long, delta: String) {
+fun LapItem(
+    isPortrait: Boolean,
+    indexText: String,
+    indexColor: Color,
+    elapsedTime: Long,
+    delta: String
+) {
     val timeText = remember(elapsedTime) {
         TimeF(elapsedTime).toStopwatchFullTime()
     }
@@ -345,7 +390,12 @@ fun LapItem(indexText: String, indexColor: Color, elapsedTime: Long, delta: Stri
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(12.dp)
+            .padding(
+                start = if (!isPortrait) (100 + 8 + 8).dp else 12.dp,
+                top = 12.dp,
+                end = 12.dp,
+                bottom = 12.dp
+            )
     ) {
         Text(
             text = when (indexText.length) {
@@ -383,6 +433,7 @@ fun LapItem(indexText: String, indexColor: Color, elapsedTime: Long, delta: Stri
 fun StopwatchScreenPreview() {
     ScreenPreview(title = "Stopwatch") {
         StopwatchScreenContent(
+            isPortrait = false,
             elapsedTime = 0,
             isStarted = true,
             isRunning = true,

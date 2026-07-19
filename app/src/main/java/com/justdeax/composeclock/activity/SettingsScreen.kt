@@ -80,7 +80,7 @@ fun SettingsScreen(
                         AnimatedTitle("Settings")
                     },
                     actions = {
-                        SettingsDropdownMenu(settings, isPortrait)
+                        SettingsDropdownMenu(isPortrait, settings)
                     },
                     navigationIcon = {
                         FilledIconButton(
@@ -120,8 +120,8 @@ fun SettingsScreen(
 
 @Composable
 fun SettingsDropdownMenu(
-    settings: SettingsViewModel,
-    isPortrait: Boolean
+    isPortrait: Boolean,
+    settings: SettingsViewModel
 ) {
     var showTopAppBarMenu by remember { mutableStateOf(false) }
     var showClearSettingsDialog by remember { mutableStateOf(false) }

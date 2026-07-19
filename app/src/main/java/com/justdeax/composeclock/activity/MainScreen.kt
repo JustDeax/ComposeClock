@@ -132,12 +132,12 @@ fun MainScreen(
                         },
                         actions = {
                             MainDropdownMenu(
+                                isPortrait,
                                 activity,
                                 settings,
                                 timer,
                                 stopwatch,
                                 pagesData[pagerState.currentPage].page,
-                                isPortrait
                             )
                         }
                     )
@@ -172,7 +172,7 @@ fun MainScreen(
                         when (pagesData[i].page) {
                             Page.Alarm -> {}
                             Page.Timer -> TimerScreen(isPortrait, timer)
-                            Page.Stopwatch -> StopwatchScreen(stopwatch)
+                            Page.Stopwatch -> StopwatchScreen(isPortrait, stopwatch)
                             Page.WorldClock -> {}
                         }
                     }
@@ -195,12 +195,12 @@ fun MainScreen(
                             }
                         }
                         MainDropdownMenu(
+                            isPortrait,
                             activity,
                             settings,
                             timer,
                             stopwatch,
-                            pagesData[pagerState.currentPage].page,
-                            isPortrait
+                            pagesData[pagerState.currentPage].page
                         )
                     }
                     VerticalPager(
@@ -213,7 +213,7 @@ fun MainScreen(
                             when (pagesData[i].page) {
                                 Page.Alarm -> {}
                                 Page.Timer -> TimerScreen(isPortrait, timer)
-                                Page.Stopwatch -> StopwatchScreen(stopwatch)
+                                Page.Stopwatch -> StopwatchScreen(isPortrait, stopwatch)
                                 Page.WorldClock -> {}
                             }
                         }
@@ -226,12 +226,12 @@ fun MainScreen(
 
 @Composable
 fun MainDropdownMenu(
+    isPortrait: Boolean,
     activity: MainActivity,
     settings: SettingsViewModel,
     timer: TimerViewModel,
     stopwatch: StopwatchViewModel,
-    currentPage: Page,
-    isPortrait: Boolean
+    currentPage: Page
 ) {
     var showTopAppBarMenu by remember { mutableStateOf(false) }
     var showSwAutostartDialog by remember { mutableStateOf(false) }
