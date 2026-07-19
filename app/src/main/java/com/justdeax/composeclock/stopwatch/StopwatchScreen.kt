@@ -172,9 +172,9 @@ fun StopwatchScreenContent(
             Row(
                 modifier = Modifier
                     .padding(
-                        start = if (!isPortrait) (100 + 8 + 8).dp else 8.dp,
+                        start = if (isPortrait) 8.dp else (100 + 8 + 8 + 100).dp,
                         top = 8.dp,
-                        end = 8.dp,
+                        end = if (isPortrait) 8.dp else 100.dp,
                         bottom = 8.dp
                     )
                     .graphicsLayer(alpha = textBlinkAnimation)

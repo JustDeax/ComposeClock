@@ -71,7 +71,7 @@ class StopwatchService : Service() {
         private set
 
     fun updateNotificationMode(isNotificationMode: Boolean) {
-        this.isNotificationMode = isNotificationMode
+        if (!isStarted.value) this.isNotificationMode = isNotificationMode
     }
 
     override fun onCreate() {

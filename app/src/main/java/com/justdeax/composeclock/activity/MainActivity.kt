@@ -31,7 +31,6 @@ class MainActivity : ComponentActivity() {
         requestNotificationPermission()
         setContent {
             MainScreen(
-                activity = this,
                 settingsViewModel,
                 timerViewModel,
                 stopwatchViewModel,

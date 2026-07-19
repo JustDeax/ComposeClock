@@ -205,6 +205,7 @@ fun TimerScreenContent(
             TimerMainContent(
                 isPortrait = true,
                 modifier = timerMainContentModifier
+                    .fillMaxWidth()
                     .weight(1f),
                 isStarted = isStarted,
                 isRunning = isRunning,
@@ -277,25 +278,20 @@ fun TimerScreenContent(
                 textBackspace = textBackspace,
                 textNextField = textNextField
             )
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                TimerMainContent(
-                    isPortrait = false,
-                    modifier = timerMainContentModifier
-                        .fillMaxHeight()
-                        .aspectRatio(1f),
-                    isStarted = isStarted,
-                    isRunning = isRunning,
-                    elapsedTime = elapsedTime,
-                    isEnded = isEnded,
-                    totalTime = totalTime,
-                    timerText = timerText,
-                    timerTextTotalTime = timerTextTotalTime,
-                    charIndex = charIndex
-                )
-            }
+            TimerMainContent(
+                isPortrait = false,
+                modifier = timerMainContentModifier
+                    .fillMaxHeight()
+                    .weight(1f),
+                isStarted = isStarted,
+                isRunning = isRunning,
+                elapsedTime = elapsedTime,
+                isEnded = isEnded,
+                totalTime = totalTime,
+                timerText = timerText,
+                timerTextTotalTime = timerTextTotalTime,
+                charIndex = charIndex
+            )
         }
     }
 
@@ -347,7 +343,7 @@ fun TimerMainContent(
     )
     val circularProgressAnimation by animateFloatAsState(
         targetValue =
-            if (isStarted) elapsedTime.toBigDecimal()
+            if (isStarted && isPortrait) elapsedTime.toBigDecimal()
                 .divide(totalTime.toBigDecimal(), 2, RoundingMode.HALF_UP)
                 .toFloat()
             else 0f,
@@ -372,7 +368,7 @@ fun TimerMainContent(
         modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
-        if (isStarted && isPortrait) {
+        if (isStarted) {
             Text(
                 text = timerTextTotalTime,
                 fontSize = 36.sp,
@@ -393,18 +389,20 @@ fun TimerMainContent(
             maxWidth / timerText.length
         }
 
-        CircularProgressIndicator(
-            progress = { circularProgressAnimation },
-            modifier = Modifier
-                .fillMaxHeight()
-                .aspectRatio(1f)
-                .graphicsLayer { alpha = circularAlphaAnimation },
-            color = MaterialTheme.colorScheme.primary,
-            strokeWidth = 14.dp,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-            strokeCap = StrokeCap.Round,
-            gapSize = 12.dp
-        )
+        if (isPortrait) {
+            CircularProgressIndicator(
+                progress = { circularProgressAnimation },
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .aspectRatio(1f)
+                    .graphicsLayer { alpha = circularAlphaAnimation },
+                color = MaterialTheme.colorScheme.primary,
+                strokeWidth = 14.dp,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                strokeCap = StrokeCap.Round,
+                gapSize = 12.dp
+            )
+        }
 
         Column(Modifier.graphicsLayer { alpha = textBlinkAnimation }) {
             Text(

@@ -26,6 +26,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,10 +57,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-@Suppress("KotlinConstantConditions")
 @Composable
 fun MainScreen(
-    activity: MainActivity,
     settings: SettingsViewModel,
     timer: TimerViewModel,
     stopwatch: StopwatchViewModel,
@@ -102,15 +101,15 @@ fun MainScreen(
         .flow.collectAsStateWithLifecycle(false)
 
     var showMainTitle by remember { mutableStateOf(true) }
+
     LaunchedEffect(Unit) {
-        scope.launch {
-            showMainTitle = true
-            delay(2000.milliseconds)
-            showMainTitle = false
-        }
+        showMainTitle = true
+        delay(2000.milliseconds)
+        showMainTitle = false
     }
 
     val view = LocalView.current
+
     DisposableEffect(appScreenAlwaysOn) {
         view.keepScreenOn = appScreenAlwaysOn
         onDispose {
@@ -132,12 +131,11 @@ fun MainScreen(
                         },
                         actions = {
                             MainDropdownMenu(
-                                isPortrait,
-                                activity,
-                                settings,
-                                timer,
-                                stopwatch,
-                                pagesData[pagerState.currentPage].page,
+                                isPortrait = true,
+                                settings = settings,
+                                timer = timer,
+                                stopwatch = stopwatch,
+                                page = pagesData[pagerState.currentPage].page,
                             )
                         }
                     )
@@ -168,14 +166,12 @@ fun MainScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) { i ->
-                    FloatingPage {
-                        when (pagesData[i].page) {
-                            Page.Alarm -> {}
-                            Page.Timer -> TimerScreen(isPortrait, timer)
-                            Page.Stopwatch -> StopwatchScreen(isPortrait, stopwatch)
-                            Page.WorldClock -> {}
-                        }
-                    }
+                    MainScreenContent(
+                        page = pagesData[i].page,
+                        isPortrait = true,
+                        timer = timer,
+                        stopwatch = stopwatch
+                    )
                 }
             }
         } else {
@@ -195,8 +191,7 @@ fun MainScreen(
                             }
                         }
                         MainDropdownMenu(
-                            isPortrait,
-                            activity,
+                            isPortrait = false,
                             settings,
                             timer,
                             stopwatch,
@@ -209,14 +204,12 @@ fun MainScreen(
                         beyondViewportPageCount = pagesData.size,
                         modifier = Modifier.weight(1f)
                     ) { i ->
-                        FloatingPage {
-                            when (pagesData[i].page) {
-                                Page.Alarm -> {}
-                                Page.Timer -> TimerScreen(isPortrait, timer)
-                                Page.Stopwatch -> StopwatchScreen(isPortrait, stopwatch)
-                                Page.WorldClock -> {}
-                            }
-                        }
+                        MainScreenContent(
+                            page = pagesData[i].page,
+                            isPortrait = false,
+                            timer = timer,
+                            stopwatch = stopwatch
+                        )
                     }
                 }
             }
@@ -225,13 +218,29 @@ fun MainScreen(
 }
 
 @Composable
+fun MainScreenContent(
+    page: Page,
+    isPortrait: Boolean,
+    timer: TimerViewModel,
+    stopwatch: StopwatchViewModel
+) {
+    FloatingPage {
+        when (page) {
+            Page.Alarm -> {}
+            Page.Timer -> TimerScreen(isPortrait, timer)
+            Page.Stopwatch -> StopwatchScreen(isPortrait, stopwatch)
+            Page.WorldClock -> {}
+        }
+    }
+}
+
+@Composable
 fun MainDropdownMenu(
     isPortrait: Boolean,
-    activity: MainActivity,
     settings: SettingsViewModel,
     timer: TimerViewModel,
     stopwatch: StopwatchViewModel,
-    currentPage: Page
+    page: Page
 ) {
     var showTopAppBarMenu by remember { mutableStateOf(false) }
     var showSwAutostartDialog by remember { mutableStateOf(false) }
@@ -248,6 +257,8 @@ fun MainDropdownMenu(
     val swTimeClickAction by settings.swTimeClickAction
         .flow.collectAsStateWithLifecycle(0)
 
+    val context = LocalContext.current
+
     ExpandDropdownMenu {
         showTopAppBarMenu = true
     }
@@ -261,12 +272,12 @@ fun MainDropdownMenu(
             idResource = R.drawable.round_settings_24
         ) {
             showTopAppBarMenu = false
-            activity.startActivity(
-                Intent(activity, SettingsActivity::class.java)
+            context.startActivity(
+                Intent(context, SettingsActivity::class.java)
             )
         }
 
-        when (currentPage) {
+        when (page) {
             Page.Alarm -> {}
             Page.Timer -> {
                 val soundAction = {
@@ -349,7 +360,7 @@ fun MainDropdownMenu(
                 val notificationAction = {
                     if (stopwatch.isRunning.value)
                         Toast.makeText(
-                            activity,
+                            context,
                             "Restart stopwatch to apply this settings",
                             Toast.LENGTH_LONG
                         ).show()

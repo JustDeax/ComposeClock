@@ -16,7 +16,7 @@ class SettingsActivity : ComponentActivity() {
         setContent {
             SettingsScreen(
                 activity = this,
-                settingsViewModel
+                settings = settingsViewModel
             )
         }
     }

@@ -118,55 +118,6 @@ fun SettingsScreen(
     }
 }
 
-@Composable
-fun SettingsDropdownMenu(
-    isPortrait: Boolean,
-    settings: SettingsViewModel
-) {
-    var showTopAppBarMenu by remember { mutableStateOf(false) }
-    var showClearSettingsDialog by remember { mutableStateOf(false) }
-
-    ExpandDropdownMenu {
-        showTopAppBarMenu = true
-    }
-
-    FloatingDropdownMenu(
-        expanded = showTopAppBarMenu,
-        shrink = { showTopAppBarMenu = false }
-    ) {
-        FloatingDropdownMenuItem(
-            text = "Reset",
-            idResource = R.drawable.round_refresh_24
-        ) {
-            showClearSettingsDialog = true
-            showTopAppBarMenu = false
-        }
-    }
-
-    if (showClearSettingsDialog) {
-        FloatingDialog(
-            title = { Text("Clear all settings?") },
-            text = null,
-            isPortrait = isPortrait,
-            confirmButton = {
-                Button(onClick = {
-                    settings.clearSettings()
-                    showClearSettingsDialog = false
-                }) {
-                    Text("Clear")
-                }
-            },
-            dismissButton = {
-                OutlinedButton(onClick = {
-                    showClearSettingsDialog = false
-                }) {
-                    Text("Dismiss")
-                }
-            },
-            onDismissRequest = { showClearSettingsDialog = false }
-        )
-    }
-}
 
 @Composable
 fun SettingsScreenContent(
@@ -444,6 +395,56 @@ fun TextFAB(text: String, modifier: Modifier, onClick: () -> Unit) {
             modifier = Modifier.padding(8.dp),
             softWrap = true,
             textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+fun SettingsDropdownMenu(
+    isPortrait: Boolean,
+    settings: SettingsViewModel
+) {
+    var showTopAppBarMenu by remember { mutableStateOf(false) }
+    var showClearSettingsDialog by remember { mutableStateOf(false) }
+
+    ExpandDropdownMenu {
+        showTopAppBarMenu = true
+    }
+
+    FloatingDropdownMenu(
+        expanded = showTopAppBarMenu,
+        shrink = { showTopAppBarMenu = false }
+    ) {
+        FloatingDropdownMenuItem(
+            text = "Reset",
+            idResource = R.drawable.round_refresh_24
+        ) {
+            showClearSettingsDialog = true
+            showTopAppBarMenu = false
+        }
+    }
+
+    if (showClearSettingsDialog) {
+        FloatingDialog(
+            title = { Text("Clear all settings?") },
+            text = null,
+            isPortrait = isPortrait,
+            confirmButton = {
+                Button(onClick = {
+                    settings.clearSettings()
+                    showClearSettingsDialog = false
+                }) {
+                    Text("Clear")
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = {
+                    showClearSettingsDialog = false
+                }) {
+                    Text("Dismiss")
+                }
+            },
+            onDismissRequest = { showClearSettingsDialog = false }
         )
     }
 }
