@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,6 +49,7 @@ import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.SettingsViewModel
 import com.justdeax.composeclock.ui.ActivitySettingsRow
 import com.justdeax.composeclock.ui.AnimatedTitle
+import com.justdeax.composeclock.ui.AppTheme
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
 import com.justdeax.composeclock.ui.FloatingDropdownMenu
 import com.justdeax.composeclock.ui.FloatingDropdownMenuItem
@@ -56,7 +58,6 @@ import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.SettingsTitle
 import com.justdeax.composeclock.ui.dialog.FloatingDialog
 import com.justdeax.composeclock.ui.dialog.RadioDialog
-import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.StringGenerator
 
 @Composable
@@ -64,13 +65,117 @@ fun SettingsScreen(
     activity: SettingsActivity,
     settings: SettingsViewModel
 ) {
+    val scrollState = rememberScrollState()
+    val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+
+    val appThemeMode by settings.appThemeMode
+        .flow.collectAsStateWithLifecycle(0)
+
+    AppTheme(appThemeMode) {
+        Scaffold(
+            topBar = {
+                @OptIn(ExperimentalMaterial3Api::class)
+                TopAppBar(
+                    title = {
+                        AnimatedTitle("Settings")
+                    },
+                    actions = {
+                        SettingsDropdownMenu(settings, isPortrait)
+                    },
+                    navigationIcon = {
+                        FilledIconButton(
+                            onClick = { activity.finish() },
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            )
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.round_arrow_back_24),
+                                contentDescription = null
+                            )
+                        }
+                    }
+                )
+            },
+        ) { innerPadding ->
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                FloatingPage {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(scrollState)
+                    ) {
+                        SettingsScreenContent(settings, isPortrait)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SettingsDropdownMenu(
+    settings: SettingsViewModel,
+    isPortrait: Boolean
+) {
     var showTopAppBarMenu by remember { mutableStateOf(false) }
     var showClearSettingsDialog by remember { mutableStateOf(false) }
+
+    ExpandDropdownMenu {
+        showTopAppBarMenu = true
+    }
+
+    FloatingDropdownMenu(
+        expanded = showTopAppBarMenu,
+        shrink = { showTopAppBarMenu = false }
+    ) {
+        FloatingDropdownMenuItem(
+            text = "Reset",
+            idResource = R.drawable.round_refresh_24
+        ) {
+            showClearSettingsDialog = true
+            showTopAppBarMenu = false
+        }
+    }
+
+    if (showClearSettingsDialog) {
+        FloatingDialog(
+            title = { Text("Clear all settings?") },
+            text = null,
+            isPortrait = isPortrait,
+            confirmButton = {
+                Button(onClick = {
+                    settings.clearSettings()
+                    showClearSettingsDialog = false
+                }) {
+                    Text("Clear")
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = {
+                    showClearSettingsDialog = false
+                }) {
+                    Text("Dismiss")
+                }
+            },
+            onDismissRequest = { showClearSettingsDialog = false }
+        )
+    }
+}
+
+@Composable
+fun SettingsScreenContent(
+    settings: SettingsViewModel,
+    isPortrait: Boolean
+) {
     var showAppThemeModeDialog by remember { mutableStateOf(false) }
     var showAppStartPage by remember { mutableStateOf(false) }
     var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
-
-    val scrollState = rememberScrollState()
 
     val appThemeMode by settings.appThemeMode
         .flow.collectAsStateWithLifecycle(0)
@@ -90,252 +195,172 @@ fun SettingsScreen(
     val swTimeClickAction by settings.swTimeClickAction
         .flow.collectAsStateWithLifecycle(0)
 
-    val configuration = LocalConfiguration.current
-    val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+    AboutApplication()
 
-    AppTheme(appThemeMode) {
-        Scaffold(
-            topBar = {
-                @OptIn(ExperimentalMaterial3Api::class)
-                TopAppBar(
-                    title = {
-                        AnimatedTitle("Settings")
-                    },
-                    actions = {
-                        ExpandDropdownMenu {
-                            showTopAppBarMenu = true
-                        }
+    FloatingSpacer()
 
-                        FloatingDropdownMenu(
-                            expanded = showTopAppBarMenu,
-                            shrink = { showTopAppBarMenu = false }
-                        ) {
-                            FloatingDropdownMenuItem(
-                                text = "Reset",
-                                idResource = R.drawable.round_refresh_24
-                            ) {
-                                showClearSettingsDialog = true
-                                showTopAppBarMenu = false
-                            }
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(
-                            onClick = { activity.finish() },
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            )
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.round_arrow_back_24),
-                                contentDescription = null
-                            )
-                        }
-                    }
-                )
-            },
-        ) { innerPadding ->
-            FloatingPage(innerPadding) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(scrollState)
-                ) {
-                    AboutApplication()
+    SettingsTitle("General")
 
-                    FloatingSpacer()
-
-                    SettingsTitle("General")
-
-                    ActivitySettingsRow("Theme") {
-                        ElevatedButton(onClick = {
-                            showAppThemeModeDialog = true
-                        }) {
-                            Text(
-                                text = StringGenerator.appThemeModeStringArray[appThemeMode],
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                        }
-                    }
-
-                    FloatingSpacer()
-
-                    ActivitySettingsRow("Start page") {
-                        ElevatedButton(onClick = {
-                            showAppStartPage = true
-                        }) {
-                            Text(
-                                text = Page.entries[appStartPage].name,
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                        }
-                    }
-
-                    FloatingSpacer()
-
-                    ActivitySettingsRow("Screen Always On") {
-                        Switch(
-                            checked = appScreenAlwaysOn,
-                            onCheckedChange = { enable ->
-                                settings.set(settings.appScreenAlwaysOn, enable)
-                            }
-                        )
-                    }
-
-                    FloatingSpacer()
-
-                    SettingsTitle("Timer")
-
-                    ActivitySettingsRow("Sound") {
-                        Switch(
-                            checked = tmSound,
-                            onCheckedChange = { enable ->
-                                settings.set(settings.tmSound, enable)
-                            }
-                        )
-                    }
-
-                    FloatingSpacer()
-
-                    ActivitySettingsRow("Gradually increase volume") {
-                        Switch(
-                            checked = tmGraduallyIncreaseVolume,
-                            onCheckedChange = { enable ->
-                                settings.set(settings.tmGraduallyIncreaseVolume, enable)
-                            }
-                        )
-                    }
-
-                    FloatingSpacer()
-
-                    ActivitySettingsRow("Vibrate") {
-                        Switch(
-                            checked = tmVibrate,
-                            onCheckedChange = { enable ->
-                                settings.set(settings.tmVibrate, enable)
-                            }
-                        )
-                    }
-
-                    FloatingSpacer()
-
-                    SettingsTitle("Stopwatch")
-
-                    ActivitySettingsRow("Notification") {
-                        Switch(
-                            checked = swNotificationMode,
-                            onCheckedChange = { enable ->
-                                settings.set(settings.swNotificationMode, enable)
-                            }
-                        )
-                    }
-
-                    FloatingSpacer()
-
-                    ActivitySettingsRow("Time Click Action") {
-                        ElevatedButton(onClick = {
-                            showSwTimeClickActionDialog = true
-                        }) {
-                            if (swTimeClickAction != 0) {
-                                Icon(
-                                    painter = painterResource(R.drawable.round_play_arrow_24),
-                                    contentDescription = null
-                                )
-                            }
-                            Icon(
-                                painter = painterResource(
-                                    StringGenerator.swTimeClickActionId(swTimeClickAction)
-                                ),
-                                contentDescription = null
-                            )
-                        }
-                    }
-
-                    FloatingSpacer()
-
-                    Text(
-                        text = "Compose Clock ${BuildConfig.VERSION_NAME}\nby JustDeax",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        softWrap = true,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
-
-            if (showClearSettingsDialog) {
-                FloatingDialog(
-                    title = { Text("Clear all settings?") },
-                    text = null,
-                    isPortrait = isPortrait,
-                    confirmButton = {
-                        Button(onClick = {
-                            settings.clearSettings()
-                            showClearSettingsDialog = false
-                        }) {
-                            Text("Clear")
-                        }
-                    },
-                    dismissButton = {
-                        OutlinedButton(onClick = {
-                            showClearSettingsDialog = false
-                        }) {
-                            Text("Dismiss")
-                        }
-                    },
-                    onDismissRequest = { showClearSettingsDialog = false }
-                )
-            }
-
-            if (showAppThemeModeDialog) {
-                RadioDialog(
-                    title = "Theme",
-                    text = "",
-                    isPortrait = isPortrait,
-                    defaultIndex = appThemeMode,
-                    options = StringGenerator.appThemeModeStringArray,
-                    onDismiss = { showAppThemeModeDialog = false },
-                    confirmText = "Apply",
-                    onConfirm = { i ->
-                        settings.set(settings.appThemeMode, i)
-                        showAppThemeModeDialog = false
-                    }
-                )
-            }
-
-            if (showAppStartPage) {
-                RadioDialog(
-                    title = "Choose app start page",
-                    text = "",
-                    isPortrait = isPortrait,
-                    defaultIndex = appStartPage,
-                    options = StringGenerator.appStartPageStringArray,
-                    onDismiss = { showAppStartPage = false },
-                    confirmText = "Apply",
-                    onConfirm = { i ->
-                        settings.set(settings.appStartPage, i)
-                        showAppStartPage = false
-                    }
-                )
-            }
-            if (showSwTimeClickActionDialog) {
-                RadioDialog(
-                    title = "Change Time Click Action",
-                    text = "You can choose whats action will be use if you click on time",
-                    isPortrait = isPortrait,
-                    defaultIndex = swTimeClickAction,
-                    options = StringGenerator.swTimeClickActionStringArray,
-                    onDismiss = { showSwTimeClickActionDialog = false },
-                    confirmText = "Apply",
-                    onConfirm = { i ->
-                        settings.set(settings.swTimeClickAction, i)
-                        showSwTimeClickActionDialog = false
-                    }
-                )
-            }
+    ActivitySettingsRow("Theme") {
+        ElevatedButton(onClick = {
+            showAppThemeModeDialog = true
+        }) {
+            Text(
+                text = StringGenerator.appThemeModeStringArray[appThemeMode],
+                style = MaterialTheme.typography.titleMedium
+            )
         }
+    }
+
+    FloatingSpacer()
+
+    ActivitySettingsRow("Start page") {
+        ElevatedButton(onClick = {
+            showAppStartPage = true
+        }) {
+            Text(
+                text = Page.entries[appStartPage].name,
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
+    }
+
+    FloatingSpacer()
+
+    ActivitySettingsRow("Screen Always On") {
+        Switch(
+            checked = appScreenAlwaysOn,
+            onCheckedChange = { enable ->
+                settings.set(settings.appScreenAlwaysOn, enable)
+            }
+        )
+    }
+
+    FloatingSpacer()
+
+    SettingsTitle("Timer")
+
+    ActivitySettingsRow("Sound") {
+        Switch(
+            checked = tmSound,
+            onCheckedChange = { enable ->
+                settings.set(settings.tmSound, enable)
+            }
+        )
+    }
+
+    FloatingSpacer()
+
+    ActivitySettingsRow("Gradually increase volume") {
+        Switch(
+            checked = tmGraduallyIncreaseVolume,
+            onCheckedChange = { enable ->
+                settings.set(settings.tmGraduallyIncreaseVolume, enable)
+            }
+        )
+    }
+
+    FloatingSpacer()
+
+    ActivitySettingsRow("Vibrate") {
+        Switch(
+            checked = tmVibrate,
+            onCheckedChange = { enable ->
+                settings.set(settings.tmVibrate, enable)
+            }
+        )
+    }
+
+    FloatingSpacer()
+
+    SettingsTitle("Stopwatch")
+
+    ActivitySettingsRow("Notification") {
+        Switch(
+            checked = swNotificationMode,
+            onCheckedChange = { enable ->
+                settings.set(settings.swNotificationMode, enable)
+            }
+        )
+    }
+
+    FloatingSpacer()
+
+    ActivitySettingsRow("Time Click Action") {
+        ElevatedButton(onClick = {
+            showSwTimeClickActionDialog = true
+        }) {
+            if (swTimeClickAction != 0) {
+                Icon(
+                    painter = painterResource(R.drawable.round_play_arrow_24),
+                    contentDescription = null
+                )
+            }
+            Icon(
+                painter = painterResource(
+                    StringGenerator.swTimeClickActionId(swTimeClickAction)
+                ),
+                contentDescription = null
+            )
+        }
+    }
+
+    FloatingSpacer()
+
+    Text(
+        text = "Compose Clock ${BuildConfig.VERSION_NAME}\nby JustDeax",
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(12.dp),
+        softWrap = true,
+        textAlign = TextAlign.Center
+    )
+
+    if (showAppThemeModeDialog) {
+        RadioDialog(
+            title = "Theme",
+            text = "",
+            isPortrait = isPortrait,
+            defaultIndex = appThemeMode,
+            options = StringGenerator.appThemeModeStringArray,
+            onDismiss = { showAppThemeModeDialog = false },
+            confirmText = "Apply",
+            onConfirm = { i ->
+                settings.set(settings.appThemeMode, i)
+                showAppThemeModeDialog = false
+            }
+        )
+    }
+
+    if (showAppStartPage) {
+        RadioDialog(
+            title = "Choose app start page",
+            text = "",
+            isPortrait = isPortrait,
+            defaultIndex = appStartPage,
+            options = StringGenerator.appStartPageStringArray,
+            onDismiss = { showAppStartPage = false },
+            confirmText = "Apply",
+            onConfirm = { i ->
+                settings.set(settings.appStartPage, i)
+                showAppStartPage = false
+            }
+        )
+    }
+    if (showSwTimeClickActionDialog) {
+        RadioDialog(
+            title = "Change Time Click Action",
+            text = "You can choose whats action will be use if you click on time",
+            isPortrait = isPortrait,
+            defaultIndex = swTimeClickAction,
+            options = StringGenerator.swTimeClickActionStringArray,
+            onDismiss = { showSwTimeClickActionDialog = false },
+            confirmText = "Apply",
+            onConfirm = { i ->
+                settings.set(settings.swTimeClickAction, i)
+                showSwTimeClickActionDialog = false
+            }
+        )
     }
 }
 
@@ -454,21 +479,27 @@ fun SettingsActivityPreview() {
                 )
             },
         ) { innerPadding ->
-            FloatingPage(innerPadding) {
-                Column(Modifier.fillMaxSize()) {
-                    AboutApplication()
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                FloatingPage {
+                    Column(Modifier.fillMaxSize()) {
+                        AboutApplication()
 
-                    FloatingSpacer()
+                        FloatingSpacer()
 
-                    SettingsTitle("General")
+                        SettingsTitle("General")
 
-                    ActivitySettingsRow("Theme") {
-                        ElevatedButton(onClick = {}) {
-                            Text("Default")
+                        ActivitySettingsRow("Theme") {
+                            ElevatedButton(onClick = {}) {
+                                Text("Default")
+                            }
                         }
-                    }
 
-                    FloatingSpacer()
+                        FloatingSpacer()
+                    }
                 }
             }
         }

@@ -84,7 +84,7 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun restoreStopwatchState() {
         viewModelScope.launch {
-            if (!dataStoreManager.swNotificationMode.flow.first()) {
+            if (!notificationMode.value) {
                 val stopwatchState = StopwatchState(
                     dataStoreManager.swElapsedTimeBeforePause.flow.first(),
                     dataStoreManager.swStartTimeStamp.flow.first(),
@@ -97,6 +97,7 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
                     } else try {
                         Json.decodeFromString<List<Lap>>(lapsJson)
                     } catch (_: Exception) {
+                        dataStoreManager.swLapsJson.set("")
                         emptyList()
                     }
 
@@ -116,14 +117,25 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    fun startResume(notificationMode: Boolean) {
-        if (notificationMode) {
+    val timeClickAction = dataStoreManager.swTimeClickAction.flow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = 0
+    )
+    val notificationMode = dataStoreManager.swNotificationMode.flow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = false
+    )
+
+    fun startResume() {
+        if (notificationMode.value) {
             val intent = Intent(application, StopwatchService::class.java).apply {
                 action = StopwatchAction.START_RESUME.name
             }
             ContextCompat.startForegroundService(application, intent)
         }
-        serviceState.isNotificationMode = notificationMode
+        serviceState.updateNotificationMode(notificationMode.value)
         serviceState.startResume()
         saveStopwatchState()
     }

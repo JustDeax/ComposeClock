@@ -18,12 +18,12 @@ value class TimeF(val milliseconds: Long) {
         else "$minutes:${seconds.pad}"
     }
 
-    fun toSecondsWithoutHours(): String {
+    fun toStopwatchSeconds(): String {
         return if (hours > 0) "${minutes.pad}:${seconds.pad}."
         else "$minutes:${seconds.pad}."
     }
 
-    fun toSecondsWithMilliseconds() = "${toSeconds()}.${cutToHundredths()}"
+    fun toStopwatchFullTime() = "${toSeconds()}.${cutToHundredths()}"
 
     fun toTimerSeconds(): String {
         return if (milliseconds >= 0) " ${TimeF(milliseconds + 999L).toSeconds()} "

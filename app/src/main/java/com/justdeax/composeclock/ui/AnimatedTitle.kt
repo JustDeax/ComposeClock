@@ -20,12 +20,11 @@ fun AnimatedTitle(title: String) {
             val exitTransition =
                 fadeOut(animationSpec = tween(durationMillis = 300))
             enterTransition togetherWith exitTransition
-        },
-        label = ""
+        }
     ) { currentText ->
         Text(
             text = currentText,
-            fontSize = 26.sp,
+            fontSize = 24.sp,
             fontWeight = FontWeight.SemiBold
         )
     }

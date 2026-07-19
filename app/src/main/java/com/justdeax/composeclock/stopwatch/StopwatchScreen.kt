@@ -25,12 +25,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -50,28 +47,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
-import com.justdeax.composeclock.data.Page
-import com.justdeax.composeclock.data.PageData
 import com.justdeax.composeclock.ui.AnimatedButton
-import com.justdeax.composeclock.ui.ExpandDropdownMenu
-import com.justdeax.composeclock.ui.FloatingBottomBar
-import com.justdeax.composeclock.ui.FloatingNavigationBarItem
-import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.FloatingSpacer
+import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.animateLazyItem
-import com.justdeax.composeclock.ui.theme.AppTheme
 import com.justdeax.composeclock.util.TimeF
 
 @Composable
-fun StopwatchScreen(
-    stopwatch: StopwatchViewModel,
-    notificationMode: Boolean,
-    timeClickAction: Int
-) {
+fun StopwatchScreen(stopwatch: StopwatchViewModel) {
     val elapsedTime by stopwatch.elapsedTime.collectAsStateWithLifecycle(0)
     val isStarted by stopwatch.isStarted.collectAsStateWithLifecycle(false)
     val isRunning by stopwatch.isRunning.collectAsStateWithLifecycle(false)
     val laps by stopwatch.laps.collectAsStateWithLifecycle(emptyList())
+
+    val timeClickAction by stopwatch.timeClickAction.collectAsStateWithLifecycle(0)
 
     val view = LocalView.current
 
@@ -81,7 +70,7 @@ fun StopwatchScreen(
         isRunning = isRunning,
         laps = laps,
         startResume = {
-            stopwatch.startResume(notificationMode)
+            stopwatch.startResume()
             view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
         },
         pause = {
@@ -114,17 +103,9 @@ fun StopwatchScreenContent(
 ) {
     val timeF = remember(elapsedTime) { TimeF(elapsedTime) }
     val hoursText = remember(timeF) { if (timeF.hours != 0L) timeF.cutToHours() else null }
-    val secondsText = remember(timeF) { timeF.toSecondsWithoutHours() }
+    val secondsText = remember(timeF) { timeF.toStopwatchSeconds() }
     val millisecondsText = remember(timeF) { timeF.cutToHundredths() }
 
-    val additionalButtonSizeAnimation by animateIntAsState(
-        targetValue = if (isStarted) 100 else 0,
-        animationSpec = tween(250)
-    )
-    val playButtonCornerAnimation by animateIntAsState(
-        targetValue = if (isStarted && isRunning) 99 else 18,
-        animationSpec = tween(200)
-    )
     val textBlinkAnimation = if (isStarted && !isRunning) {
         val infiniteTransition = rememberInfiniteTransition()
         infiniteTransition.animateFloat(
@@ -182,6 +163,7 @@ fun StopwatchScreenContent(
                         .graphicsLayer(alpha = textBlinkAnimation)
                 )
             }
+
             Row(
                 modifier = Modifier
                     .padding(8.dp)
@@ -210,103 +192,139 @@ fun StopwatchScreenContent(
                     modifier = Modifier.align(Alignment.Bottom)
                 )
             }
-
-            val heightAnimation by animateFloatAsState(
-                targetValue = if (laps.isEmpty()) 0f else 1f,
-                animationSpec = tween(300)
+            LapPad(
+                laps = laps,
+                elapsedTime = elapsedTime
             )
-
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(heightAnimation),
-                contentPadding = PaddingValues(
-                    bottom = (100 + 8 + 8).dp
-                ),
-            ) {
-                if (laps.isNotEmpty()) {
-                    item(key = -1) {
-                        val currentDelta = remember(elapsedTime, laps.first().elapsedTime) {
-                            "+ ${TimeF(elapsedTime - laps.first().elapsedTime).toSecondsWithMilliseconds()}"
-                        }
-
-                        Column(animateLazyItem().fillMaxWidth()) {
-                            FloatingSpacer()
-                            LapItem(
-                                indexText = "+",
-                                indexColor = MaterialTheme.colorScheme.onBackground,
-                                elapsedTime = elapsedTime,
-                                delta = currentDelta
-                            )
-                        }
-                    }
-                }
-                items(
-                    items = laps,
-                    key = { it.index }
-                ) { lap ->
-                    Column(animateLazyItem().fillMaxWidth()) {
-                        FloatingSpacer()
-                        LapItem(
-                            indexText = lap.index.toString(),
-                            indexColor = MaterialTheme.colorScheme.tertiary,
-                            elapsedTime = lap.elapsedTime,
-                            delta = lap.deltaString
-                        )
-                    }
-                }
-                if (laps.isNotEmpty()) {
-                    item(key = 0) {
-                        FloatingSpacer(animateLazyItem())
-                    }
-                }
-            }
         }
         Row(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth()
                 .padding(8.dp)
                 .align(Alignment.BottomCenter)
         ) {
-            AnimatedButton(
-                onClick = reset,
-                modifier = Modifier
-                    .width(additionalButtonSizeAnimation.dp)
-                    .height(100.dp)
-                    .padding(8.dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.round_stop_24),
-                    contentDescription = null
-                )
+            StopwatchControlPad(
+                modifier = Modifier.weight(1f),
+                isStarted = isStarted,
+                isRunning = isRunning,
+                startResume = startResume,
+                pause = pause,
+                reset = reset,
+                addLap = addLap
+            )
+        }
+    }
+}
+
+@Composable
+fun StopwatchControlPad(
+    modifier: Modifier,
+    isStarted: Boolean,
+    isRunning: Boolean,
+    startResume: () -> Unit,
+    pause: () -> Unit,
+    reset: () -> Unit,
+    addLap: () -> Unit
+) {
+    val additionalButtonSizeAnimation by animateIntAsState(
+        targetValue = if (isStarted) 100 else 0,
+        animationSpec = tween(250)
+    )
+    val playButtonCornerAnimation by animateIntAsState(
+        targetValue = if (isStarted && isRunning) 99 else 18,
+        animationSpec = tween(200)
+    )
+
+    AnimatedButton(
+        onClick = reset,
+        modifier = Modifier
+            .width(additionalButtonSizeAnimation.dp)
+            .height(100.dp)
+            .padding(8.dp)
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.round_stop_24),
+            contentDescription = null
+        )
+    }
+    Button(
+        onClick = if (isRunning && isStarted) pause else startResume,
+        modifier = modifier
+            .height(100.dp)
+            .padding(8.dp),
+        shape = RoundedCornerShape(playButtonCornerAnimation.dp)
+    ) {
+        Icon(
+            painter = painterResource(
+                if (isRunning) R.drawable.round_pause_24
+                else R.drawable.round_play_arrow_24
+            ),
+            contentDescription = null
+        )
+    }
+    AnimatedButton(
+        onClick = addLap,
+        modifier = Modifier
+            .width(additionalButtonSizeAnimation.dp)
+            .height(100.dp)
+            .padding(8.dp)
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.round_flag_24),
+            contentDescription = null
+        )
+    }
+}
+
+@Composable
+fun LapPad(
+    laps: List<Lap>,
+    elapsedTime: Long
+) {
+    val heightAnimation by animateFloatAsState(
+        targetValue = if (laps.isEmpty()) 0f else 1f,
+        animationSpec = tween(300)
+    )
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxWidth()
+            .fillMaxHeight(heightAnimation),
+        contentPadding = PaddingValues(bottom = (100 + 8 + 8).dp),
+    ) {
+        if (heightAnimation > 0) {
+            if (laps.isNotEmpty()) {
+                item(key = -1) {
+                    val currentDelta = remember(elapsedTime, laps.first().elapsedTime) {
+                        "+ ${TimeF(elapsedTime - laps.first().elapsedTime).toStopwatchFullTime()}"
+                    }
+
+                    Column(animateLazyItem().fillMaxWidth()) {
+                        FloatingSpacer()
+                        LapItem(
+                            indexText = "+",
+                            indexColor = MaterialTheme.colorScheme.onBackground,
+                            elapsedTime = elapsedTime,
+                            delta = currentDelta
+                        )
+                    }
+                }
             }
-            Button(
-                onClick = if (isRunning && isStarted) pause else startResume,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(100.dp)
-                    .padding(8.dp),
-                shape = RoundedCornerShape(playButtonCornerAnimation.dp)
-            ) {
-                Icon(
-                    painter = painterResource(
-                        if (isRunning) R.drawable.round_pause_24
-                        else R.drawable.round_play_arrow_24
-                    ),
-                    contentDescription = null
-                )
+            items(laps, key = { it.index }) { lap ->
+                Column(animateLazyItem().fillMaxWidth()) {
+                    FloatingSpacer()
+                    LapItem(
+                        indexText = lap.index.toString(),
+                        indexColor = MaterialTheme.colorScheme.tertiary,
+                        elapsedTime = lap.elapsedTime,
+                        delta = lap.deltaString
+                    )
+                }
             }
-            AnimatedButton(
-                onClick = addLap,
-                modifier = Modifier
-                    .width(additionalButtonSizeAnimation.dp)
-                    .height(100.dp)
-                    .padding(8.dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.round_flag_24),
-                    contentDescription = null
-                )
+            if (laps.isNotEmpty()) {
+                item(key = 0) {
+                    FloatingSpacer(animateLazyItem())
+                }
             }
         }
     }
@@ -315,7 +333,7 @@ fun StopwatchScreenContent(
 @Composable
 fun LapItem(indexText: String, indexColor: Color, elapsedTime: Long, delta: String) {
     val timeText = remember(elapsedTime) {
-        TimeF(elapsedTime).toSecondsWithMilliseconds()
+        TimeF(elapsedTime).toStopwatchFullTime()
     }
     val textStyle = remember {
         TextStyle(
@@ -363,70 +381,17 @@ fun LapItem(indexText: String, indexColor: Color, elapsedTime: Long, delta: Stri
 @Preview
 @Composable
 fun StopwatchScreenPreview() {
-    AppTheme(2) {
-        Scaffold(
-            topBar = {
-                @OptIn(ExperimentalMaterial3Api::class)
-                TopAppBar(
-                    title = {
-                        Text("Settings")
-                    },
-                    actions = {
-                        ExpandDropdownMenu {}
-                    }
-                )
-            },
-            bottomBar = {
-                val bottomAppBarItems = remember {
-                    listOf(
-                        PageData(
-                            Page.Alarm,
-                            "Alarm",
-                            R.drawable.alarm_24dp_e3e3e3_fill0_wght400_grad0_opsz24
-                        ),
-                        PageData(
-                            Page.Timer,
-                            "Timer",
-                            R.drawable.hourglass_empty_24dp_e3e3e3_fill0_wght500_grad0_opsz24
-                        ),
-                        PageData(
-                            Page.Stopwatch,
-                            "Stopwatch",
-                            R.drawable.timer_24dp_e3e3e3_fill0_wght500_grad0_opsz24
-                        ),
-                        PageData(
-                            Page.WorldClock,
-                            "World Clock",
-                            R.drawable.globe_24dp_e3e3e3_fill0_wght500_grad0_opsz24
-                        )
-                    )
-                }
-
-                FloatingBottomBar {
-                    bottomAppBarItems.forEach { i ->
-                        FloatingNavigationBarItem(
-                            currentPage = 0,
-                            pageOrdinal = i.page.ordinal,
-                            title = i.title,
-                            idResource = i.idResource,
-                        ) {}
-                    }
-                }
-            },
-        ) { innerPadding ->
-            FloatingPage(innerPadding) {
-                StopwatchScreenContent(
-                    elapsedTime = 0,
-                    isStarted = true,
-                    isRunning = true,
-                    laps = emptyList(),
-                    startResume = { },
-                    pause = { },
-                    reset = { },
-                    addLap = { },
-                    timeClickAction = StopwatchClickAction.NONE
-                )
-            }
-        }
+    ScreenPreview(title = "Stopwatch") {
+        StopwatchScreenContent(
+            elapsedTime = 0,
+            isStarted = true,
+            isRunning = true,
+            laps = emptyList(),
+            startResume = {},
+            pause = {},
+            reset = {},
+            addLap = {},
+            timeClickAction = StopwatchClickAction.NONE
+        )
     }
 }

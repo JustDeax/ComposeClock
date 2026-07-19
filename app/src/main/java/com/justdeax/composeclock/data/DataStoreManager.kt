@@ -33,11 +33,11 @@ class DataStoreManager(context: Context) {
     val appScreenAlwaysOn = preference(booleanPreferencesKey("SAO"), false)
 
     //Alarm (ar)
-    val arDismissStyle = 0
-    val arSilenceAfter = 0
-    val arSnoozeLength = 0
-    val arGraduallyIncreaseVolume = 0
-    val arVolume = 0
+//    val arDismissStyle = 0
+//    val arSilenceAfter = 0
+//    val arSnoozeLength = 0
+//    val arGraduallyIncreaseVolume = 0
+//    val arVolume = 0
 
     //Timer (tm)
     val tmSound = preference(booleanPreferencesKey("TM_S"), true)
@@ -47,10 +47,10 @@ class DataStoreManager(context: Context) {
     val tmSavedJson = preference(stringPreferencesKey("TM_SJ"), "")
 
     //Pomodoro Timer (pt)
-    val ptWorkMinutes = preference(intPreferencesKey("PT_WM"), 30)
-    val ptBreakMinutes = preference(intPreferencesKey("PT_BM"), 5)
-    val ptLongBreakPeriod = preference(intPreferencesKey("PT_LBP"), 3)
-    val ptLongBreakMinutes = preference(intPreferencesKey("PT_LBM"), 15)
+//    val ptWorkMinutes = preference(intPreferencesKey("PT_WM"), 30)
+//    val ptBreakMinutes = preference(intPreferencesKey("PT_BM"), 5)
+//    val ptLongBreakPeriod = preference(intPreferencesKey("PT_LBP"), 3)
+//    val ptLongBreakMinutes = preference(intPreferencesKey("PT_LBM"), 15)
 
     //Stopwatch (sw)
     val swNotificationMode = preference(booleanPreferencesKey("SW_NM"), true)
@@ -62,9 +62,9 @@ class DataStoreManager(context: Context) {
     val swLapsJson = preference(stringPreferencesKey("SW_L"), "")
 
     //World Clock (wc)
-    val wcStyle = 0
-    val wcAutoHomeClock = 0
-    val wcHomeTimeZone = 0
+//    val wcStyle = 0
+//    val wcAutoHomeClock = 0
+//    val wcHomeTimeZone = 0
 }
 
 class PreferenceItem<T>(

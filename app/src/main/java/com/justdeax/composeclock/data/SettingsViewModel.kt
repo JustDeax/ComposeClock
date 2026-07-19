@@ -29,13 +29,19 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun clearSettings() {
+        viewModelScope.launch {
+            dataStoreManager.clearDataStore()
+        }
+    }
+
     var isReady = mutableStateOf(false)
         private set
 
-    var mainInitialPage: Page = Page.Alarm
+    var initialPage: Page = Page.Alarm
         private set
 
-    fun mainSetupInitialPage(intent: Intent?) {
+    fun setupInitialPage(intent: Intent?) {
         if (isReady.value) return
 
         val pageFromIntent = Page.entries.find { it.name == intent?.action }
@@ -43,16 +49,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         if (pageFromIntent == null) {
             viewModelScope.launch {
                 val pageIndex = appStartPage.flow.first()
-                mainInitialPage = Page.entries[pageIndex]
+                initialPage = Page.entries[pageIndex]
                 isReady.value = true
             }
         } else {
-            mainInitialPage = pageFromIntent
+            initialPage = pageFromIntent
             isReady.value = true
         }
-    }
-
-    fun clearSettings() {
-        viewModelScope.launch { dataStoreManager.clearDataStore() }
     }
 }

@@ -80,9 +80,9 @@ class TimerService : Service() {
     private val _totalTime = MutableStateFlow(0L)
     val totalTime = _totalTime.asStateFlow()
 
-    var endedSound = false
-    var endedGraduallyIncreaseVolume = false
-    var endedVibrate = false
+    private var endedSound = false
+    private var endedGraduallyIncreaseVolume = false
+    private var endedVibrate = false
 
     fun updateSettings(
         endedSound: Boolean,
@@ -134,7 +134,10 @@ class TimerService : Service() {
             NOTIFICATION_CHANNEL_ID,
             "Timer Channel",
             NotificationManager.IMPORTANCE_DEFAULT
-        )
+        ).apply {
+            setSound(null, null)
+            enableVibration(false)
+        }
         val notificationEndedChannel = NotificationChannel(
             NOTIFICATION_FINISH_CHANNEL_ID,
             "Timer Expired channel",
@@ -268,7 +271,7 @@ class TimerService : Service() {
         }
     }
 
-    fun startTimerLoop() {
+    private fun startTimerLoop() {
         job?.cancel()
         job = scope.launch {
             while (_isRunning.value) {

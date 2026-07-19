@@ -71,8 +71,14 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     private val dataStoreManager = (application as App).dataStoreManager
 
     val savedTimers: StateFlow<List<SavedTimer>> = dataStoreManager.tmSavedJson.flow.map { json ->
-        if (json == "") emptyList()
-        else Json.decodeFromString<List<SavedTimer>>(json)
+        if (json == "") {
+            emptyList()
+        } else try {
+            Json.decodeFromString<List<SavedTimer>>(json)
+        } catch (_: Exception) {
+            dataStoreManager.tmSavedJson.set("")
+            emptyList()
+        }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun updateSavedTimer(newList: List<SavedTimer>) {

@@ -27,7 +27,6 @@ fun AnimatedButton(
     val roundedCornerAnimation by animateIntAsState(
         targetValue = if (isPressed) 18 else 99,
         animationSpec = keyframes { durationMillis = 200 },
-        label = ""
     )
 
     FilledTonalButton(

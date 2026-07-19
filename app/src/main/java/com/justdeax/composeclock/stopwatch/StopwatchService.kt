@@ -68,6 +68,11 @@ class StopwatchService : Service() {
     val laps = _laps.asStateFlow()
 
     var isNotificationMode = true
+        private set
+
+    fun updateNotificationMode(isNotificationMode: Boolean) {
+        this.isNotificationMode = isNotificationMode
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -105,7 +110,10 @@ class StopwatchService : Service() {
             NOTIFICATION_CHANNEL_ID,
             "Stopwatch Channel",
             NotificationManager.IMPORTANCE_DEFAULT
-        )
+        ).apply {
+            setSound(null, null)
+            enableVibration(false)
+        }
         notificationManager.createNotificationChannel(notificationChannel)
 
         intentApp = PendingIntent.getActivity(
@@ -125,19 +133,19 @@ class StopwatchService : Service() {
     }
 
     private fun getNotification(timeText: String): Notification {
-        val currentLaps = _laps.value
-        val lapItem = if (currentLaps.isEmpty()) "" else {
-            val lap = currentLaps.first()
-            val elapsedTimeText = TimeF(lap.elapsedTime).toSecondsWithMilliseconds()
-            "${lap.index}. $elapsedTimeText | ${lap.deltaString}"
-        }
-
         val builder = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setAutoCancel(false)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentIntent(intentApp)
             .setOngoing(true)
             .setSilent(true)
+
+        val currentLaps = _laps.value
+        val lapItem = if (currentLaps.isEmpty()) "" else {
+            val lap = currentLaps.first()
+            val elapsedTimeText = TimeF(lap.elapsedTime).toStopwatchFullTime()
+            "${lap.index}. $elapsedTimeText | ${lap.deltaString}"
+        }
 
         if (_isRunning.value) {
             builder
@@ -195,10 +203,8 @@ class StopwatchService : Service() {
         _isRunning.value = stopwatchState.isRunning
 
         elapsedTimeBeforePause = stopwatchState.elapsedTimeBeforePause
-        startTimeStamp = if (_isRunning.value)
-            stopwatchState.startTimeStamp
-        else
-            System.currentTimeMillis()
+        startTimeStamp =
+            if (_isRunning.value) stopwatchState.startTimeStamp else System.currentTimeMillis()
         _elapsedTime.value = System.currentTimeMillis() - startTimeStamp + elapsedTimeBeforePause
         _laps.value = laps
 
@@ -239,7 +245,7 @@ class StopwatchService : Service() {
         elapsedTimeBeforePause = _elapsedTime.value
 
         if (isNotificationMode) {
-            val timeText = TimeF(_elapsedTime.value).toSecondsWithMilliseconds()
+            val timeText = TimeF(_elapsedTime.value).toStopwatchFullTime()
             updateNotification(timeText)
         }
     }
@@ -266,12 +272,12 @@ class StopwatchService : Service() {
         val currentTime = _elapsedTime.value
         val currentLaps = _laps.value
         val delta = currentTime - if (currentLaps.isEmpty()) 0 else currentLaps.first().elapsedTime
-        val deltaString = "+ " + TimeF(delta).toSecondsWithMilliseconds()
+        val deltaString = "+ " + TimeF(delta).toStopwatchFullTime()
         val newLap = Lap(currentLaps.size + 1, currentTime, deltaString)
         _laps.value = listOf(newLap) + currentLaps
 
         if (isNotificationMode) {
-            val timeText = TimeF(currentTime).toSecondsWithMilliseconds()
+            val timeText = TimeF(currentTime).toStopwatchFullTime()
             updateNotification(timeText)
         }
     }

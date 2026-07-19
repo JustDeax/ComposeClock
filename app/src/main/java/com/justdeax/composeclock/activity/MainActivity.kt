@@ -24,18 +24,18 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
-        settingsViewModel.mainSetupInitialPage(intent)
+        settingsViewModel.setupInitialPage(intent)
         splashScreen.setKeepOnScreenCondition { !settingsViewModel.isReady.value }
 
         enableEdgeToEdge()
         requestNotificationPermission()
         setContent {
             MainScreen(
-                this,
+                activity = this,
                 settingsViewModel,
                 timerViewModel,
                 stopwatchViewModel,
-                settingsViewModel.mainInitialPage
+                settingsViewModel.initialPage
             )
         }
     }
@@ -47,11 +47,12 @@ class MainActivity : ComponentActivity() {
                 this,
                 Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED
-        )
+        ) {
             ActivityCompat.requestPermissions(
                 this,
                 arrayOf(Manifest.permission.POST_NOTIFICATIONS),
                 0
             )
+        }
     }
 }
