@@ -66,11 +66,7 @@ fun RowScope.FloatingNavigationBarItem(
 
 @Composable
 fun FloatingNavigationRail(content: @Composable ColumnScope.() -> Unit) {
-    Box(
-        Modifier
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(8.dp)
-    ) {
+    Box(Modifier.padding(8.dp)) {
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainer,
             shape = RoundedCornerShape(24.dp)

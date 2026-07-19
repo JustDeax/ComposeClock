@@ -65,28 +65,37 @@ fun StopwatchScreen(isPortrait: Boolean, stopwatch: StopwatchViewModel) {
 
     val view = LocalView.current
 
+    val startResumeLambda = remember(stopwatch, view) { {
+        stopwatch.startResume()
+        view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+        Unit
+    } }
+    val pauseLambda = remember(stopwatch, view) { {
+        stopwatch.pause()
+        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        Unit
+    } }
+    val resetLambda = remember(stopwatch, view) { {
+        stopwatch.reset()
+        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        Unit
+    } }
+    val addLapLambda = remember(stopwatch, view) { {
+        stopwatch.addLap()
+        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        Unit
+    } }
+
     StopwatchScreenContent(
         isPortrait = isPortrait,
         isStarted = isStarted,
         isRunning = isRunning,
         elapsedTime = elapsedTime,
         laps = laps,
-        startResume = {
-            stopwatch.startResume()
-            view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-        },
-        pause = {
-            stopwatch.pause()
-            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-        },
-        reset = {
-            stopwatch.reset()
-            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        },
-        addLap = {
-            stopwatch.addLap()
-            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-        },
+        startResume = startResumeLambda,
+        pause = pauseLambda,
+        reset = resetLambda,
+        addLap = addLapLambda,
         timeClickAction = StopwatchClickAction.entries[timeClickAction]
     )
 }
@@ -104,104 +113,40 @@ fun StopwatchScreenContent(
     addLap: () -> Unit,
     timeClickAction: StopwatchClickAction
 ) {
-    val timeF = remember(elapsedTime) { TimeF(elapsedTime) }
-    val hoursText = remember(timeF) { if (timeF.hours != 0L) timeF.cutToHours() else null }
-    val secondsText = remember(timeF) { timeF.toStopwatchSeconds() }
-    val millisecondsText = remember(timeF) { timeF.cutToHundredths() }
-
-    val textBlinkAnimation = if (isStarted && !isRunning) {
-        val infiniteTransition = rememberInfiniteTransition()
-        infiniteTransition.animateFloat(
-            initialValue = 1f,
-            targetValue = 0.25f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(1000),
-                repeatMode = RepeatMode.Reverse
-            )
-        ).value
-    } else {
-        1f
-    }
-
-    val monospaceStyle = remember {
-        TextStyle(
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
+    val stopwatchMainContentModifier = Modifier
+        .fillMaxWidth()
+        .padding(
+            bottom = if (isPortrait && laps.size <= 1) (100 + 8 + 8).dp else 0.dp
         )
-    }
+        .clickable {
+            if (isRunning) {
+                when (timeClickAction) {
+                    StopwatchClickAction.RESUME_PAUSE -> pause()
+                    StopwatchClickAction.RESUME_RESET -> reset()
+                    StopwatchClickAction.RESUME_ADD_LAP -> addLap()
+                    StopwatchClickAction.NONE -> {}
+                }
+            } else {
+                if (timeClickAction != StopwatchClickAction.NONE) {
+                    startResume()
+                }
+            }
+        }
 
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    bottom = if (isPortrait && laps.size <= 1) (100 + 8 + 8).dp else 0.dp
-                )
-                .clickable {
-                    if (isRunning) {
-                        when (timeClickAction) {
-                            StopwatchClickAction.RESUME_PAUSE -> pause()
-                            StopwatchClickAction.RESUME_RESET -> reset()
-                            StopwatchClickAction.RESUME_ADD_LAP -> addLap()
-                            StopwatchClickAction.NONE -> {}
-                        }
-                    } else {
-                        if (timeClickAction != StopwatchClickAction.NONE) {
-                            startResume()
-                        }
-                    }
-                },
+            modifier = stopwatchMainContentModifier,
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            if (hoursText != null) {
-                Text(
-                    text = hoursText,
-                    fontSize = 36.sp,
-                    style = monospaceStyle,
-                    color = MaterialTheme.colorScheme.outline,
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .graphicsLayer(alpha = textBlinkAnimation)
-                )
-            }
-
-            Row(
-                modifier = Modifier
-                    .padding(
-                        start = if (isPortrait) 8.dp else (100 + 8 + 8 + 100).dp,
-                        top = 8.dp,
-                        end = if (isPortrait) 8.dp else 100.dp,
-                        bottom = 8.dp
-                    )
-                    .graphicsLayer(alpha = textBlinkAnimation)
-            ) {
-                BoxWithConstraints(Modifier.weight(1f)) {
-                    val density = LocalDensity.current
-                    val calculatedFontSize = remember(density, maxWidth, secondsText.length) {
-                        val containerWidthInSp = with(density) { maxWidth.toSp() }
-                        (containerWidthInSp.value / (secondsText.length * 0.6f)).sp
-                    }
-
-                    Text(
-                        text = secondsText,
-                        fontSize = calculatedFontSize,
-                        style = monospaceStyle,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-                Text(
-                    text = millisecondsText,
-                    fontSize = 40.sp,
-                    style = monospaceStyle,
-                    maxLines = 1,
-                    modifier = Modifier.align(Alignment.Bottom)
-                )
-            }
+            StopwatchMainContent(
+                isPortrait = isPortrait,
+                elapsedTime = elapsedTime,
+                isPaused = isStarted && !isRunning
+            )
             LapPad(
                 isPortrait = isPortrait,
                 laps = laps,
@@ -249,6 +194,85 @@ fun StopwatchScreenContent(
             }
         }
 
+    }
+}
+
+@Composable
+fun StopwatchMainContent(
+    isPortrait: Boolean,
+    elapsedTime: Long,
+    isPaused: Boolean
+) {
+    val timeF = remember(elapsedTime) { TimeF(elapsedTime) }
+    val hoursText = remember(timeF) { if (timeF.hours != 0L) timeF.cutToHours() else null }
+    val secondsText = remember(timeF) { timeF.toStopwatchSeconds() }
+    val millisecondsText = remember(timeF) { timeF.cutToHundredths() }
+
+    val textBlinkAnimation = if (isPaused) {
+        val infiniteTransition = rememberInfiniteTransition()
+        infiniteTransition.animateFloat(
+            initialValue = 1f,
+            targetValue = 0.25f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1000),
+                repeatMode = RepeatMode.Reverse
+            )
+        ).value
+    } else {
+        1f
+    }
+
+    val monospaceStyle = remember {
+        TextStyle(
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+
+    if (hoursText != null) {
+        Text(
+            text = hoursText,
+            fontSize = 36.sp,
+            style = monospaceStyle,
+            color = MaterialTheme.colorScheme.outline,
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .graphicsLayer(alpha = textBlinkAnimation)
+        )
+    }
+
+    Row(
+        modifier = Modifier
+            .padding(
+                start = if (isPortrait) 8.dp else (100 + 8 + 8 + 100).dp,
+                top = 8.dp,
+                end = if (isPortrait) 8.dp else 100.dp,
+                bottom = 8.dp
+            )
+            .graphicsLayer(alpha = textBlinkAnimation)
+    ) {
+        BoxWithConstraints(Modifier.weight(1f)) {
+            val density = LocalDensity.current
+            val calculatedFontSize = remember(density, maxWidth, secondsText.length) {
+                val containerWidthInSp = with(density) { maxWidth.toSp() }
+                (containerWidthInSp.value / (secondsText.length * 0.6f)).sp
+            }
+
+            Text(
+                text = secondsText,
+                fontSize = calculatedFontSize,
+                style = monospaceStyle,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+        Text(
+            text = millisecondsText,
+            fontSize = 40.sp,
+            style = monospaceStyle,
+            maxLines = 1,
+            modifier = Modifier.align(Alignment.Bottom)
+        )
     }
 }
 

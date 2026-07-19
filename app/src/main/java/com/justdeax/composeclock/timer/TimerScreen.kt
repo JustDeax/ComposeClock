@@ -103,6 +103,29 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
 
     val context = LocalContext.current
 
+    val startResumeLambda = remember(timer) { { timer.startResume() } }
+    val pauseLambda = remember(timer) { { timer.pause() } }
+    val resetLambda = remember(timer) { { isStop: Boolean -> timer.reset(isStop) } }
+    val addMinuteLambda = remember(timer) { { timer.addMinute() } }
+    val moveSavedLambda = remember(timer) { { from: Int, to: Int -> timer.moveSavedTimer(from, to) } }
+    val addSavedLambda = remember(timer, context, timerChars) { {
+        if (timerChars.concatToString() != TimerViewModel.DEFAULT_TIMER_CHARS) {
+            timer.addSavedTimer()
+            true
+        } else {
+            Toast.makeText(context, "Enter time to save", Toast.LENGTH_LONG).show()
+            false
+        }
+    } }
+    val removeSavedLambda = remember(timer) { { index: Int -> timer.removeSavedTimer(index) } }
+    val textAppendLambda = remember(timer) { { char: Char -> timer.textAppend(char) } }
+    val textBackspaceLambda = remember(timer) { { timer.textBackspace() } }
+    val textNextFieldLambda = remember(timer) { { timer.textNextField() } }
+    val textChangeLambda = remember(timer) { { savedTimer: SavedTimer -> timer.textChange(savedTimer) } }
+    val changePomodoroModeLambda = remember(context) { {
+        Toast.makeText(context, "Pomodoro mode not available now", Toast.LENGTH_LONG).show()
+    } }
+
     TimerScreenContent(
         isPortrait = isPortrait,
         isStarted = isStarted,
@@ -110,39 +133,21 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
         elapsedTime = elapsedTime,
         isEnded = isEnded,
         totalTime = totalTime,
-        startResume = { timer.startResume() },
-        pause = { timer.pause() },
-        reset = { isStop -> timer.reset(isStop) },
-        addMinute = { timer.addMinute() },
+        startResume = startResumeLambda,
+        pause = pauseLambda,
+        reset = resetLambda,
+        addMinute = addMinuteLambda,
         savedTimers = savedTimers,
-        moveSaved = { from, to -> timer.moveSavedTimer(from, to) },
-        addSaved = {
-            if (timerChars.concatToString() != TimerViewModel.DEFAULT_TIMER_CHARS) {
-                timer.addSavedTimer()
-                true
-            } else {
-                Toast.makeText(
-                    context,
-                    "Enter time to save",
-                    Toast.LENGTH_LONG
-                ).show()
-                false
-            }
-        },
-        removeSaved = { index -> timer.removeSavedTimer(index) },
+        moveSaved = moveSavedLambda,
+        addSaved = addSavedLambda,
+        removeSaved = removeSavedLambda,
         timerChars = timerChars,
         charIndex = charIndex,
-        textAppend = { char -> timer.textAppend(char) },
-        textBackspace = { timer.textBackspace() },
-        textNextField = { timer.textNextField() },
-        textChange = { savedTimer -> timer.textChange(savedTimer) },
-        changePomodoroMode = {
-            Toast.makeText(
-                context,
-                "Pomodoro mode not available now",
-                Toast.LENGTH_LONG
-            ).show()
-        }
+        textAppend = textAppendLambda,
+        textBackspace = textBackspaceLambda,
+        textNextField = textNextFieldLambda,
+        textChange = textChangeLambda,
+        changePomodoroMode = changePomodoroModeLambda
     )
 }
 
@@ -170,12 +175,9 @@ fun TimerScreenContent(
     textChange: (SavedTimer) -> Unit,
     changePomodoroMode: () -> Unit
 ) {
-    val timerText = remember(timerChars, elapsedTime) {
+    val timerText = remember(timerChars, elapsedTime, isStarted) {
         if (isStarted) TimeF(elapsedTime).toTimerSeconds()
         else timerChars.concatToString()
-    }
-    val timerTextTotalTime = remember(isStarted) {
-        TimeF(totalTime).toTimerWords()
     }
     val isTimerDefined = remember(timerChars, isStarted, isEnded) {
         timerText != TimerViewModel.DEFAULT_TIMER_CHARS || (isStarted && !isEnded)
@@ -213,7 +215,6 @@ fun TimerScreenContent(
                 isEnded = isEnded,
                 totalTime = totalTime,
                 timerText = timerText,
-                timerTextTotalTime = timerTextTotalTime,
                 charIndex = charIndex
             )
             NumberPad(
@@ -289,7 +290,6 @@ fun TimerScreenContent(
                 isEnded = isEnded,
                 totalTime = totalTime,
                 timerText = timerText,
-                timerTextTotalTime = timerTextTotalTime,
                 charIndex = charIndex
             )
         }
@@ -321,9 +321,11 @@ fun TimerMainContent(
     isEnded: Boolean,
     totalTime: Long,
     timerText: String,
-    timerTextTotalTime: String,
     charIndex: Int
 ) {
+    val timerTextTotalTime = remember(totalTime) {
+        TimeF(totalTime).toTimerWords()
+    }
     val textBlinkAnimation = if (isStarted && !isRunning) {
         val infiniteTransition = rememberInfiniteTransition()
         infiniteTransition.animateFloat(

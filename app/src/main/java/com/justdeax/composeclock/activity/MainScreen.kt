@@ -190,12 +190,13 @@ fun MainScreen(
                                 }
                             }
                         }
+
                         MainDropdownMenu(
                             isPortrait = false,
-                            settings,
-                            timer,
-                            stopwatch,
-                            pagesData[pagerState.currentPage].page
+                            settings = settings,
+                            timer = timer,
+                            stopwatch = stopwatch,
+                            page = pagesData[pagerState.currentPage].page
                         )
                     }
                     VerticalPager(
