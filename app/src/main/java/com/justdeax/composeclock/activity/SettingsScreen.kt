@@ -274,13 +274,11 @@ fun SettingsScreenContent(
 
     if (showAppThemeModeDialog) {
         RadioDialog(
-            title = "Theme",
-            text = "",
             isPortrait = isPortrait,
-            defaultIndex = appThemeMode,
+            title = "Theme",
+            currentIndex = appThemeMode,
             options = StringGenerator.appThemeModeStringArray,
             onDismiss = { showAppThemeModeDialog = false },
-            confirmText = "Apply",
             onConfirm = { i ->
                 settings.set(settings.appThemeMode, i)
                 showAppThemeModeDialog = false
@@ -290,13 +288,11 @@ fun SettingsScreenContent(
 
     if (showAppStartPage) {
         RadioDialog(
-            title = "Choose app start page",
-            text = "",
             isPortrait = isPortrait,
-            defaultIndex = appStartPage,
+            title = "Choose app start page",
+            currentIndex = appStartPage,
             options = StringGenerator.appStartPageStringArray,
             onDismiss = { showAppStartPage = false },
-            confirmText = "Apply",
             onConfirm = { i ->
                 settings.set(settings.appStartPage, i)
                 showAppStartPage = false
@@ -321,10 +317,9 @@ fun SettingsScreenContent(
             isPortrait = isPortrait,
             title = "Change Time Click Action",
             text = "You can choose whats action will be use if you click on time",
-            defaultIndex = swTimeClickAction,
+            currentIndex = swTimeClickAction,
             options = StringGenerator.swTimeClickActionStringArray,
             onDismiss = { showSwTimeClickActionDialog = false },
-            confirmText = "Apply",
             onConfirm = { i ->
                 settings.set(settings.swTimeClickAction, i)
                 showSwTimeClickActionDialog = false

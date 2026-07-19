@@ -431,10 +431,9 @@ fun MainDropdownMenu(
             isPortrait = isPortrait,
             title = "Change Time Click Action",
             text = "You can choose whats action will be use if you click on time",
-            defaultIndex = swTimeClickAction,
+            currentIndex = swTimeClickAction,
             options = StringGenerator.swTimeClickActionStringArray,
             onDismiss = { showSwTimeClickActionDialog = false },
-            confirmText = "Apply",
             onConfirm = { i ->
                 settings.set(settings.swTimeClickAction, i)
                 showSwTimeClickActionDialog = false

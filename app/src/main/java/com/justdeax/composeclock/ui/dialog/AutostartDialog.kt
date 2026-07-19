@@ -66,9 +66,12 @@ fun AutostartDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(8.dp)
-                    .height(60.dp)
+                    .height(54.dp)
             ) {
-                Text(text = "Start now", fontSize = 18.sp)
+                Text(
+                    text = "Start now",
+                    fontSize = 18.sp
+                )
             }
         },
         onDismissRequest = startStopwatch
