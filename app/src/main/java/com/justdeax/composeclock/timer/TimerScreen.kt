@@ -37,15 +37,18 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,9 +79,9 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.ui.AnimatedButton
-import com.justdeax.composeclock.ui.FloatingBottomSheet
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.util.TimeF
+import kotlinx.coroutines.launch
 import org.burnoutcrew.reorderable.detectReorderAfterLongPress
 import org.burnoutcrew.reorderable.rememberReorderableLazyGridState
 import org.burnoutcrew.reorderable.reorderable
@@ -87,7 +90,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 @Composable
-fun TimerScreen(timer: TimerViewModel) {
+fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
     val elapsedTime by timer.elapsedTime.collectAsStateWithLifecycle(0)
     val isStarted by timer.isStarted.collectAsStateWithLifecycle(false)
     val isRunning by timer.isRunning.collectAsStateWithLifecycle(false)
@@ -101,6 +104,7 @@ fun TimerScreen(timer: TimerViewModel) {
     val context = LocalContext.current
 
     TimerScreenContent(
+        isPortrait = isPortrait,
         elapsedTime = elapsedTime,
         isStarted = isStarted,
         isRunning = isRunning,
@@ -144,6 +148,7 @@ fun TimerScreen(timer: TimerViewModel) {
 
 @Composable
 fun TimerScreenContent(
+    isPortrait: Boolean,
     elapsedTime: Long,
     isStarted: Boolean,
     isRunning: Boolean,
@@ -219,7 +224,7 @@ fun TimerScreenContent(
     val localWindowInfo = LocalWindowInfo.current
     val windowHeight = remember(localWindowInfo) { localWindowInfo.containerDpSize.height }
 
-    var showSavedTimerSheet by remember { mutableStateOf(false) }
+    var showSavedTimersSheet by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -323,154 +328,25 @@ fun TimerScreenContent(
                 reset = reset,
                 addMinute = addMinute,
                 isTimerDefined = isTimerDefined,
-                showSavedTimerSheet = { showSavedTimerSheet = true },
+                showSavedTimerSheet = { showSavedTimersSheet = true },
                 changePomodoroMode = changePomodoroMode
             )
         }
     }
 
-    if (showSavedTimerSheet) {
-        @OptIn(ExperimentalMaterial3Api::class)
-        FloatingBottomSheet({ showSavedTimerSheet = false }) {
-            val timers = remember { mutableStateListOf<SavedTimer>() }
-            LaunchedEffect(savedTimers) {
-                if (timers.toList() != savedTimers) {
-                    timers.clear()
-                    timers.addAll(savedTimers)
-                }
-            }
-            var trashCanBounds by remember { mutableStateOf<Rect?>(null) }
-            var isOverTrash by remember { mutableStateOf(false) }
-
-            val state = rememberReorderableLazyGridState(
-                onMove = { from, to ->
-                    timers.apply {
-                        if (from.index !in indices || to.index !in indices) return@apply
-                        add(to.index, removeAt(from.index))
-                    }
-                },
-                onDragEnd = { from, to ->
-                    if (isOverTrash) removeSaved(from)
-                    else if (from != to) moveSaved(from, to)
-                    isOverTrash = false
-                }
-            )
-
-            val nestedScrollConnection = remember {
-                object : NestedScrollConnection {
-                    override fun onPreScroll(
-                        available: Offset,
-                        source: NestedScrollSource
-                    ): Offset {
-                        return if (state.draggingItemKey != null) {
-                            Offset(0f, available.y)
-                        } else {
-                            Offset.Zero
-                        }
-                    }
-                }
-            }
-
-            Box(Modifier.fillMaxWidth()) {
-                if (timers.isEmpty()) {
-                    Text(
-                        text = "No saved timers\n\nPress the button to save the current timer (except 00:00:00)",
-                        modifier = Modifier.padding(bottom = (80 + 12 + 12).dp),
-                        fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center,
-                        softWrap = true,
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                }
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    state = state.gridState,
-                    modifier = Modifier
-                        .nestedScroll(nestedScrollConnection)
-                        .reorderable(state),
-                    contentPadding = PaddingValues(
-                        top = 12.dp,
-                        start = 12.dp,
-                        end = 12.dp,
-                        bottom = (80 + 12 + 12).dp
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(timers, key = { it.id }) { timer ->
-                        val isDragging = state.draggingItemKey == timer.id
-                        TimerItem(
-                            timer = timer,
-                            isDragging = isDragging,
-                            modifier = Modifier
-                                .clickable {
-                                    textChange(timer)
-                                    startResume()
-                                    showSavedTimerSheet = false
-                                }
-                                .zIndex(if (isDragging) 10f else 1f)
-                                .graphicsLayer {
-                                    translationX =
-                                        if (isDragging) state.draggingItemLeft else 0f
-                                    translationY = if (isDragging) state.draggingItemTop else 0f
-                                    alpha = if (isDragging) 0.9f else 1f
-                                    scaleX = if (isDragging && isOverTrash) 0.8f else 1f
-                                    scaleY = if (isDragging && isOverTrash) 0.8f else 1f
-                                }
-                                .onGloballyPositioned { positions ->
-                                    if (isDragging) {
-                                        val itemBounds = positions.boundsInWindow()
-                                        isOverTrash =
-                                            trashCanBounds?.contains(itemBounds.center) == true
-                                    }
-                                }
-                                .then(if (isDragging) Modifier else Modifier.animateItem())
-                                .detectReorderAfterLongPress(state)
-                        )
-                    }
-                }
-
-                if (state.draggingItemKey != null) {
-                    Surface(
-                        modifier = Modifier
-                            .padding(if (isOverTrash) 8.dp else 12.dp)
-                            .size(if (isOverTrash) 90.dp else 80.dp)
-                            .align(Alignment.BottomCenter)
-                            .onGloballyPositioned { positions ->
-                                trashCanBounds = positions.boundsInWindow()
-                            },
-                        shape = CircleShape,
-                        color = if (isOverTrash) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.errorContainer,
-                        shadowElevation = 4.dp
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(R.drawable.round_do_not_disturb_24),
-                                contentDescription = null,
-                                tint = if (isOverTrash) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.error,
-                            )
-                        }
-                    }
-                } else {
-                    AnimatedButton(
-                        onClick = {
-                            if (!addSaved()) {
-                                showSavedTimerSheet = false
-                            }
-                        },
-                        modifier = Modifier
-                            .padding(12.dp)
-                            .size(80.dp)
-                            .align(Alignment.BottomCenter)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.round_add_24),
-                            contentDescription = null
-                        )
-                    }
-                }
-            }
-        }
+    if (showSavedTimersSheet) {
+        SavedTimersBottomSheet(
+            isPortrait = isPortrait,
+            savedTimers = savedTimers,
+            moveSaved = moveSaved,
+            addSaved = addSaved,
+            removeSaved = removeSaved,
+            selectSaved = { timer ->
+                textChange(timer)
+                startResume()
+            },
+            onDismissRequest = { showSavedTimersSheet = false }
+        )
     }
 }
 
@@ -728,6 +604,172 @@ fun NumberIconItem(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
+fun SavedTimersBottomSheet(
+    isPortrait: Boolean,
+    savedTimers: List<SavedTimer>,
+    moveSaved: (Int, Int) -> Unit,
+    addSaved: () -> Boolean,
+    removeSaved: (Int) -> Unit,
+    selectSaved: (SavedTimer) -> Unit,
+    onDismissRequest: () -> Unit,
+) {
+    val savedTimersBottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+
+    ModalBottomSheet(
+        onDismissRequest = onDismissRequest,
+        sheetState = savedTimersBottomSheetState,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
+        tonalElevation = 8.dp
+    ) {
+        val timers = remember { mutableStateListOf<SavedTimer>() }
+        var trashCanBounds by remember { mutableStateOf<Rect?>(null) }
+        var isOverTrash by remember { mutableStateOf(false) }
+
+        val state = rememberReorderableLazyGridState(
+            onMove = { from, to ->
+                timers.apply {
+                    if (from.index !in indices || to.index !in indices) return@apply
+                    add(to.index, removeAt(from.index))
+                }
+            },
+            onDragEnd = { from, to ->
+                if (isOverTrash) removeSaved(from)
+                else if (from != to) moveSaved(from, to)
+                isOverTrash = false
+            }
+        )
+
+        val nestedScrollConnection = remember {
+            object : NestedScrollConnection {
+                override fun onPreScroll(
+                    available: Offset,
+                    source: NestedScrollSource
+                ): Offset {
+                    return if (state.draggingItemKey != null) Offset(0f, available.y)
+                    else Offset.Zero
+                }
+            }
+        }
+
+        val launchDismiss = {
+            scope.launch { savedTimersBottomSheetState.hide() }
+                .invokeOnCompletion {
+                    if (!savedTimersBottomSheetState.isVisible) {
+                        onDismissRequest()
+                    }
+                }
+        }
+
+        LaunchedEffect(savedTimers) {
+            if (timers.toList() != savedTimers) {
+                timers.clear()
+                timers.addAll(savedTimers)
+            }
+        }
+
+        Box(Modifier.fillMaxWidth()) {
+            if (timers.isEmpty()) {
+                Text(
+                    text = "No saved timers\n\nPress the button to save the current timer (except 00:00:00)",
+                    modifier = Modifier.padding(bottom = (80 + 12 + 12).dp),
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center,
+                    softWrap = true,
+                    style = MaterialTheme.typography.titleLarge
+                )
+            }
+
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(if (isPortrait) 2 else 4),
+                state = state.gridState,
+                modifier = Modifier
+                    .nestedScroll(nestedScrollConnection)
+                    .reorderable(state),
+                contentPadding = PaddingValues(
+                    top = 12.dp,
+                    start = 12.dp,
+                    end = 12.dp,
+                    bottom = (80 + 12 + 12).dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(timers, key = { it.id }) { timer ->
+                    val isDragging = state.draggingItemKey == timer.id
+                    TimerItem(
+                        timer = timer,
+                        isDragging = isDragging,
+                        modifier = Modifier
+                            .clickable {
+                                launchDismiss()
+                                selectSaved(timer)
+                            }
+                            .zIndex(if (isDragging) 10f else 1f)
+                            .graphicsLayer {
+                                translationX =
+                                    if (isDragging) state.draggingItemLeft else 0f
+                                translationY = if (isDragging) state.draggingItemTop else 0f
+                                alpha = if (isDragging) 0.9f else 1f
+                                scaleX = if (isDragging && isOverTrash) 0.8f else 1f
+                                scaleY = if (isDragging && isOverTrash) 0.8f else 1f
+                            }
+                            .onGloballyPositioned { positions ->
+                                if (isDragging) {
+                                    val itemBounds = positions.boundsInWindow()
+                                    isOverTrash =
+                                        trashCanBounds?.contains(itemBounds.center) == true
+                                }
+                            }
+                            .then(if (isDragging) Modifier else Modifier.animateItem())
+                            .detectReorderAfterLongPress(state)
+                    )
+                }
+            }
+
+            if (state.draggingItemKey != null) {
+                Surface(
+                    modifier = Modifier
+                        .padding(if (isOverTrash) 8.dp else 12.dp)
+                        .size(if (isOverTrash) 90.dp else 80.dp)
+                        .align(Alignment.BottomCenter)
+                        .onGloballyPositioned { positions ->
+                            trashCanBounds = positions.boundsInWindow()
+                        },
+                    shape = CircleShape,
+                    color = if (isOverTrash) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.errorContainer,
+                    shadowElevation = 4.dp
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            painter = painterResource(R.drawable.round_do_not_disturb_24),
+                            contentDescription = null,
+                            tint = if (isOverTrash) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            } else {
+                AnimatedButton(
+                    onClick = {
+                        if (!addSaved()) launchDismiss()
+                    },
+                    modifier = Modifier
+                        .padding(12.dp)
+                        .size(80.dp)
+                        .align(Alignment.BottomCenter)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.round_add_24),
+                        contentDescription = null
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun TimerItem(
     timer: SavedTimer,
     isDragging: Boolean,
@@ -782,6 +824,7 @@ fun TimerItem(
 fun TimerScreenPreview() {
     ScreenPreview(title = "Timer") {
         TimerScreenContent(
+            isPortrait = true,
             elapsedTime = 0L,
             isStarted = false,
             isRunning = false,

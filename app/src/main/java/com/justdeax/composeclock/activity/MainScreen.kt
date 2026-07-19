@@ -40,6 +40,7 @@ import com.justdeax.composeclock.stopwatch.StopwatchViewModel
 import com.justdeax.composeclock.timer.TimerScreen
 import com.justdeax.composeclock.timer.TimerViewModel
 import com.justdeax.composeclock.ui.AnimatedTitle
+import com.justdeax.composeclock.ui.AppTheme
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
 import com.justdeax.composeclock.ui.FloatingDropdownMenu
 import com.justdeax.composeclock.ui.FloatingDropdownMenuItem
@@ -50,7 +51,6 @@ import com.justdeax.composeclock.ui.FloatingNavigationRailItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.dialog.AutostartDialog
 import com.justdeax.composeclock.ui.dialog.RadioDialog
-import com.justdeax.composeclock.ui.AppTheme
 import com.justdeax.composeclock.util.StringGenerator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -171,7 +171,7 @@ fun MainScreen(
                     FloatingPage {
                         when (pagesData[i].page) {
                             Page.Alarm -> {}
-                            Page.Timer -> TimerScreen(timer)
+                            Page.Timer -> TimerScreen(isPortrait, timer)
                             Page.Stopwatch -> StopwatchScreen(stopwatch)
                             Page.WorldClock -> {}
                         }
@@ -212,7 +212,7 @@ fun MainScreen(
                         FloatingPage {
                             when (pagesData[i].page) {
                                 Page.Alarm -> {}
-                                Page.Timer -> TimerScreen(timer)
+                                Page.Timer -> TimerScreen(isPortrait, timer)
                                 Page.Stopwatch -> StopwatchScreen(stopwatch)
                                 Page.WorldClock -> {}
                             }
@@ -399,6 +399,7 @@ fun MainDropdownMenu(
                     onClick = timeClickAction
                 )
             }
+
             Page.WorldClock -> {}
         }
     }
