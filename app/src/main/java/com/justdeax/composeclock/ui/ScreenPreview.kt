@@ -14,7 +14,7 @@ import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.PageData
 
 @Composable
-fun ScreenPreview(title: String, appThemeMode: Int = 2, content: @Composable () -> Unit) {
+fun ScreenPreview(title: String, page: Page, appThemeMode: Int = 2, content: @Composable () -> Unit) {
     AppTheme(appThemeMode) {
         Scaffold(
             topBar = {
@@ -57,7 +57,7 @@ fun ScreenPreview(title: String, appThemeMode: Int = 2, content: @Composable () 
                 FloatingNavigationBar {
                     pagesData.forEach { i ->
                         FloatingNavigationBarItem(
-                            currentPage = 0,
+                            currentPage = page.ordinal,
                             pageOrdinal = i.page.ordinal,
                             title = i.title,
                             idResource = i.idResource,

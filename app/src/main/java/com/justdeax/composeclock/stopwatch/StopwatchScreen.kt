@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.ScreenPreview
@@ -66,9 +67,9 @@ fun StopwatchScreen(isPortrait: Boolean, stopwatch: StopwatchViewModel) {
 
     StopwatchScreenContent(
         isPortrait = isPortrait,
-        elapsedTime = elapsedTime,
         isStarted = isStarted,
         isRunning = isRunning,
+        elapsedTime = elapsedTime,
         laps = laps,
         startResume = {
             stopwatch.startResume()
@@ -93,9 +94,9 @@ fun StopwatchScreen(isPortrait: Boolean, stopwatch: StopwatchViewModel) {
 @Composable
 fun StopwatchScreenContent(
     isPortrait: Boolean,
-    elapsedTime: Long,
     isStarted: Boolean,
     isRunning: Boolean,
+    elapsedTime: Long,
     laps: List<Lap>,
     startResume: () -> Unit,
     pause: () -> Unit,
@@ -431,12 +432,15 @@ fun LapItem(
 @Preview
 @Composable
 fun StopwatchScreenPreview() {
-    ScreenPreview(title = "Stopwatch") {
+    ScreenPreview(
+        title = "Stopwatch",
+        page = Page.Stopwatch
+    ) {
         StopwatchScreenContent(
-            isPortrait = false,
-            elapsedTime = 0,
+            isPortrait = true,
             isStarted = true,
             isRunning = true,
+            elapsedTime = 0,
             laps = emptyList(),
             startResume = {},
             pause = {},

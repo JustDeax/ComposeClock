@@ -72,12 +72,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.util.TimeF
@@ -105,9 +105,9 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
 
     TimerScreenContent(
         isPortrait = isPortrait,
-        elapsedTime = elapsedTime,
         isStarted = isStarted,
         isRunning = isRunning,
+        elapsedTime = elapsedTime,
         isEnded = isEnded,
         totalTime = totalTime,
         startResume = { timer.startResume() },
@@ -149,9 +149,9 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
 @Composable
 fun TimerScreenContent(
     isPortrait: Boolean,
-    elapsedTime: Long,
     isStarted: Boolean,
     isRunning: Boolean,
+    elapsedTime: Long,
     isEnded: Boolean,
     totalTime: Long,
     startResume: () -> Unit,
@@ -181,48 +181,19 @@ fun TimerScreenContent(
         timerText != TimerViewModel.DEFAULT_TIMER_CHARS || (isStarted && !isEnded)
     }
 
-    val textBlinkAnimation = if (isStarted && !isRunning) {
-        val infiniteTransition = rememberInfiniteTransition()
-        infiniteTransition.animateFloat(
-            initialValue = 1f,
-            targetValue = 0.25f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(1000),
-                repeatMode = RepeatMode.Reverse
-            )
-        ).value
-    } else {
-        1f
-    }
-    val spacerPositionAnimation by animateFloatAsState(
-        targetValue = charIndex.toFloat(),
-        animationSpec = tween(200)
-    )
-    val circularProgressAnimation by animateFloatAsState(
-        targetValue =
-            if (isStarted) elapsedTime.toBigDecimal()
-                .divide(totalTime.toBigDecimal(), 2, RoundingMode.HALF_UP)
-                .toFloat()
-            else 0f,
-        animationSpec = tween(
-            durationMillis = 250,
-            easing = LinearEasing
+    val timerMainContentModifier = Modifier
+        .padding(18.dp)
+        .clickable {
+            if (isEnded) reset(false)
+            else if (isRunning) pause()
+            else startResume()
+        }
+        .background(
+            color =
+                if (isEnded) MaterialTheme.colorScheme.secondaryContainer
+                else MaterialTheme.colorScheme.surfaceContainer,
+            shape = RoundedCornerShape(24.dp)
         )
-    )
-    val circularAlphaAnimation by animateFloatAsState(
-        targetValue = if (isStarted && !isEnded) 1f else 0f,
-        animationSpec = tween(500)
-    )
-
-    val monospaceStyle = remember {
-        TextStyle(
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-        )
-    }
-
-    val localWindowInfo = LocalWindowInfo.current
-    val windowHeight = remember(localWindowInfo) { localWindowInfo.containerDpSize.height }
 
     var showSavedTimersSheet by remember { mutableStateOf(false) }
 
@@ -231,83 +202,21 @@ fun TimerScreenContent(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            BoxWithConstraints(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(18.dp)
-                    .clickable {
-                        if (isEnded) reset(false)
-                        else if (isRunning) pause()
-                        else startResume()
-                    }
-                    .background(
-                        color =
-                            if (isEnded) MaterialTheme.colorScheme.secondaryContainer
-                            else MaterialTheme.colorScheme.surfaceContainer,
-                        shape = RoundedCornerShape(24.dp)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                if (isStarted) {
-                    Text(
-                        text = timerTextTotalTime,
-                        fontSize = 36.sp,
-                        style = monospaceStyle,
-                        color = MaterialTheme.colorScheme.outline,
-                        modifier = Modifier
-                            .padding(top = 8.dp)
-                            .align(Alignment.TopCenter)
-                    )
-                }
-
-                val density = LocalDensity.current
-                val calculatedFontSize = remember(density, maxWidth, timerText.length) {
-                    val containerWidthInSp = with(density) { maxWidth.toSp() }
-                    (containerWidthInSp.value / (timerText.length * 0.6f)).sp
-                }
-                val calculatedPanelSize = remember(density, maxWidth, timerText.length) {
-                    maxWidth / timerText.length
-                }
-
-                CircularProgressIndicator(
-                    progress = { circularProgressAnimation },
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .aspectRatio(1f)
-                        .graphicsLayer { alpha = circularAlphaAnimation },
-                    color = MaterialTheme.colorScheme.primary,
-                    strokeWidth = 14.dp,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                    strokeCap = StrokeCap.Round,
-                    gapSize = 12.dp
-                )
-
-                Column(Modifier.graphicsLayer { alpha = textBlinkAnimation }) {
-                    Text(
-                        text = timerText,
-                        fontSize = calculatedFontSize,
-                        style = monospaceStyle,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-
-                    if (!isStarted) {
-                        Spacer(
-                            Modifier
-                                .padding(start = calculatedPanelSize * spacerPositionAnimation)
-                                .width(calculatedPanelSize)
-                                .height(6.dp)
-                                .background(
-                                    color = MaterialTheme.colorScheme.onBackground,
-                                    shape = RoundedCornerShape(99.dp)
-                                )
-                        )
-                    }
-                }
-            }
+            TimerMainContent(
+                isPortrait = true,
+                modifier = timerMainContentModifier
+                    .weight(1f),
+                isStarted = isStarted,
+                isRunning = isRunning,
+                elapsedTime = elapsedTime,
+                isEnded = isEnded,
+                totalTime = totalTime,
+                timerText = timerText,
+                timerTextTotalTime = timerTextTotalTime,
+                charIndex = charIndex
+            )
             NumberPad(
                 isPortrait = true,
-                windowHeight = windowHeight,
                 isStarted = isStarted,
                 textAppend = { char -> textAppend(char) },
                 textBackspace = textBackspace,
@@ -363,12 +272,30 @@ fun TimerScreenContent(
             }
             NumberPad(
                 isPortrait = false,
-                windowHeight = windowHeight,
                 isStarted = isStarted,
                 textAppend = { char -> textAppend(char) },
                 textBackspace = textBackspace,
                 textNextField = textNextField
             )
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                TimerMainContent(
+                    isPortrait = false,
+                    modifier = timerMainContentModifier
+                        .fillMaxHeight()
+                        .aspectRatio(1f),
+                    isStarted = isStarted,
+                    isRunning = isRunning,
+                    elapsedTime = elapsedTime,
+                    isEnded = isEnded,
+                    totalTime = totalTime,
+                    timerText = timerText,
+                    timerTextTotalTime = timerTextTotalTime,
+                    charIndex = charIndex
+                )
+            }
         }
     }
 
@@ -385,6 +312,122 @@ fun TimerScreenContent(
             },
             onDismissRequest = { showSavedTimersSheet = false }
         )
+    }
+}
+
+@Composable
+fun TimerMainContent(
+    isPortrait: Boolean,
+    modifier: Modifier,
+    isStarted: Boolean,
+    isRunning: Boolean,
+    elapsedTime: Long,
+    isEnded: Boolean,
+    totalTime: Long,
+    timerText: String,
+    timerTextTotalTime: String,
+    charIndex: Int
+) {
+    val textBlinkAnimation = if (isStarted && !isRunning) {
+        val infiniteTransition = rememberInfiniteTransition()
+        infiniteTransition.animateFloat(
+            initialValue = 1f,
+            targetValue = 0.25f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1000),
+                repeatMode = RepeatMode.Reverse
+            )
+        ).value
+    } else {
+        1f
+    }
+    val spacerPositionAnimation by animateFloatAsState(
+        targetValue = charIndex.toFloat(),
+        animationSpec = tween(200)
+    )
+    val circularProgressAnimation by animateFloatAsState(
+        targetValue =
+            if (isStarted) elapsedTime.toBigDecimal()
+                .divide(totalTime.toBigDecimal(), 2, RoundingMode.HALF_UP)
+                .toFloat()
+            else 0f,
+        animationSpec = tween(
+            durationMillis = 250,
+            easing = LinearEasing
+        )
+    )
+    val circularAlphaAnimation by animateFloatAsState(
+        targetValue = if (isStarted && !isEnded) 1f else 0f,
+        animationSpec = tween(500)
+    )
+
+    val monospaceStyle = remember {
+        TextStyle(
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+
+    BoxWithConstraints(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
+    ) {
+        if (isStarted && isPortrait) {
+            Text(
+                text = timerTextTotalTime,
+                fontSize = 36.sp,
+                style = monospaceStyle,
+                color = MaterialTheme.colorScheme.outline,
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .align(Alignment.TopCenter)
+            )
+        }
+
+        val density = LocalDensity.current
+        val calculatedFontSize = remember(density, maxWidth, timerText.length) {
+            val containerWidthInSp = with(density) { maxWidth.toSp() }
+            (containerWidthInSp.value / (timerText.length * 0.6f)).sp
+        }
+        val calculatedPanelSize = remember(density, maxWidth, timerText.length) {
+            maxWidth / timerText.length
+        }
+
+        CircularProgressIndicator(
+            progress = { circularProgressAnimation },
+            modifier = Modifier
+                .fillMaxHeight()
+                .aspectRatio(1f)
+                .graphicsLayer { alpha = circularAlphaAnimation },
+            color = MaterialTheme.colorScheme.primary,
+            strokeWidth = 14.dp,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            strokeCap = StrokeCap.Round,
+            gapSize = 12.dp
+        )
+
+        Column(Modifier.graphicsLayer { alpha = textBlinkAnimation }) {
+            Text(
+                text = timerText,
+                fontSize = calculatedFontSize,
+                style = monospaceStyle,
+                maxLines = 1,
+                softWrap = false
+            )
+
+            if (!isStarted) {
+                Spacer(
+                    Modifier
+                        .padding(start = calculatedPanelSize * spacerPositionAnimation)
+                        .width(calculatedPanelSize)
+                        .height(6.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.onBackground,
+                            shape = RoundedCornerShape(99.dp)
+                        )
+                )
+            }
+        }
     }
 }
 
@@ -497,12 +540,14 @@ fun TimerControlPad(
 @Composable
 fun NumberPad(
     isPortrait: Boolean,
-    windowHeight: Dp,
     isStarted: Boolean,
     textAppend: (Char) -> Unit,
     textBackspace: () -> Unit,
     textNextField: () -> Unit
 ) {
+    val localWindowInfo = LocalWindowInfo.current
+    val windowHeight = remember(localWindowInfo) { localWindowInfo.containerDpSize.height }
+
     val maxHeight = remember(windowHeight) {
         if (isPortrait) min(windowHeight.value.toInt() - 460, 380)
         else windowHeight.value.toInt()
@@ -535,15 +580,18 @@ fun NumberPad(
         )
     }
 
-    val heightAnimation by animateIntAsState(
-        targetValue = if (isStarted) 0 else maxHeight,
+    val sizeAnimation by animateIntAsState(
+        targetValue =
+            if (isStarted) 0 else if(isPortrait) maxHeight else buttonWidth * 3,
         animationSpec = keyframes { durationMillis = 300 },
     )
 
-    val columnModifier = if (isPortrait) Modifier.height(heightAnimation.dp) else Modifier.width(heightAnimation.dp)
+    val columnModifier =
+        if (isPortrait) Modifier.height(sizeAnimation.dp)
+        else Modifier.width(sizeAnimation.dp)
 
     Column(columnModifier) {
-        if (heightAnimation > 0) {
+        if (sizeAnimation > 0) {
             val numberButton = Modifier
                 .width(buttonWidth.dp)
                 .height(standardButtonHeight.dp)
@@ -877,12 +925,15 @@ fun TimerItem(
 @Preview
 @Composable
 fun TimerScreenPreview() {
-    ScreenPreview(title = "Timer") {
+    ScreenPreview(
+        title = "Timer",
+        page = Page.Timer
+    ) {
         TimerScreenContent(
-            isPortrait = false,
-            elapsedTime = 0L,
+            isPortrait = true,
             isStarted = false,
             isRunning = false,
+            elapsedTime = 0L,
             isEnded = false,
             totalTime = 0L,
             startResume = {},
