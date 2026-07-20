@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -80,6 +79,7 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.ScreenPreview
+import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.util.TimeF
 import kotlinx.coroutines.launch
 import org.burnoutcrew.reorderable.detectReorderAfterLongPress
@@ -738,14 +738,23 @@ fun SavedTimersBottomSheet(
 
         val state = rememberReorderableLazyGridState(
             onMove = { from, to ->
+                val fromIndex = from.index - 1
+                val toIndex = to.index - 1
+
                 timers.apply {
-                    if (from.index !in indices || to.index !in indices) return@apply
-                    add(to.index, removeAt(from.index))
+                    if (fromIndex !in indices || toIndex !in indices) return@apply
+                    add(toIndex, removeAt(fromIndex))
                 }
             },
             onDragEnd = { from, to ->
-                if (isOverTrash) removeSaved(from)
-                else if (from != to) moveSaved(from, to)
+                val fromIndex = from - 1
+                val toIndex = to - 1
+
+                if (isOverTrash && fromIndex in timers.indices) {
+                    removeSaved(fromIndex)
+                } else if (fromIndex != toIndex && fromIndex in timers.indices && toIndex in timers.indices) {
+                    moveSaved(fromIndex, toIndex)
+                }
                 isOverTrash = false
             }
         )
@@ -778,106 +787,114 @@ fun SavedTimersBottomSheet(
             }
         }
 
-        Box(Modifier.fillMaxWidth()) {
-            if (timers.isEmpty()) {
-                Text(
-                    text = "No saved timers\n\nPress the button to save the current timer (except 00:00:00)",
-                    modifier = Modifier.padding(
-                        start = 24.dp,
-                        top = 24.dp,
-                        bottom = (80 + 12 + 12).dp,
-                        end = 24.dp
-                    ),
-                    fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center,
-                    softWrap = true,
-                    style = MaterialTheme.typography.titleLarge
-                )
-            }
-
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(if (isPortrait) 2 else 4),
-                state = state.gridState,
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = "Saved Timers",
                 modifier = Modifier
-                    .nestedScroll(nestedScrollConnection)
-                    .reorderable(state),
-                contentPadding = PaddingValues(
-                    start = 12.dp,
-                    top = 12.dp,
-                    end = 12.dp,
-                    bottom = (80 + 12 + 12).dp
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    .fillMaxWidth()
+                    .padding(start = 12.dp),
+                style = Typography.titleLarge
+            )
+
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
             ) {
-                items(timers, key = { it.id }) { timer ->
-                    val isDragging = state.draggingItemKey == timer.id
-                    TimerItem(
-                        timer = timer,
-                        isDragging = isDragging,
-                        modifier = Modifier
-                            .clickable {
-                                launchDismiss()
-                                selectSaved(timer)
-                            }
-                            .zIndex(if (isDragging) 10f else 1f)
-                            .graphicsLayer {
-                                translationX = if (isDragging) state.draggingItemLeft else 0f
-                                translationY = if (isDragging) state.draggingItemTop else 0f
-                                alpha = if (isDragging) 0.9f else 1f
-                                scaleX = if (isDragging && isOverTrash) 0.8f else 1f
-                                scaleY = if (isDragging && isOverTrash) 0.8f else 1f
-                            }
-                            .onGloballyPositioned { positions ->
-                                if (isDragging) {
-                                    val itemBounds = positions.boundsInWindow()
-                                    isOverTrash =
-                                        trashCanBounds?.contains(itemBounds.center) == true
-                                }
-                            }
-                            .then(if (isDragging) Modifier else Modifier.animateItem())
-                            .detectReorderAfterLongPress(state)
+                if (timers.isEmpty()) {
+                    Text(
+                        text = "No saved timers\n\nPress the button to save the current timer (except 00:00:00)",
+                        modifier = Modifier.padding(
+                            start = 24.dp,
+                            top = 24.dp,
+                            bottom = (80 + 12 + 12).dp,
+                            end = 24.dp
+                        ),
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center,
+                        softWrap = true,
+                        style = MaterialTheme.typography.titleLarge
                     )
                 }
-            }
 
-            if (state.draggingItemKey != null) {
-                val padding by animateIntAsState(if (isOverTrash) 8 else 12)
-                val size by animateIntAsState(if (isOverTrash) 90 else 80)
-
-                Surface(
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(if (isPortrait) 2 else 4),
+                    state = state.gridState,
                     modifier = Modifier
-                        .padding(padding.dp)
-                        .size(size.dp)
-                        .align(Alignment.BottomCenter)
-                        .onGloballyPositioned { positions ->
-                            trashCanBounds = positions.boundsInWindow()
-                        },
-                    shape = CircleShape,
-                    color = if (isOverTrash) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.errorContainer,
-                    shadowElevation = 4.dp
+                        .nestedScroll(nestedScrollConnection)
+                        .reorderable(state),
+                    contentPadding = PaddingValues(
+                        start = 12.dp,
+                        top = 12.dp,
+                        end = 12.dp,
+                        bottom = (80 + 12 + 12).dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            painter = painterResource(R.drawable.round_do_not_disturb_24),
-                            contentDescription = null,
-                            tint = if (isOverTrash) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.error,
+                    items(timers, key = { it.id }) { timer ->
+                        val isDragging = state.draggingItemKey == timer.id
+                        TimerItem(
+                            timer = timer,
+                            isDragging = isDragging,
+                            modifier = Modifier
+                                .clickable {
+                                    launchDismiss()
+                                    selectSaved(timer)
+                                }
+                                .zIndex(if (isDragging) 10f else 1f)
+                                .graphicsLayer {
+                                    translationX = if (isDragging) state.draggingItemLeft else 0f
+                                    translationY = if (isDragging) state.draggingItemTop else 0f
+                                    alpha = if (isDragging) 0.9f else 1f
+                                    scaleX = if (isDragging && isOverTrash) 0.8f else 1f
+                                    scaleY = if (isDragging && isOverTrash) 0.8f else 1f
+                                }
+                                .onGloballyPositioned { positions ->
+                                    if (isDragging) {
+                                        val itemBounds = positions.boundsInWindow()
+                                        isOverTrash =
+                                            trashCanBounds?.contains(itemBounds.center) == true
+                                    }
+                                }
+                                .then(if (isDragging) Modifier else Modifier.animateItem())
+                                .detectReorderAfterLongPress(state)
                         )
                     }
                 }
-            } else {
+
+                val isDragging = state.draggingItemKey != null
+                val paddingAnimation by animateIntAsState(if (isOverTrash) 8 else 12)
+                val sizeAnimation by animateIntAsState(if (isOverTrash) 90 else 80)
+
                 AnimatedButton(
                     onClick = {
                         if (!addSaved()) launchDismiss()
                     },
                     modifier = Modifier
-                        .padding(12.dp)
-                        .size(80.dp)
+                        .padding(paddingAnimation.dp)
+                        .size(sizeAnimation.dp)
                         .align(Alignment.BottomCenter)
+                        .onGloballyPositioned { positions ->
+                            trashCanBounds = positions.boundsInWindow()
+                        },
+                    containerColor = when {
+                        isDragging && isOverTrash -> MaterialTheme.colorScheme.error
+                        isDragging -> MaterialTheme.colorScheme.errorContainer
+                        else -> MaterialTheme.colorScheme.secondaryContainer
+                    },
+                    contentColor = when {
+                        isDragging && isOverTrash -> MaterialTheme.colorScheme.onError
+                        isDragging -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.onSecondaryContainer
+                    }
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.round_add_24),
-                        contentDescription = null
+                        painter = painterResource(
+                            if (isDragging) R.drawable.round_do_not_disturb_24
+                            else R.drawable.round_add_24
+                        ),
+                        contentDescription = null,
                     )
                 }
             }
@@ -891,7 +908,7 @@ fun TimerItem(
     isDragging: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val elevation by animateIntAsState(if (isDragging) 8 else 2)
+    val elevationAnimation by animateIntAsState(if (isDragging) 8 else 2)
 
     Surface(
         modifier = modifier
@@ -899,7 +916,7 @@ fun TimerItem(
             .aspectRatio(1f),
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = elevation.dp
+        shadowElevation = elevationAnimation.dp
     ) {
         CircularProgressIndicator(
             progress = { 1f },
