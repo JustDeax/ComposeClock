@@ -7,8 +7,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 
 @Composable
 fun AnimatedTitle(title: String) {
@@ -24,8 +22,7 @@ fun AnimatedTitle(title: String) {
     ) { currentText ->
         Text(
             text = currentText,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.SemiBold
+            style = Typography.titleLarge
         )
     }
 }

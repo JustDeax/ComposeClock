@@ -107,24 +107,30 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
     val pauseLambda = remember(timer) { { timer.pause() } }
     val resetLambda = remember(timer) { { isStop: Boolean -> timer.reset(isStop) } }
     val addMinuteLambda = remember(timer) { { timer.addMinute() } }
-    val moveSavedLambda = remember(timer) { { from: Int, to: Int -> timer.moveSavedTimer(from, to) } }
-    val addSavedLambda = remember(timer, context, timerChars) { {
-        if (timerChars.concatToString() != TimerViewModel.DEFAULT_TIMER_CHARS) {
-            timer.addSavedTimer()
-            true
-        } else {
-            Toast.makeText(context, "Enter time to save", Toast.LENGTH_LONG).show()
-            false
+    val moveSavedLambda =
+        remember(timer) { { from: Int, to: Int -> timer.moveSavedTimer(from, to) } }
+    val addSavedLambda = remember(timer, context, timerChars) {
+        {
+            if (timerChars.concatToString() != TimerViewModel.DEFAULT_TIMER_CHARS) {
+                timer.addSavedTimer()
+                true
+            } else {
+                Toast.makeText(context, "Enter time to save", Toast.LENGTH_LONG).show()
+                false
+            }
         }
-    } }
+    }
     val removeSavedLambda = remember(timer) { { index: Int -> timer.removeSavedTimer(index) } }
     val textAppendLambda = remember(timer) { { char: Char -> timer.textAppend(char) } }
     val textBackspaceLambda = remember(timer) { { timer.textBackspace() } }
     val textNextFieldLambda = remember(timer) { { timer.textNextField() } }
-    val textChangeLambda = remember(timer) { { savedTimer: SavedTimer -> timer.textChange(savedTimer) } }
-    val changePomodoroModeLambda = remember(context) { {
-        Toast.makeText(context, "Pomodoro mode not available now", Toast.LENGTH_LONG).show()
-    } }
+    val textChangeLambda =
+        remember(timer) { { savedTimer: SavedTimer -> timer.textChange(savedTimer) } }
+    val changePomodoroModeLambda = remember(context) {
+        {
+            Toast.makeText(context, "Pomodoro mode not available now", Toast.LENGTH_LONG).show()
+        }
+    }
 
     TimerScreenContent(
         isPortrait = isPortrait,
@@ -582,7 +588,7 @@ fun NumberPad(
 
     val sizeAnimation by animateIntAsState(
         targetValue =
-            if (isStarted) 0 else if(isPortrait) maxHeight else buttonWidth * 3,
+            if (isStarted) 0 else if (isPortrait) maxHeight else buttonWidth * 3,
         animationSpec = keyframes { durationMillis = 300 },
     )
 
@@ -776,7 +782,12 @@ fun SavedTimersBottomSheet(
             if (timers.isEmpty()) {
                 Text(
                     text = "No saved timers\n\nPress the button to save the current timer (except 00:00:00)",
-                    modifier = Modifier.padding(bottom = (80 + 12 + 12).dp),
+                    modifier = Modifier.padding(
+                        start = 24.dp,
+                        top = 24.dp,
+                        bottom = (80 + 12 + 12).dp,
+                        end = 24.dp
+                    ),
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center,
                     softWrap = true,
@@ -791,8 +802,8 @@ fun SavedTimersBottomSheet(
                     .nestedScroll(nestedScrollConnection)
                     .reorderable(state),
                 contentPadding = PaddingValues(
-                    top = 12.dp,
                     start = 12.dp,
+                    top = 12.dp,
                     end = 12.dp,
                     bottom = (80 + 12 + 12).dp
                 ),
@@ -811,8 +822,7 @@ fun SavedTimersBottomSheet(
                             }
                             .zIndex(if (isDragging) 10f else 1f)
                             .graphicsLayer {
-                                translationX =
-                                    if (isDragging) state.draggingItemLeft else 0f
+                                translationX = if (isDragging) state.draggingItemLeft else 0f
                                 translationY = if (isDragging) state.draggingItemTop else 0f
                                 alpha = if (isDragging) 0.9f else 1f
                                 scaleX = if (isDragging && isOverTrash) 0.8f else 1f
@@ -832,10 +842,13 @@ fun SavedTimersBottomSheet(
             }
 
             if (state.draggingItemKey != null) {
+                val padding by animateIntAsState(if (isOverTrash) 8 else 12)
+                val size by animateIntAsState(if (isOverTrash) 90 else 80)
+
                 Surface(
                     modifier = Modifier
-                        .padding(if (isOverTrash) 8.dp else 12.dp)
-                        .size(if (isOverTrash) 90.dp else 80.dp)
+                        .padding(padding.dp)
+                        .size(size.dp)
                         .align(Alignment.BottomCenter)
                         .onGloballyPositioned { positions ->
                             trashCanBounds = positions.boundsInWindow()

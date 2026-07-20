@@ -25,6 +25,11 @@ val Typography = Typography(
         fontSize = 16.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.5.sp
+    ),
+    titleLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 24.sp
     )
 )
 
@@ -60,7 +65,8 @@ fun AppTheme(
             scheme.copy(
                 background = Color.Black,
                 surface = Color.Black,
-                surfaceContainer = Color.Black
+                surfaceContainer = Color.Black,
+                surfaceContainerLow = Color.Black
             )
         } else {
             scheme

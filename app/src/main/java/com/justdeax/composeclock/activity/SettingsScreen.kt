@@ -62,6 +62,7 @@ import com.justdeax.composeclock.ui.FloatingDropdownMenuItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.SettingsTitle
+import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.dialog.ColorPickerDialog
 import com.justdeax.composeclock.ui.dialog.FloatingDialog
 import com.justdeax.composeclock.ui.dialog.RadioDialog
@@ -87,7 +88,10 @@ fun SettingsScreen(
                 @OptIn(ExperimentalMaterial3Api::class)
                 TopAppBar(
                     title = {
-                        AnimatedTitle("Settings")
+                        Text(
+                            text = "Settings",
+                            style = Typography.titleLarge
+                        )
                     },
                     actions = {
                         SettingsDropdownMenu(isPortrait, settings)
