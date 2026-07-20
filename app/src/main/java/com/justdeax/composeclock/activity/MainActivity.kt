@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
                 settingsViewModel,
                 timerViewModel,
                 stopwatchViewModel,
-                settingsViewModel.initialPage
+                settingsViewModel.initialPage.value
             )
         }
     }

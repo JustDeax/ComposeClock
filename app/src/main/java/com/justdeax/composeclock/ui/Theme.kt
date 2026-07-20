@@ -39,13 +39,14 @@ fun AppTheme(
     val systemInDarkTheme = isSystemInDarkTheme()
     val isDarkTheme = remember(appThemeMode, systemInDarkTheme) {
         when (appThemeMode) {
+            AppThemeMode.Amoled.ordinal -> true
             AppThemeMode.Dark.ordinal -> true
             AppThemeMode.Light.ordinal -> false
             else -> systemInDarkTheme
         }
     }
-    val colorScheme = remember(appThemeColor, appThemePalette, context, isDarkTheme) {
-        if (appThemeColor == -1 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    val colorScheme = remember(appThemeMode, appThemeColor, appThemePalette, context, isDarkTheme) {
+        val scheme = if (appThemeColor == -1 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (isDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         } else {
             dynamicColorScheme(
@@ -53,6 +54,16 @@ fun AppTheme(
                 isDark = isDarkTheme,
                 style = appThemePalette
             )
+        }
+
+        if (appThemeMode == AppThemeMode.Amoled.ordinal) {
+            scheme.copy(
+                background = Color.Black,
+                surface = Color.Black,
+                surfaceContainer = Color.Black
+            )
+        } else {
+            scheme
         }
     }
 

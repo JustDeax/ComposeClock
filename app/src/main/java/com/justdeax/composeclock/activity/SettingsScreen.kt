@@ -77,9 +77,9 @@ fun SettingsScreen(
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
 
     val appThemeMode by settings.appThemeMode
-        .flow.collectAsStateWithLifecycle(0)
+        .flow.collectAsStateWithLifecycle(settings.initialThemeMode.intValue)
     val appThemeColor by settings.appThemeColor
-        .flow.collectAsStateWithLifecycle(0)
+        .flow.collectAsStateWithLifecycle(settings.initialThemeColor.intValue)
 
     AppTheme(appThemeMode, appThemeColor) {
         Scaffold(
@@ -143,9 +143,9 @@ fun SettingsScreenContent(
     var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
 
     val appThemeMode by settings.appThemeMode
-        .flow.collectAsStateWithLifecycle(0)
-    val appSeedColor by settings.appThemeColor
-        .flow.collectAsStateWithLifecycle(0)
+        .flow.collectAsStateWithLifecycle(settings.initialThemeMode.intValue)
+    val appThemeColor by settings.appThemeColor
+        .flow.collectAsStateWithLifecycle(settings.initialThemeColor.intValue)
     val appStartPage by settings.appStartPage
         .flow.collectAsStateWithLifecycle(0)
     val appScreenAlwaysOn by settings.appScreenAlwaysOn
@@ -186,7 +186,7 @@ fun SettingsScreenContent(
             modifier = Modifier
                 .size(40.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color(appSeedColor))
+                .background(Color(appThemeColor))
                 .clickable { showAppSeedColorDialog = true }
         )
     }
@@ -314,7 +314,7 @@ fun SettingsScreenContent(
     if (showAppSeedColorDialog) {
         ColorPickerDialog(
             isPortrait = isPortrait,
-            currentColor = appSeedColor,
+            currentColor = appThemeColor,
             onDismiss = { showAppSeedColorDialog = false },
             onConfirm = { color ->
                 settings.set(settings.appThemeColor, color)

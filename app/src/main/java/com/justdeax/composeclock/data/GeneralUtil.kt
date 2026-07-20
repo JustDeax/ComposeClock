@@ -3,7 +3,7 @@ package com.justdeax.composeclock.data
 import com.justdeax.composeclock.R
 
 enum class AppThemeMode(val title: String) {
-    System("System"), Dark("Dark"), Light("Light")
+    System("System"), Amoled("AMOLED"), Dark("Dark"), Light("Light")
 }
 
 enum class Page(val title: String, val idResource: Int) {

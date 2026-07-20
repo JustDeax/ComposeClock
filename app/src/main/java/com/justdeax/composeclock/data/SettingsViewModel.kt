@@ -2,6 +2,7 @@ package com.justdeax.composeclock.data
 
 import android.app.Application
 import android.content.Intent
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -39,22 +40,30 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     var isReady = mutableStateOf(false)
         private set
 
-    var initialPage: Page = Page.Alarm
+    var initialPage = mutableStateOf(Page.Alarm)
+        private set
+
+    var initialThemeMode = mutableIntStateOf(AppThemeMode.System.ordinal)
+        private set
+
+    var initialThemeColor = mutableIntStateOf(0xFF6750A4.toInt())
         private set
 
     fun setupInitialPage(intent: Intent?) {
         if (isReady.value) return
 
-        val pageFromIntent = Page.entries.find { it.name == intent?.action }
+        viewModelScope.launch {
+            initialThemeMode.intValue = appThemeMode.flow.first()
+            initialThemeColor.intValue = appThemeColor.flow.first()
 
-        if (pageFromIntent == null) {
-            viewModelScope.launch {
+            val pageFromIntent = Page.entries.find { it.name == intent?.action }
+            if (pageFromIntent == null) {
                 val pageIndex = appStartPage.flow.first()
-                initialPage = Page.entries[pageIndex]
-                isReady.value = true
+                initialPage.value = Page.entries[pageIndex]
+            } else {
+                initialPage.value = pageFromIntent
             }
-        } else {
-            initialPage = pageFromIntent
+
             isReady.value = true
         }
     }

@@ -73,9 +73,9 @@ fun MainScreen(
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
 
     val appThemeMode by settings.appThemeMode
-        .flow.collectAsStateWithLifecycle(0)
+        .flow.collectAsStateWithLifecycle(settings.initialThemeMode.intValue)
     val appThemeColor by settings.appThemeColor
-        .flow.collectAsStateWithLifecycle(0)
+        .flow.collectAsStateWithLifecycle(settings.initialThemeColor.intValue)
     val appScreenAlwaysOn by settings.appScreenAlwaysOn
         .flow.collectAsStateWithLifecycle(false)
 
@@ -191,6 +191,10 @@ fun MainScreen(
                 }
             }
         }
+    }
+
+    LaunchedEffect(initialPage) {
+        pagerState.scrollToPage(initialPage.ordinal)
     }
 }
 
