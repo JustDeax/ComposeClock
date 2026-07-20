@@ -10,16 +10,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.Page
+import com.materialkolor.PaletteStyle
 
 @Composable
 fun ScreenPreview(
     title: String,
     page: Page,
     appThemeMode: Int = AppThemeMode.Dark.ordinal,
-    appSeedColor: Int = 0xFF6750A4.toInt(),
+    appThemeColor: Int = 0xFF6750A4.toInt(),
+    appThemePalette: PaletteStyle = PaletteStyle.TonalSpot,
     content: @Composable () -> Unit
 ) {
-    AppTheme(appThemeMode, appSeedColor) {
+    AppTheme(appThemeMode, appThemeColor, appThemePalette) {
         Scaffold(
             topBar = {
                 @OptIn(ExperimentalMaterial3Api::class)
