@@ -12,15 +12,13 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        settingsViewModel.setupInitialPage(null)
+        settingsViewModel.setupActivityData(intent)
         enableEdgeToEdge()
         setContent {
-            if (settingsViewModel.isReady.value) {
-                SettingsScreen(
-                    activity = this,
-                    settings = settingsViewModel
-                )
-            }
+            SettingsScreen(
+                activity = this,
+                settings = settingsViewModel
+            )
         }
     }
 }

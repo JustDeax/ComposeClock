@@ -33,6 +33,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.data.INTENT_THEME_COLOR
+import com.justdeax.composeclock.data.INTENT_THEME_MODE
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.SettingsViewModel
 import com.justdeax.composeclock.stopwatch.StopwatchClickAction
@@ -112,6 +114,8 @@ fun MainScreen(
                                 settings = settings,
                                 timer = timer,
                                 stopwatch = stopwatch,
+                                appThemeMode = appThemeMode,
+                                appThemeColor = appThemeColor,
                                 page = Page.entries[pagerState.currentPage],
                             )
                         }
@@ -172,6 +176,8 @@ fun MainScreen(
                             settings = settings,
                             timer = timer,
                             stopwatch = stopwatch,
+                            appThemeMode = appThemeMode,
+                            appThemeColor = appThemeColor,
                             page = Page.entries[pagerState.currentPage]
                         )
                     }
@@ -221,6 +227,8 @@ fun MainDropdownMenu(
     settings: SettingsViewModel,
     timer: TimerViewModel,
     stopwatch: StopwatchViewModel,
+    appThemeMode: Int,
+    appThemeColor: Int,
     page: Page
 ) {
     var showTopAppBarMenu by remember { mutableStateOf(false) }
@@ -254,9 +262,11 @@ fun MainDropdownMenu(
             idResource = R.drawable.round_settings_24
         ) {
             showTopAppBarMenu = false
-            context.startActivity(
-                Intent(context, SettingsActivity::class.java)
-            )
+            val intent = Intent(context, SettingsActivity::class.java).apply {
+                putExtra(INTENT_THEME_MODE, appThemeMode)
+                putExtra(INTENT_THEME_COLOR, appThemeColor)
+            }
+            context.startActivity(intent)
         }
 
         when (page) {

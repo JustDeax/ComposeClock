@@ -24,11 +24,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
-        settingsViewModel.setupInitialPage(intent)
+        settingsViewModel.setupInitialData(intent)
         splashScreen.setKeepOnScreenCondition { !settingsViewModel.isReady.value }
-
-        enableEdgeToEdge()
         requestNotificationPermission()
+        enableEdgeToEdge()
         setContent {
             MainScreen(
                 settingsViewModel,

@@ -2,6 +2,9 @@ package com.justdeax.composeclock.data
 
 import com.justdeax.composeclock.R
 
+const val INTENT_THEME_MODE = "theme_mode"
+const val INTENT_THEME_COLOR = "theme color"
+
 enum class AppThemeMode(val title: String) {
     System("System"), Amoled("AMOLED"), Dark("Dark"), Light("Light")
 }

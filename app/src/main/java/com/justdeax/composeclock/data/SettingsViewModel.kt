@@ -46,25 +46,37 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     var initialThemeMode = mutableIntStateOf(AppThemeMode.System.ordinal)
         private set
 
-    var initialThemeColor = mutableIntStateOf(0xFF6750A4.toInt())
+    var initialThemeColor = mutableIntStateOf(-1)
         private set
 
-    fun setupInitialPage(intent: Intent?) {
+    fun setupInitialData(intent: Intent?) {
         if (isReady.value) return
 
         viewModelScope.launch {
-            initialThemeMode.intValue = appThemeMode.flow.first()
-            initialThemeColor.intValue = appThemeColor.flow.first()
+            val mode = appThemeMode.flow.first()
+            val color = appThemeColor.flow.first()
+            val startPageIndex = appStartPage.flow.first()
+
+            initialThemeMode.intValue = mode
+            initialThemeColor.intValue = color
 
             val pageFromIntent = Page.entries.find { it.name == intent?.action }
-            if (pageFromIntent == null) {
-                val pageIndex = appStartPage.flow.first()
-                initialPage.value = Page.entries[pageIndex]
-            } else {
-                initialPage.value = pageFromIntent
-            }
+            initialPage.value =
+                pageFromIntent ?: Page.entries.getOrElse(startPageIndex) { Page.Alarm }
 
             isReady.value = true
         }
+    }
+
+    fun setupActivityData(intent: Intent?) {
+        val defaultIntentExtra = -1448
+
+        val intentThemeMode =
+            intent?.getIntExtra(INTENT_THEME_MODE, defaultIntentExtra) ?: defaultIntentExtra
+        val intentThemeColor =
+            intent?.getIntExtra(INTENT_THEME_COLOR, defaultIntentExtra) ?: defaultIntentExtra
+
+        if (intentThemeMode != defaultIntentExtra) initialThemeMode.intValue = intentThemeMode
+        if (intentThemeColor != defaultIntentExtra) initialThemeColor.intValue = intentThemeColor
     }
 }
