@@ -11,10 +11,14 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,7 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ColorPickerDialog(
     isPortrait: Boolean,
@@ -45,33 +48,40 @@ fun ColorPickerDialog(
         0xFF6750A4  // Default
     ).map { Color(it) }.distinct()
 
+    val scrollState = rememberScrollState()
+    val infinitePresetColors = remember {
+        (0 until 360 step 10).map { hue ->
+            Color.hsl(hue = hue.toFloat(), saturation = 0.65f, lightness = 0.45f)
+        }
+    }
+
     FloatingDialog(
         isPortrait = isPortrait,
-        title = { Text("Select App Color") },
+        title = { Text("Select theme Color") },
         text = {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(scrollState),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(
-                    modifier = Modifier.padding(vertical = 16.dp),
-                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    maxItemsInEachRow = 4
+                    maxItemsInEachRow = if (isPortrait) 4 else 8
                 ) {
-                    presetColors.forEach { color ->
-                        val isSelected = color.toArgb() == currentColor
-
+                    infinitePresetColors.forEach { color ->
                         Box(
-                            modifier = Modifier
-                                .padding(4.dp)
-                                .size(48.dp)
-                                .clip(CircleShape)
+                            Modifier
+                                .size(52.dp)
+                                .clip(RoundedCornerShape(12.dp))
                                 .background(color)
                                 .border(
-                                    width = if (isSelected) 3.dp else 0.dp,
-                                    color = Color.White,
-                                    shape = CircleShape
+                                    width = if (color.toArgb() == currentColor) 3.dp else 0.dp,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    shape = RoundedCornerShape(9.dp)
                                 )
                                 .clickable { onConfirm(color.toArgb()) }
                         )

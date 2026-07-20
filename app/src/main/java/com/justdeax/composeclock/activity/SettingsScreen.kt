@@ -187,7 +187,7 @@ fun SettingsScreenContent(
 
     ActivitySettingsRow("App Color") {
         Box(
-            modifier = Modifier
+            Modifier
                 .size(40.dp)
                 .clip(RoundedCornerShape(8.dp))
                 .background(Color(appThemeColor))

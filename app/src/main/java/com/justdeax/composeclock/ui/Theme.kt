@@ -19,6 +19,8 @@ import com.justdeax.composeclock.data.AppThemeMode
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
 
+val StandardColor = Color(0)
+
 val Typography = Typography(
     bodyLarge = TextStyle(
         fontFamily = FontFamily.Default,
@@ -57,7 +59,7 @@ fun AppTheme(
             if (isDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         } else {
             dynamicColorScheme(
-                seedColor = Color(appThemeColor),
+                seedColor = if (appThemeColor == -1) StandardColor else Color(appThemeColor),
                 isDark = isDarkTheme,
                 style = appThemePalette
             )
