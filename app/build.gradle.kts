@@ -48,6 +48,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.composereorderable.reorderable)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.material.kolor)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

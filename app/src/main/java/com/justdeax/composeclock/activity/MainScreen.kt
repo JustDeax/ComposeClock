@@ -34,8 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
-import com.justdeax.composeclock.data.PageData
 import com.justdeax.composeclock.data.SettingsViewModel
+import com.justdeax.composeclock.stopwatch.StopwatchClickAction
 import com.justdeax.composeclock.stopwatch.StopwatchScreen
 import com.justdeax.composeclock.stopwatch.StopwatchViewModel
 import com.justdeax.composeclock.timer.TimerScreen
@@ -54,7 +54,6 @@ import com.justdeax.composeclock.ui.dialog.AutostartDialog
 import com.justdeax.composeclock.ui.dialog.RadioDialog
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
 import com.justdeax.composeclock.util.SoundUtil
-import com.justdeax.composeclock.util.StringGenerator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -67,44 +66,21 @@ fun MainScreen(
     initialPage: Page
 ) {
     val scope = rememberCoroutineScope()
-    val pagesData = remember {
-        listOf(
-            PageData(
-                Page.Alarm,
-                "Alarm",
-                R.drawable.alarm_24dp_e3e3e3_fill0_wght400_grad0_opsz24
-            ),
-            PageData(
-                Page.Timer,
-                "Timer",
-                R.drawable.hourglass_empty_24dp_e3e3e3_fill0_wght500_grad0_opsz24
-            ),
-            PageData(
-                Page.Stopwatch,
-                "Stopwatch",
-                R.drawable.timer_24dp_e3e3e3_fill0_wght500_grad0_opsz24
-            ),
-            PageData(
-                Page.WorldClock,
-                "World Clock",
-                R.drawable.globe_24dp_e3e3e3_fill0_wght500_grad0_opsz24
-            )
-        )
-    }
     val pagerState = rememberPagerState(
-        pageCount = { pagesData.size },
+        pageCount = { Page.entries.size },
         initialPage = initialPage.ordinal
     )
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
 
     val appThemeMode by settings.appThemeMode
         .flow.collectAsStateWithLifecycle(0)
+    val appThemeColor by settings.appThemeColor
+        .flow.collectAsStateWithLifecycle(0)
     val appScreenAlwaysOn by settings.appScreenAlwaysOn
         .flow.collectAsStateWithLifecycle(false)
 
     var showMainTitle by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
-        showMainTitle = true
         delay(2000.milliseconds)
         showMainTitle = false
     }
@@ -117,14 +93,15 @@ fun MainScreen(
         }
     }
 
-    AppTheme(appThemeMode) {
+    AppTheme(appThemeMode, appThemeColor) {
         if (isPortrait) {
             Scaffold(
+                modifier = Modifier.fillMaxSize(),
                 topBar = {
                     @OptIn(ExperimentalMaterial3Api::class)
                     TopAppBar(
                         title = {
-                            val pageTitle = pagesData[pagerState.currentPage].title
+                            val pageTitle = Page.entries[pagerState.currentPage].title
                             val mainTitle = stringResource(R.string.app_name)
 
                             AnimatedTitle(if (showMainTitle) mainTitle else pageTitle)
@@ -135,40 +112,39 @@ fun MainScreen(
                                 settings = settings,
                                 timer = timer,
                                 stopwatch = stopwatch,
-                                page = pagesData[pagerState.currentPage].page,
+                                page = Page.entries[pagerState.currentPage],
                             )
                         }
                     )
                 },
                 bottomBar = {
                     FloatingNavigationBar {
-                        pagesData.forEach { i ->
+                        Page.entries.forEach { i ->
                             FloatingNavigationBarItem(
                                 currentPage = pagerState.currentPage,
-                                pageOrdinal = i.page.ordinal,
+                                pageOrdinal = i.ordinal,
                                 title = i.title,
                                 idResource = i.idResource,
                             ) {
                                 scope.launch {
-                                    pagerState.animateScrollToPage(i.page.ordinal)
+                                    pagerState.animateScrollToPage(i.ordinal)
                                 }
                             }
                         }
                     }
-                },
-                modifier = Modifier.fillMaxSize()
+                }
             ) { innerPadding ->
                 HorizontalPager(
                     state = pagerState,
                     userScrollEnabled = false,
-                    beyondViewportPageCount = pagesData.size,
+                    beyondViewportPageCount = Page.entries.size,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) { i ->
                     MainScreenContent(
-                        page = pagesData[i].page,
                         isPortrait = true,
+                        page = Page.entries[i],
                         timer = timer,
                         stopwatch = stopwatch
                     )
@@ -178,15 +154,15 @@ fun MainScreen(
             Scaffold(Modifier.fillMaxSize()) { innerPadding ->
                 Row(Modifier.padding(innerPadding)) {
                     FloatingNavigationRail {
-                        pagesData.forEach { i ->
+                        Page.entries.forEach { i ->
                             FloatingNavigationRailItem(
                                 currentPage = pagerState.currentPage,
-                                pageOrdinal = i.page.ordinal,
+                                pageOrdinal = i.ordinal,
                                 title = i.title,
                                 idResource = i.idResource,
                             ) {
                                 scope.launch {
-                                    pagerState.animateScrollToPage(i.page.ordinal)
+                                    pagerState.animateScrollToPage(i.ordinal)
                                 }
                             }
                         }
@@ -196,20 +172,20 @@ fun MainScreen(
                             settings = settings,
                             timer = timer,
                             stopwatch = stopwatch,
-                            page = pagesData[pagerState.currentPage].page
+                            page = Page.entries[pagerState.currentPage]
                         )
                     }
                     VerticalPager(
                         state = pagerState,
                         userScrollEnabled = false,
-                        beyondViewportPageCount = pagesData.size,
+                        beyondViewportPageCount = Page.entries.size,
                         modifier = Modifier.weight(1f)
                     ) { i ->
                         MainScreenContent(
-                            page = pagesData[i].page,
                             isPortrait = false,
                             timer = timer,
-                            stopwatch = stopwatch
+                            stopwatch = stopwatch,
+                            page = Page.entries[i],
                         )
                     }
                 }
@@ -220,10 +196,10 @@ fun MainScreen(
 
 @Composable
 fun MainScreenContent(
-    page: Page,
     isPortrait: Boolean,
     timer: TimerViewModel,
-    stopwatch: StopwatchViewModel
+    stopwatch: StopwatchViewModel,
+    page: Page,
 ) {
     FloatingPage {
         when (page) {
@@ -244,9 +220,9 @@ fun MainDropdownMenu(
     page: Page
 ) {
     var showTopAppBarMenu by remember { mutableStateOf(false) }
+    var showTmSoundPickerDialog by remember { mutableStateOf(false) }
     var showSwAutostartDialog by remember { mutableStateOf(false) }
     var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
-    var showTmSoundPickerDialog by remember { mutableStateOf(false) }
 
     val tmSoundUri by settings.tmSoundUri
         .flow.collectAsStateWithLifecycle("")
@@ -380,7 +356,7 @@ fun MainDropdownMenu(
                 FloatingDropdownMenuItem(
                     text = "Time Click Action",
                     content = {
-                        if (swTimeClickAction == 0) {
+                        if (swTimeClickAction == StopwatchClickAction.NONE.ordinal) {
                             Spacer(Modifier.width(24.dp))
                         } else {
                             Icon(
@@ -390,9 +366,7 @@ fun MainDropdownMenu(
                         }
                         Icon(
                             painter = painterResource(
-                                StringGenerator.swTimeClickActionId(
-                                    swTimeClickAction
-                                )
+                                StopwatchClickAction.entries[swTimeClickAction].idResources
                             ),
                             contentDescription = null
                         )
@@ -432,7 +406,7 @@ fun MainDropdownMenu(
             title = "Change Time Click Action",
             text = "You can choose whats action will be use if you click on time",
             currentIndex = swTimeClickAction,
-            options = StringGenerator.swTimeClickActionStringArray,
+            options = StopwatchClickAction.entries.map { it.title }.toTypedArray(),
             onDismiss = { showSwTimeClickActionDialog = false },
             onConfirm = { i ->
                 settings.set(settings.swTimeClickAction, i)

@@ -20,6 +20,6 @@ object SoundUtil {
     }
 
     const val NONE = ""
-    const val DEFAULT = "\uD808\uDC31\uD80C\uD80C\uD835\uDD6D"
+    const val DEFAULT = "Default"
     const val UNKNOWN = "Unknown"
 }

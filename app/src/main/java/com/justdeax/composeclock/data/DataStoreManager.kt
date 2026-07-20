@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.justdeax.composeclock.stopwatch.StopwatchClickAction
 import com.justdeax.composeclock.util.SoundUtil
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -29,8 +30,9 @@ class DataStoreManager(context: Context) {
         }
     }
 
-    val appThemeMode = preference(intPreferencesKey("TM"), 0)
-    val appStartPage = preference(intPreferencesKey("FP"), 0)
+    val appThemeMode = preference(intPreferencesKey("TM"), AppThemeMode.System.ordinal)
+    val appThemeColor = preference(intPreferencesKey("ASC"), 0xFF6750A4.toInt())
+    val appStartPage = preference(intPreferencesKey("FP"), Page.Alarm.ordinal)
     val appScreenAlwaysOn = preference(booleanPreferencesKey("SAO"), false)
 
     //Alarm (ar)
@@ -42,7 +44,7 @@ class DataStoreManager(context: Context) {
 
     //Timer (tm)
     val tmSoundUri = preference(stringPreferencesKey("TM_S"), SoundUtil.DEFAULT)
-    val tmGraduallyIncreaseVolume = preference(booleanPreferencesKey("TM_GIV"), true)
+    val tmGraduallyIncreaseVolume = preference(booleanPreferencesKey("TM_GIV"), false)
     val tmVibrate = preference(booleanPreferencesKey("TM_V"), false)
 
     val tmSavedJson = preference(stringPreferencesKey("TM_SJ"), "")
@@ -55,7 +57,8 @@ class DataStoreManager(context: Context) {
 
     //Stopwatch (sw)
     val swNotificationMode = preference(booleanPreferencesKey("SW_NM"), true)
-    val swTimeClickAction = preference(intPreferencesKey("SW_TCA"), 1)
+    val swTimeClickAction =
+        preference(intPreferencesKey("SW_TCA"), StopwatchClickAction.RESUME_PAUSE.ordinal)
 
     val swElapsedTimeBeforePause = preference(longPreferencesKey("SW_ETP"), 0L)
     val swStartTimeStamp = preference(longPreferencesKey("SW_STT"), 0L)

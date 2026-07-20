@@ -3,6 +3,7 @@ package com.justdeax.composeclock.activity
 import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,6 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -46,8 +49,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.BuildConfig
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.SettingsViewModel
+import com.justdeax.composeclock.stopwatch.StopwatchClickAction
 import com.justdeax.composeclock.ui.ActivitySettingsRow
 import com.justdeax.composeclock.ui.AnimatedTitle
 import com.justdeax.composeclock.ui.AppTheme
@@ -57,11 +62,11 @@ import com.justdeax.composeclock.ui.FloatingDropdownMenuItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.SettingsTitle
+import com.justdeax.composeclock.ui.dialog.ColorPickerDialog
 import com.justdeax.composeclock.ui.dialog.FloatingDialog
 import com.justdeax.composeclock.ui.dialog.RadioDialog
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
 import com.justdeax.composeclock.util.SoundUtil
-import com.justdeax.composeclock.util.StringGenerator
 
 @Composable
 fun SettingsScreen(
@@ -73,8 +78,10 @@ fun SettingsScreen(
 
     val appThemeMode by settings.appThemeMode
         .flow.collectAsStateWithLifecycle(0)
+    val appThemeColor by settings.appThemeColor
+        .flow.collectAsStateWithLifecycle(0)
 
-    AppTheme(appThemeMode) {
+    AppTheme(appThemeMode, appThemeColor) {
         Scaffold(
             topBar = {
                 @OptIn(ExperimentalMaterial3Api::class)
@@ -113,7 +120,10 @@ fun SettingsScreen(
                             .fillMaxWidth()
                             .verticalScroll(scrollState)
                     ) {
-                        SettingsScreenContent(settings, isPortrait)
+                        SettingsScreenContent(
+                            isPortrait = isPortrait,
+                            settings = settings
+                        )
                     }
                 }
             }
@@ -123,15 +133,18 @@ fun SettingsScreen(
 
 @Composable
 fun SettingsScreenContent(
-    settings: SettingsViewModel,
-    isPortrait: Boolean
+    isPortrait: Boolean,
+    settings: SettingsViewModel
 ) {
     var showAppThemeModeDialog by remember { mutableStateOf(false) }
-    var showTmSoundPickerDialog by remember { mutableStateOf(false) }
+    var showAppSeedColorDialog by remember { mutableStateOf(false) }
     var showAppStartPage by remember { mutableStateOf(false) }
+    var showTmSoundPickerDialog by remember { mutableStateOf(false) }
     var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
 
     val appThemeMode by settings.appThemeMode
+        .flow.collectAsStateWithLifecycle(0)
+    val appSeedColor by settings.appThemeColor
         .flow.collectAsStateWithLifecycle(0)
     val appStartPage by settings.appStartPage
         .flow.collectAsStateWithLifecycle(0)
@@ -160,10 +173,22 @@ fun SettingsScreenContent(
             showAppThemeModeDialog = true
         }) {
             Text(
-                text = StringGenerator.appThemeModeStringArray[appThemeMode],
+                text = AppThemeMode.entries[appThemeMode].title,
                 style = MaterialTheme.typography.titleMedium
             )
         }
+    }
+
+    FloatingSpacer()
+
+    ActivitySettingsRow("App Color") {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(appSeedColor))
+                .clickable { showAppSeedColorDialog = true }
+        )
     }
 
     FloatingSpacer()
@@ -173,7 +198,7 @@ fun SettingsScreenContent(
             showAppStartPage = true
         }) {
             Text(
-                text = Page.entries[appStartPage].name,
+                text = Page.entries[appStartPage].title,
                 style = MaterialTheme.typography.titleMedium
             )
         }
@@ -246,7 +271,7 @@ fun SettingsScreenContent(
         ElevatedButton(onClick = {
             showSwTimeClickActionDialog = true
         }) {
-            if (swTimeClickAction != 0) {
+            if (swTimeClickAction != StopwatchClickAction.NONE.ordinal) {
                 Icon(
                     painter = painterResource(R.drawable.round_play_arrow_24),
                     contentDescription = null
@@ -254,7 +279,7 @@ fun SettingsScreenContent(
             }
             Icon(
                 painter = painterResource(
-                    StringGenerator.swTimeClickActionId(swTimeClickAction)
+                    StopwatchClickAction.entries[swTimeClickAction].idResources
                 ),
                 contentDescription = null
             )
@@ -277,11 +302,23 @@ fun SettingsScreenContent(
             isPortrait = isPortrait,
             title = "Theme",
             currentIndex = appThemeMode,
-            options = StringGenerator.appThemeModeStringArray,
+            options = AppThemeMode.entries.map { it.name }.toTypedArray(),
             onDismiss = { showAppThemeModeDialog = false },
             onConfirm = { i ->
                 settings.set(settings.appThemeMode, i)
                 showAppThemeModeDialog = false
+            }
+        )
+    }
+
+    if (showAppSeedColorDialog) {
+        ColorPickerDialog(
+            isPortrait = isPortrait,
+            currentColor = appSeedColor,
+            onDismiss = { showAppSeedColorDialog = false },
+            onConfirm = { color ->
+                settings.set(settings.appThemeColor, color)
+                showAppSeedColorDialog = false
             }
         )
     }
@@ -291,7 +328,7 @@ fun SettingsScreenContent(
             isPortrait = isPortrait,
             title = "Choose app start page",
             currentIndex = appStartPage,
-            options = StringGenerator.appStartPageStringArray,
+            options = Page.entries.map { it.title }.toTypedArray(),
             onDismiss = { showAppStartPage = false },
             onConfirm = { i ->
                 settings.set(settings.appStartPage, i)
@@ -318,7 +355,7 @@ fun SettingsScreenContent(
             title = "Change Time Click Action",
             text = "You can choose whats action will be use if you click on time",
             currentIndex = swTimeClickAction,
-            options = StringGenerator.swTimeClickActionStringArray,
+            options = StopwatchClickAction.entries.map { it.title }.toTypedArray(),
             onDismiss = { showSwTimeClickActionDialog = false },
             onConfirm = { i ->
                 settings.set(settings.swTimeClickAction, i)
@@ -465,7 +502,7 @@ fun SettingsDropdownMenu(
 @Preview
 @Composable
 fun SettingsActivityPreview() {
-    AppTheme(2) {
+    AppTheme(2, 0xFF6750A4.toInt()) {
         Scaffold(
             topBar = {
                 @OptIn(ExperimentalMaterial3Api::class)

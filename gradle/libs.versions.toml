@@ -3,6 +3,7 @@ lifecycleRuntimeKtx = "2.11.0"
 datastorePreferences = "1.2.1"
 coreSplashscreen = "1.2.0"
 reorderable = "0.9.6"
+materialKolor = "5.0.0"
 
 agp = "9.3.0"
 coreKtx = "1.19.0"
@@ -19,6 +20,7 @@ androidx-datastore-preferences = { module = "androidx.datastore:datastore-prefer
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
 composereorderable-reorderable = { module = "org.burnoutcrew.composereorderable:reorderable", version.ref = "reorderable" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json" }
+material-kolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
 
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

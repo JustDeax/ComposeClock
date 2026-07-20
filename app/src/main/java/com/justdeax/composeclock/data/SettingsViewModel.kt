@@ -13,6 +13,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val dataStoreManager = (application as App).dataStoreManager
 
     val appThemeMode = dataStoreManager.appThemeMode
+    val appThemeColor = dataStoreManager.appThemeColor
     val appStartPage = dataStoreManager.appStartPage
     val appScreenAlwaysOn = dataStoreManager.appScreenAlwaysOn
 
