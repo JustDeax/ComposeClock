@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -36,6 +35,18 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
             _serviceInstance.value = (service as TimerService.LocalBinder).getService()
+
+            viewModelScope.launch {
+                dataStoreManager.tmSoundUri.flow.collect { value ->
+                    serviceState.updateSettings(endedSoundUri = value)
+                }
+                dataStoreManager.tmGraduallyIncreaseVolume.flow.collect { value ->
+                    serviceState.updateSettings(endedGraduallyIncreaseVolume = value)
+                }
+                dataStoreManager.tmVibrate.flow.collect { value ->
+                    serviceState.updateSettings(endedVibrate = value)
+                }
+            }
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
@@ -109,20 +120,10 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
     fun removeSavedTimer(index: Int) {
         val currentList = savedTimers.value.toMutableList()
+        if (index !in currentList.indices) return
+
         currentList.removeAt(index)
         updateSavedTimer(currentList)
-    }
-
-    fun updateSettings() {
-        viewModelScope.launch(Dispatchers.IO) {
-            dataStoreManager.apply {
-                serviceState.updateSettings(
-                    tmSoundUri.flow.first(),
-                    tmGraduallyIncreaseVolume.flow.first(),
-                    tmVibrate.flow.first()
-                )
-            }
-        }
     }
 
     private val _timerChars = MutableStateFlow(DEFAULT_TIMER_CHARS.toCharArray())
@@ -188,8 +189,6 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
             _timerChars.value = DEFAULT_TIMER_CHARS.toCharArray()
             _charIndex.value = INITIAL_CHAR_INDEX
-
-            updateSettings()
 
             val intent = Intent(application, TimerService::class.java).apply {
                 action = TimerAction.START_RESUME.name

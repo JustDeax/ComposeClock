@@ -112,7 +112,6 @@ fun MainScreen(
                             MainDropdownMenu(
                                 isPortrait = true,
                                 settings = settings,
-                                timer = timer,
                                 stopwatch = stopwatch,
                                 appThemeMode = appThemeMode,
                                 appThemeColor = appThemeColor,
@@ -174,7 +173,6 @@ fun MainScreen(
                         MainDropdownMenu(
                             isPortrait = false,
                             settings = settings,
-                            timer = timer,
                             stopwatch = stopwatch,
                             appThemeMode = appThemeMode,
                             appThemeColor = appThemeColor,
@@ -225,7 +223,6 @@ fun MainScreenContent(
 fun MainDropdownMenu(
     isPortrait: Boolean,
     settings: SettingsViewModel,
-    timer: TimerViewModel,
     stopwatch: StopwatchViewModel,
     appThemeMode: Int,
     appThemeColor: Int,
@@ -289,7 +286,6 @@ fun MainDropdownMenu(
                         settings.tmGraduallyIncreaseVolume,
                         !tmGraduallyIncreaseVolume
                     )
-                    timer.updateSettings()
                 }
                 FloatingDropdownMenuItem(
                     text = "Gradually increase volume",
@@ -310,7 +306,6 @@ fun MainDropdownMenu(
                         settings.tmVibrate,
                         !tmVibrate
                     )
-                    timer.updateSettings()
                 }
                 FloatingDropdownMenuItem(
                     text = "Vibrate",
@@ -401,7 +396,6 @@ fun MainDropdownMenu(
             onDismiss = { showTmSoundPickerDialog = false },
             onConfirm = { uri ->
                 settings.set(settings.tmSoundUri, uri)
-                timer.updateSettings()
                 showTmSoundPickerDialog = false
             }
         )

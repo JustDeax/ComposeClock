@@ -738,23 +738,14 @@ fun SavedTimersBottomSheet(
 
         val state = rememberReorderableLazyGridState(
             onMove = { from, to ->
-                val fromIndex = from.index - 1
-                val toIndex = to.index - 1
-
                 timers.apply {
-                    if (fromIndex !in indices || toIndex !in indices) return@apply
-                    add(toIndex, removeAt(fromIndex))
+                    if (from.index !in indices || to.index !in indices) return@apply
+                    add(to.index, removeAt(from.index))
                 }
             },
             onDragEnd = { from, to ->
-                val fromIndex = from - 1
-                val toIndex = to - 1
-
-                if (isOverTrash && fromIndex in timers.indices) {
-                    removeSaved(fromIndex)
-                } else if (fromIndex != toIndex && fromIndex in timers.indices && toIndex in timers.indices) {
-                    moveSaved(fromIndex, toIndex)
-                }
+                if (isOverTrash) removeSaved(from)
+                else if (from != to) moveSaved(from, to)
                 isOverTrash = false
             }
         )

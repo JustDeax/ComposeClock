@@ -87,13 +87,19 @@ class TimerService : Service() {
     private var endedVibrate = false
 
     fun updateSettings(
-        endedSoundUri: String,
-        endedGraduallyIncreaseVolume: Boolean,
-        endedVibrate: Boolean
+        endedSoundUri: String? = null,
+        endedGraduallyIncreaseVolume: Boolean? = null,
+        endedVibrate: Boolean? = null
     ) {
-        this.endedSoundUri = endedSoundUri
-        this.endedGraduallyIncreaseVolume = endedGraduallyIncreaseVolume
-        this.endedVibrate = endedVibrate
+        endedSoundUri?.let {
+            this.endedSoundUri = endedSoundUri
+        }
+        endedGraduallyIncreaseVolume?.let {
+            this.endedGraduallyIncreaseVolume = endedGraduallyIncreaseVolume
+        }
+        endedVibrate?.let {
+            this.endedVibrate = endedVibrate
+        }
     }
 
     override fun onCreate() {
@@ -231,17 +237,21 @@ class TimerService : Service() {
     private fun startRinging() {
         stopRinging()
 
-        if (endedSoundUri != SoundUtil.NONE) {
+        val soundUri = endedSoundUri
+        val graduallyIncreaseVolume = endedGraduallyIncreaseVolume
+        val vibrate = endedVibrate
+
+        if (soundUri != SoundUtil.NONE) {
             val defaultUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
                 ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-            val alarmUri = if (endedSoundUri == SoundUtil.DEFAULT) {
+            val alarmUri = if (soundUri == SoundUtil.DEFAULT) {
                 defaultUri
             } else try {
-                endedSoundUri.toUri()
+                soundUri.toUri()
             } catch (_: Exception) {
                 defaultUri
             }
-            val initialVolume = if (endedGraduallyIncreaseVolume) 0.15f else 1f
+            val initialVolume = if (graduallyIncreaseVolume) 0.15f else 1f
 
             mediaPlayer = MediaPlayer().apply {
                 setDataSource(this@TimerService, alarmUri)
@@ -257,19 +267,19 @@ class TimerService : Service() {
                 start()
             }
 
-            if (endedGraduallyIncreaseVolume) {
+            if (graduallyIncreaseVolume) {
                 volumeAnimator = ValueAnimator.ofFloat(initialVolume, 1f).apply {
                     duration = 20000L
                     addUpdateListener { animator ->
-                        val v = animator.animatedValue as Float
-                        mediaPlayer?.setVolume(v, v)
+                        val value = animator.animatedValue as Float
+                        mediaPlayer?.setVolume(value, value)
                     }
                     start()
                 }
             }
         }
 
-        if (endedVibrate) {
+        if (vibrate) {
             val pattern = longArrayOf(0, 500, 250, 500)
             val effect = VibrationEffect.createWaveform(pattern, 0)
             vibrator?.vibrate(effect)
