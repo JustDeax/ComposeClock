@@ -4,6 +4,7 @@ import com.justdeax.composeclock.R
 
 const val INTENT_THEME_MODE = "theme_mode"
 const val INTENT_THEME_COLOR = "theme color"
+const val STANDARD_COLOR_HEX = 0xFF006874.toInt()
 
 enum class AppThemeMode(val title: String) {
     System("System"), Amoled("AMOLED"), Dark("Dark"), Light("Light")

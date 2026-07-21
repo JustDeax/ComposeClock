@@ -24,7 +24,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -63,6 +62,7 @@ import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.SettingsTitle
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.dialog.ColorPickerDialog
+import com.justdeax.composeclock.ui.dialog.ColorSurface
 import com.justdeax.composeclock.ui.dialog.FloatingDialog
 import com.justdeax.composeclock.ui.dialog.RadioDialog
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
@@ -185,12 +185,14 @@ fun SettingsScreenContent(
     FloatingSpacer()
 
     ActivitySettingsRow("App Color") {
-        Surface(
+        ColorSurface(
             onClick = { showAppSeedColorDialog = true },
             modifier = Modifier.size(40.dp),
-            shape = RoundedCornerShape(12.dp),
-            color = Color(appThemeColor),
-        ) {}
+            color =
+                if (appThemeColor == -1) MaterialTheme.colorScheme.primary
+                else Color(appThemeColor),
+            isBorder = true
+        )
     }
 
     FloatingSpacer()
@@ -304,7 +306,7 @@ fun SettingsScreenContent(
             isPortrait = isPortrait,
             title = "Theme",
             currentIndex = appThemeMode,
-            options = AppThemeMode.entries.map { it.name }.toTypedArray(),
+            options = AppThemeMode.entries.map { it.title }.toTypedArray(),
             onDismiss = { showAppThemeModeDialog = false },
             onConfirm = { i ->
                 settings.set(settings.appThemeMode, i)

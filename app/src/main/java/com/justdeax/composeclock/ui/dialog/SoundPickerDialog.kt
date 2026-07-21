@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
+import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.util.SoundUtil
 
 @Composable
@@ -40,7 +41,12 @@ fun SoundPickerDialog(
 
     FloatingDialog(
         isPortrait = isPortrait,
-        title = { Text("Select Timer Sound") },
+        title = {
+            Text(
+                text = "Select Timer Sound",
+                style = Typography.titleLarge
+            )
+        },
         text = {
             Column(
                 Modifier

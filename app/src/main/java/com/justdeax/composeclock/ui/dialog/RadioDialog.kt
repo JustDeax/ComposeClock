@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.justdeax.composeclock.ui.Typography
 
 @Composable
 fun RadioDialog(
@@ -37,7 +38,12 @@ fun RadioDialog(
 
     FloatingDialog(
         isPortrait = isPortrait,
-        title = { Text(title) },
+        title = {
+            Text(
+                text = title,
+                style = Typography.titleLarge
+            )
+        },
         text = {
             Column(
                 Modifier
