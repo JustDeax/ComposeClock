@@ -19,7 +19,7 @@ import com.justdeax.composeclock.data.AppThemeMode
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
 
-val StandardColor = Color(0)
+val StandardColor = Color(0xFF006874)
 
 val Typography = Typography(
     bodyLarge = TextStyle(
@@ -67,8 +67,8 @@ fun AppTheme(
 
         if (appThemeMode == AppThemeMode.Amoled.ordinal) {
             scheme.copy(
-                background = Color.Black,
-                surface = Color.Black,
+                background = Color(0xFF070707),
+                surface = Color(0xFF070707),
                 surfaceContainer = Color.Black,
                 surfaceContainerLow = Color.Black
             )
