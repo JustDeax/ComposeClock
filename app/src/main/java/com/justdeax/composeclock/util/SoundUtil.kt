@@ -10,8 +10,7 @@ object SoundUtil {
             NONE -> "None"
             DEFAULT -> "Default"
             else -> try {
-                val uri = uriString.toUri()
-                val ringtone = RingtoneManager.getRingtone(context, uri)
+                val ringtone = RingtoneManager.getRingtone(context, uriString.toUri())
                 ringtone?.getTitle(context) ?: UNKNOWN
             } catch (_: Exception) {
                 UNKNOWN

@@ -73,6 +73,7 @@ fun MainScreen(
         initialPage = initialPage.ordinal
     )
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+    val view = LocalView.current
 
     val appThemeMode by settings.appThemeMode
         .flow.collectAsStateWithLifecycle(settings.initialThemeMode.intValue)
@@ -82,18 +83,6 @@ fun MainScreen(
         .flow.collectAsStateWithLifecycle(false)
 
     var showMainTitle by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) {
-        delay(2000.milliseconds)
-        showMainTitle = false
-    }
-
-    val view = LocalView.current
-    DisposableEffect(appScreenAlwaysOn) {
-        view.keepScreenOn = appScreenAlwaysOn
-        onDispose {
-            view.keepScreenOn = false
-        }
-    }
 
     AppTheme(appThemeMode, appThemeColor) {
         if (isPortrait) {
@@ -103,18 +92,19 @@ fun MainScreen(
                     @OptIn(ExperimentalMaterial3Api::class)
                     TopAppBar(
                         title = {
-                            val pageTitle = Page.entries[pagerState.currentPage].title
-                            val mainTitle = stringResource(R.string.app_name)
-
-                            AnimatedTitle(if (showMainTitle) mainTitle else pageTitle)
+                            AnimatedTitle(
+                                if (showMainTitle) stringResource(R.string.app_name)
+                                else Page.entries[pagerState.currentPage].title
+                            )
                         },
                         actions = {
                             MainDropdownMenu(
                                 isPortrait = true,
                                 settings = settings,
-                                stopwatch = stopwatch,
                                 appThemeMode = appThemeMode,
                                 appThemeColor = appThemeColor,
+                                swIsStarted = { stopwatch.isRunning.value },
+                                swAutostart = { stopwatch.startResume() },
                                 page = Page.entries[pagerState.currentPage],
                             )
                         }
@@ -173,9 +163,10 @@ fun MainScreen(
                         MainDropdownMenu(
                             isPortrait = false,
                             settings = settings,
-                            stopwatch = stopwatch,
                             appThemeMode = appThemeMode,
                             appThemeColor = appThemeColor,
+                            swIsStarted = { stopwatch.isRunning.value },
+                            swAutostart = { stopwatch.startResume() },
                             page = Page.entries[pagerState.currentPage]
                         )
                     }
@@ -200,6 +191,16 @@ fun MainScreen(
     LaunchedEffect(initialPage) {
         pagerState.scrollToPage(initialPage.ordinal)
     }
+    LaunchedEffect(Unit) {
+        delay(2000.milliseconds)
+        showMainTitle = false
+    }
+    DisposableEffect(appScreenAlwaysOn) {
+        view.keepScreenOn = appScreenAlwaysOn
+        onDispose {
+            view.keepScreenOn = false
+        }
+    }
 }
 
 @Composable
@@ -223,9 +224,10 @@ fun MainScreenContent(
 fun MainDropdownMenu(
     isPortrait: Boolean,
     settings: SettingsViewModel,
-    stopwatch: StopwatchViewModel,
     appThemeMode: Int,
     appThemeColor: Int,
+    swIsStarted: () -> Boolean,
+    swAutostart: () -> Unit,
     page: Page
 ) {
     var showTopAppBarMenu by remember { mutableStateOf(false) }
@@ -334,7 +336,7 @@ fun MainDropdownMenu(
                 )
 
                 val notificationAction = {
-                    if (stopwatch.isRunning.value)
+                    if (swIsStarted())
                         Toast.makeText(
                             context,
                             "Restart stopwatch to apply this settings",
@@ -404,7 +406,7 @@ fun MainDropdownMenu(
     if (showSwAutostartDialog) {
         AutostartDialog(isPortrait) {
             showSwAutostartDialog = false
-            stopwatch.startResume()
+            swAutostart()
         }
     }
 

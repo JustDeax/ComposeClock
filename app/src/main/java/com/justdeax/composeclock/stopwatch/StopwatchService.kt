@@ -15,6 +15,7 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.MainActivity
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.util.TimeF
+import com.justdeax.composeclock.util.defaultServiceFlag
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -43,10 +44,7 @@ class StopwatchService : Service() {
     private lateinit var intentReset: PendingIntent
     private lateinit var intentAddLap: PendingIntent
 
-    private val flag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    else
-        PendingIntent.FLAG_UPDATE_CURRENT
+    private val flag = defaultServiceFlag
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var job: Job? = null
@@ -96,6 +94,13 @@ class StopwatchService : Service() {
         scope.cancel()
     }
 
+    private fun createPendingIntentActivity() = PendingIntent.getActivity(
+        this,
+        NOTIFICATION_REQUEST_CODE + 1,
+        Intent(this, MainActivity::class.java).also { it.action = Page.Stopwatch.name },
+        flag
+    )
+
     private fun createPendingIntentService(code: Int, action: StopwatchAction) =
         PendingIntent.getService(
             this,
@@ -116,12 +121,7 @@ class StopwatchService : Service() {
         }
         notificationManager.createNotificationChannel(notificationChannel)
 
-        intentApp = PendingIntent.getActivity(
-            this,
-            NOTIFICATION_REQUEST_CODE + 1,
-            Intent(this, MainActivity::class.java).also { it.action = Page.Stopwatch.name },
-            flag
-        )
+        intentApp = createPendingIntentActivity()
         intentStartResume =
             createPendingIntentService(NOTIFICATION_REQUEST_CODE + 2, StopwatchAction.START_RESUME)
         intentPause =
@@ -203,8 +203,8 @@ class StopwatchService : Service() {
         _isRunning.value = stopwatchState.isRunning
 
         elapsedTimeBeforePause = stopwatchState.elapsedTimeBeforePause
-        startTimeStamp =
-            if (_isRunning.value) stopwatchState.startTimeStamp else System.currentTimeMillis()
+        startTimeStamp = if (_isRunning.value) stopwatchState.startTimeStamp else
+            System.currentTimeMillis()
         _elapsedTime.value = System.currentTimeMillis() - startTimeStamp + elapsedTimeBeforePause
         _laps.value = laps
 

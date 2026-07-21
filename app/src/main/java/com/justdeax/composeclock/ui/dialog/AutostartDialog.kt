@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -29,16 +30,6 @@ fun AutostartDialog(
 ) {
     var timeLeft by remember { mutableIntStateOf(3) }
     var isFinished by remember { mutableStateOf(false) }
-
-    LaunchedEffect(timeLeft) {
-        if (timeLeft > 0) {
-            kotlinx.coroutines.delay(1000L.milliseconds)
-            timeLeft--
-        } else if (!isFinished) {
-            isFinished = true
-            startStopwatch()
-        }
-    }
 
     FloatingDialog(
         isPortrait = isPortrait,
@@ -53,7 +44,7 @@ fun AutostartDialog(
                 Text("Automatic start of the stopwatch will begin after")
                 Text(
                     text = timeLeft.toString(),
-                    fontSize = 90.sp,
+                    fontSize = 80.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
@@ -76,4 +67,14 @@ fun AutostartDialog(
         },
         onDismissRequest = startStopwatch
     )
+
+    LaunchedEffect(timeLeft) {
+        if (timeLeft > 0) {
+            delay(1000L.milliseconds)
+            timeLeft--
+        } else if (!isFinished) {
+            isFinished = true
+            startStopwatch()
+        }
+    }
 }

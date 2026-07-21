@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.Page
+import com.justdeax.composeclock.data.STANDARD_COLOR_HEX
 import com.materialkolor.PaletteStyle
 
 @Composable
@@ -17,7 +18,7 @@ fun ScreenPreview(
     title: String,
     page: Page,
     appThemeMode: Int = AppThemeMode.Dark.ordinal,
-    appThemeColor: Int = 0xFF6750A4.toInt(),
+    appThemeColor: Int = STANDARD_COLOR_HEX,
     appThemePalette: PaletteStyle = PaletteStyle.TonalSpot,
     content: @Composable () -> Unit
 ) {

@@ -35,18 +35,6 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
             _serviceInstance.value = (service as TimerService.LocalBinder).getService()
-
-            viewModelScope.launch {
-                dataStoreManager.tmSoundUri.flow.collect { value ->
-                    serviceState.updateSettings(endedSoundUri = value)
-                }
-                dataStoreManager.tmGraduallyIncreaseVolume.flow.collect { value ->
-                    serviceState.updateSettings(endedGraduallyIncreaseVolume = value)
-                }
-                dataStoreManager.tmVibrate.flow.collect { value ->
-                    serviceState.updateSettings(endedVibrate = value)
-                }
-            }
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
@@ -92,7 +80,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun updateSavedTimer(newList: List<SavedTimer>) {
+    private fun updateSavedTimer(newList: List<SavedTimer>) {
         val newJson = Json.encodeToString(newList)
         viewModelScope.launch(Dispatchers.IO) {
             dataStoreManager.tmSavedJson.set(newJson)
@@ -178,8 +166,8 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         _charIndex.value = index
     }
 
-    fun textChange(savedTimer: SavedTimer) {
-        _timerChars.value = savedTimer.chars
+    fun textChange(chars: CharArray) {
+        _timerChars.value = chars
     }
 
     fun startResume() {

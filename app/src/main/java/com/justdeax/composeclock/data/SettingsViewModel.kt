@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -53,16 +54,17 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         if (isReady.value) return
 
         viewModelScope.launch {
-            val mode = appThemeMode.flow.first()
-            val color = appThemeColor.flow.first()
-            val startPageIndex = appStartPage.flow.first()
+            val (mode, color, startPageIndex) = combine(
+                appThemeMode.flow,
+                appThemeColor.flow,
+                appStartPage.flow,
+                transform = ::Triple
+            ).first()
 
             initialThemeMode.intValue = mode
             initialThemeColor.intValue = color
-
-            val pageFromIntent = Page.entries.find { it.name == intent?.action }
-            initialPage.value =
-                pageFromIntent ?: Page.entries.getOrElse(startPageIndex) { Page.Alarm }
+            initialPage.value = Page.entries.find { it.name == intent?.action }
+                ?: Page.entries.getOrElse(startPageIndex) { Page.Alarm }
 
             isReady.value = true
         }
@@ -71,10 +73,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun setupActivityData(intent: Intent?) {
         val defaultIntentExtra = -1448
 
-        val intentThemeMode =
-            intent?.getIntExtra(INTENT_THEME_MODE, defaultIntentExtra) ?: defaultIntentExtra
-        val intentThemeColor =
-            intent?.getIntExtra(INTENT_THEME_COLOR, defaultIntentExtra) ?: defaultIntentExtra
+        val intentThemeMode = intent?.getIntExtra(INTENT_THEME_MODE, defaultIntentExtra)
+            ?: defaultIntentExtra
+        val intentThemeColor = intent?.getIntExtra(INTENT_THEME_COLOR, defaultIntentExtra)
+            ?: defaultIntentExtra
 
         if (intentThemeMode != defaultIntentExtra) initialThemeMode.intValue = intentThemeMode
         if (intentThemeColor != defaultIntentExtra) initialThemeColor.intValue = intentThemeColor

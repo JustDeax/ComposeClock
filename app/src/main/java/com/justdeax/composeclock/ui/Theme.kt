@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import com.justdeax.composeclock.data.AppThemeMode
+import com.justdeax.composeclock.data.DYNAMIC_COLOR_HEX
 import com.justdeax.composeclock.data.STANDARD_COLOR_HEX
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
@@ -56,15 +57,18 @@ fun AppTheme(
         }
     }
     val colorScheme = remember(appThemeMode, appThemeColor, appThemePalette, context, isDarkTheme) {
-        val scheme = if (appThemeColor == -1 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (isDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        } else {
-            dynamicColorScheme(
-                seedColor = Color(appThemeColor),
-                isDark = isDarkTheme,
-                style = appThemePalette
-            )
-        }
+        val scheme =
+            if (appThemeColor == DYNAMIC_COLOR_HEX && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (isDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(
+                    context
+                )
+            } else {
+                dynamicColorScheme(
+                    seedColor = Color(appThemeColor),
+                    isDark = isDarkTheme,
+                    style = appThemePalette
+                )
+            }
 
         if (appThemeMode == AppThemeMode.Amoled.ordinal) {
             scheme.copy(

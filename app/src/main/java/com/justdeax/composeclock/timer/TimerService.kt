@@ -19,11 +19,13 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
+import com.justdeax.composeclock.App
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.MainActivity
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.util.TimeF
+import com.justdeax.composeclock.util.defaultServiceFlag
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -33,6 +35,7 @@ import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -52,10 +55,7 @@ class TimerService : Service() {
     private lateinit var intentReset: PendingIntent
     private lateinit var intentAddMinute: PendingIntent
 
-    private val flag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    else
-        PendingIntent.FLAG_UPDATE_CURRENT
+    private val flag = defaultServiceFlag
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var job: Job? = null
@@ -82,25 +82,7 @@ class TimerService : Service() {
     private val _totalTime = MutableStateFlow(0L)
     val totalTime = _totalTime.asStateFlow()
 
-    private var endedSoundUri = SoundUtil.DEFAULT
-    private var endedGraduallyIncreaseVolume = false
-    private var endedVibrate = false
-
-    fun updateSettings(
-        endedSoundUri: String? = null,
-        endedGraduallyIncreaseVolume: Boolean? = null,
-        endedVibrate: Boolean? = null
-    ) {
-        endedSoundUri?.let {
-            this.endedSoundUri = endedSoundUri
-        }
-        endedGraduallyIncreaseVolume?.let {
-            this.endedGraduallyIncreaseVolume = endedGraduallyIncreaseVolume
-        }
-        endedVibrate?.let {
-            this.endedVibrate = endedVibrate
-        }
-    }
+    private val dataStoreManager by lazy { (application as App).dataStoreManager }
 
     override fun onCreate() {
         super.onCreate()
@@ -127,6 +109,13 @@ class TimerService : Service() {
         scope.cancel()
     }
 
+    private fun createPendingIntentActivity() = PendingIntent.getActivity(
+        this,
+        NOTIFICATION_REQUEST_CODE + 1,
+        Intent(this, MainActivity::class.java).also { it.action = Page.Timer.name },
+        flag
+    )
+
     private fun createPendingIntentService(code: Int, action: TimerAction) =
         PendingIntent.getService(
             this,
@@ -145,6 +134,8 @@ class TimerService : Service() {
             setSound(null, null)
             enableVibration(false)
         }
+        notificationManager.createNotificationChannel(notificationChannel)
+
         val notificationEndedChannel = NotificationChannel(
             NOTIFICATION_FINISH_CHANNEL_ID,
             "Timer Expired channel",
@@ -153,15 +144,9 @@ class TimerService : Service() {
             setSound(null, null)
             enableVibration(false)
         }
-        notificationManager.createNotificationChannel(notificationChannel)
         notificationManager.createNotificationChannel(notificationEndedChannel)
 
-        intentApp = PendingIntent.getActivity(
-            this,
-            NOTIFICATION_REQUEST_CODE + 1,
-            Intent(this, MainActivity::class.java).also { it.action = Page.Timer.name },
-            flag
-        )
+        intentApp = createPendingIntentActivity()
         intentStartResume =
             createPendingIntentService(NOTIFICATION_REQUEST_CODE + 2, TimerAction.START_RESUME)
         intentPause =
@@ -214,7 +199,6 @@ class TimerService : Service() {
             .setAutoCancel(true)
             .setOngoing(true)
             .addAction(R.drawable.round_stop_24, "Stop", intentReset)
-
         return builder.build()
     }
 
@@ -237,52 +221,54 @@ class TimerService : Service() {
     private fun startRinging() {
         stopRinging()
 
-        val soundUri = endedSoundUri
-        val graduallyIncreaseVolume = endedGraduallyIncreaseVolume
-        val vibrate = endedVibrate
+        scope.launch {
+            val soundUri = dataStoreManager.tmSoundUri.flow.first()
+            val graduallyIncreaseVolume = dataStoreManager.tmGraduallyIncreaseVolume.flow.first()
+            val vibrate = dataStoreManager.tmVibrate.flow.first()
 
-        if (soundUri != SoundUtil.NONE) {
-            val defaultUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-            val alarmUri = if (soundUri == SoundUtil.DEFAULT) {
-                defaultUri
-            } else try {
-                soundUri.toUri()
-            } catch (_: Exception) {
-                defaultUri
-            }
-            val initialVolume = if (graduallyIncreaseVolume) 0.15f else 1f
+            if (soundUri != SoundUtil.NONE) {
+                val defaultUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                val alarmUri = if (soundUri == SoundUtil.DEFAULT) {
+                    defaultUri
+                } else try {
+                    soundUri.toUri()
+                } catch (_: Exception) {
+                    defaultUri
+                }
+                val initialVolume = if (graduallyIncreaseVolume) 0.15f else 1f
 
-            mediaPlayer = MediaPlayer().apply {
-                setDataSource(this@TimerService, alarmUri)
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build()
-                )
-                isLooping = true
-                prepare()
-                setVolume(initialVolume, initialVolume)
-                start()
-            }
-
-            if (graduallyIncreaseVolume) {
-                volumeAnimator = ValueAnimator.ofFloat(initialVolume, 1f).apply {
-                    duration = 20000L
-                    addUpdateListener { animator ->
-                        val value = animator.animatedValue as Float
-                        mediaPlayer?.setVolume(value, value)
-                    }
+                mediaPlayer = MediaPlayer().apply {
+                    setDataSource(this@TimerService, alarmUri)
+                    setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    )
+                    isLooping = true
+                    prepare()
+                    setVolume(initialVolume, initialVolume)
                     start()
                 }
-            }
-        }
 
-        if (vibrate) {
-            val pattern = longArrayOf(0, 500, 250, 500)
-            val effect = VibrationEffect.createWaveform(pattern, 0)
-            vibrator?.vibrate(effect)
+                if (graduallyIncreaseVolume) {
+                    volumeAnimator = ValueAnimator.ofFloat(initialVolume, 1f).apply {
+                        duration = 20000L
+                        addUpdateListener { animator ->
+                            val value = animator.animatedValue as Float
+                            mediaPlayer?.setVolume(value, value)
+                        }
+                        start()
+                    }
+                }
+            }
+
+            if (vibrate) {
+                val pattern = longArrayOf(0, 500, 250, 500)
+                val effect = VibrationEffect.createWaveform(pattern, 0)
+                vibrator?.vibrate(effect)
+            }
         }
     }
 

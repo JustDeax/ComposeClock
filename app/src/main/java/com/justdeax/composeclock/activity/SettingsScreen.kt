@@ -49,6 +49,7 @@ import com.justdeax.composeclock.BuildConfig
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.Page
+import com.justdeax.composeclock.data.STANDARD_COLOR_HEX
 import com.justdeax.composeclock.data.SettingsViewModel
 import com.justdeax.composeclock.stopwatch.StopwatchClickAction
 import com.justdeax.composeclock.ui.ActivitySettingsRow
@@ -408,7 +409,7 @@ fun AboutApplication() {
             .fillMaxWidth()
             .padding(8.dp)
     ) {
-        TextFAB(
+        TextActionButton(
             text = "${BuildConfig.VERSION_NAME}\nCheck update",
             modifier = Modifier
                 .weight(1f)
@@ -417,7 +418,7 @@ fun AboutApplication() {
                 uriHandler.openUri("https://github.com/JustDeax/ComposeClock/releases/latest")
             }
         )
-        TextFAB(
+        TextActionButton(
             text = "Application\nGithub",
             modifier = Modifier
                 .weight(1f)
@@ -426,7 +427,7 @@ fun AboutApplication() {
                 uriHandler.openUri("https://github.com/JustDeax/ComposeClock")
             }
         )
-        TextFAB(
+        TextActionButton(
             text = "Author\nGithub",
             modifier = Modifier
                 .weight(1f)
@@ -439,7 +440,7 @@ fun AboutApplication() {
 }
 
 @Composable
-fun TextFAB(text: String, modifier: Modifier, onClick: () -> Unit) {
+fun TextActionButton(text: String, modifier: Modifier, onClick: () -> Unit) {
     FloatingActionButton(
         onClick = onClick,
         modifier = modifier
@@ -506,7 +507,7 @@ fun SettingsDropdownMenu(
 @Preview
 @Composable
 fun SettingsActivityPreview() {
-    AppTheme(2, 0xFF6750A4.toInt()) {
+    AppTheme(2, STANDARD_COLOR_HEX) {
         Scaffold(
             topBar = {
                 @OptIn(ExperimentalMaterial3Api::class)

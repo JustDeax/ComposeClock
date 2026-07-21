@@ -63,6 +63,8 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val dataStoreManager = (application as App).dataStoreManager
 
+    val timeClickAction = dataStoreManager.swTimeClickAction.flow
+
     private fun saveStopwatchState() {
         viewModelScope.launch(Dispatchers.IO) {
             if (!serviceState.isNotificationMode) {
@@ -84,7 +86,7 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun restoreStopwatchState() {
         viewModelScope.launch {
-            if (!notificationMode.value) {
+            if (dataStoreManager.swNotificationMode.flow.first()) {
                 val stopwatchState = StopwatchState(
                     dataStoreManager.swElapsedTimeBeforePause.flow.first(),
                     dataStoreManager.swStartTimeStamp.flow.first(),
@@ -117,27 +119,21 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
-    val timeClickAction = dataStoreManager.swTimeClickAction.flow.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.Eagerly,
-        initialValue = 0
-    )
-    val notificationMode = dataStoreManager.swNotificationMode.flow.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.Eagerly,
-        initialValue = false
-    )
-
     fun startResume() {
-        if (notificationMode.value) {
-            val intent = Intent(application, StopwatchService::class.java).apply {
-                action = StopwatchAction.START_RESUME.name
+        if (isRunning.value) return
+
+        viewModelScope.launch {
+            val notificationMode = dataStoreManager.swNotificationMode.flow.first()
+            if (!isStarted.value && notificationMode) {
+                val intent = Intent(application, StopwatchService::class.java).apply {
+                    action = StopwatchAction.START_RESUME.name
+                }
+                ContextCompat.startForegroundService(application, intent)
             }
-            ContextCompat.startForegroundService(application, intent)
+            serviceState.updateNotificationMode(notificationMode)
+            serviceState.startResume()
+            saveStopwatchState()
         }
-        serviceState.updateNotificationMode(notificationMode.value)
-        serviceState.startResume()
-        saveStopwatchState()
     }
 
     fun pause() {

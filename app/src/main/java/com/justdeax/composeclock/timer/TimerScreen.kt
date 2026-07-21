@@ -103,13 +103,22 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
 
     val context = LocalContext.current
 
-    val startResumeLambda = remember(timer) { { timer.startResume() } }
-    val pauseLambda = remember(timer) { { timer.pause() } }
-    val resetLambda = remember(timer) { { isStop: Boolean -> timer.reset(isStop) } }
-    val addMinuteLambda = remember(timer) { { timer.addMinute() } }
-    val moveSavedLambda =
-        remember(timer) { { from: Int, to: Int -> timer.moveSavedTimer(from, to) } }
-    val addSavedLambda = remember(timer, context, timerChars) {
+    val startResume = remember(timer) {
+        { timer.startResume() }
+    }
+    val pause = remember(timer) {
+        { timer.pause() }
+    }
+    val reset = remember(timer) {
+        { isStop: Boolean -> timer.reset(isStop) }
+    }
+    val addMinute = remember(timer) {
+        { timer.addMinute() }
+    }
+    val moveSaved = remember(timer) {
+        { from: Int, to: Int -> timer.moveSavedTimer(from, to) }
+    }
+    val addSaved = remember(timer, context, timerChars) {
         {
             if (timerChars.concatToString() != TimerViewModel.DEFAULT_TIMER_CHARS) {
                 timer.addSavedTimer()
@@ -120,16 +129,23 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
             }
         }
     }
-    val removeSavedLambda = remember(timer) { { index: Int -> timer.removeSavedTimer(index) } }
-    val textAppendLambda = remember(timer) { { char: Char -> timer.textAppend(char) } }
-    val textBackspaceLambda = remember(timer) { { timer.textBackspace() } }
-    val textNextFieldLambda = remember(timer) { { timer.textNextField() } }
-    val textChangeLambda =
-        remember(timer) { { savedTimer: SavedTimer -> timer.textChange(savedTimer) } }
-    val changePomodoroModeLambda = remember(context) {
-        {
-            Toast.makeText(context, "Pomodoro mode not available now", Toast.LENGTH_LONG).show()
-        }
+    val removeSaved = remember(timer) {
+        { index: Int -> timer.removeSavedTimer(index) }
+    }
+    val textAppend = remember(timer) {
+        { char: Char -> timer.textAppend(char) }
+    }
+    val textBackspace = remember(timer) {
+        { timer.textBackspace() }
+    }
+    val textNextField = remember(timer) {
+        { timer.textNextField() }
+    }
+    val textChange = remember(timer) {
+        { savedTimer: SavedTimer -> timer.textChange(savedTimer.chars) }
+    }
+    val changePomodoroMode = remember(context) {
+        { Toast.makeText(context, "Pomodoro mode not available now", Toast.LENGTH_LONG).show() }
     }
 
     TimerScreenContent(
@@ -139,21 +155,21 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
         elapsedTime = elapsedTime,
         isEnded = isEnded,
         totalTime = totalTime,
-        startResume = startResumeLambda,
-        pause = pauseLambda,
-        reset = resetLambda,
-        addMinute = addMinuteLambda,
+        startResume = startResume,
+        pause = pause,
+        reset = reset,
+        addMinute = addMinute,
         savedTimers = savedTimers,
-        moveSaved = moveSavedLambda,
-        addSaved = addSavedLambda,
-        removeSaved = removeSavedLambda,
+        moveSaved = moveSaved,
+        addSaved = addSaved,
+        removeSaved = removeSaved,
         timerChars = timerChars,
         charIndex = charIndex,
-        textAppend = textAppendLambda,
-        textBackspace = textBackspaceLambda,
-        textNextField = textNextFieldLambda,
-        textChange = textChangeLambda,
-        changePomodoroMode = changePomodoroModeLambda
+        textAppend = textAppend,
+        textBackspace = textBackspace,
+        textNextField = textNextField,
+        textChange = textChange,
+        changePomodoroMode = changePomodoroMode
     )
 }
 
@@ -510,6 +526,7 @@ fun TimerControlPad(
             contentDescription = null
         )
     }
+
     if (isStarted) {
         AnimatedButton(
             onClick = { if (isEnded) reset(true) else addMinute() },
@@ -587,8 +604,7 @@ fun NumberPad(
     }
 
     val sizeAnimation by animateIntAsState(
-        targetValue =
-            if (isStarted) 0 else if (isPortrait) maxHeight else buttonWidth * 3,
+        targetValue = if (isStarted) 0 else if (isPortrait) maxHeight else buttonWidth * 3,
         animationSpec = keyframes { durationMillis = 300 },
     )
 
@@ -749,7 +765,6 @@ fun SavedTimersBottomSheet(
                 isOverTrash = false
             }
         )
-
         val nestedScrollConnection = remember {
             object : NestedScrollConnection {
                 override fun onPreScroll(
@@ -761,7 +776,6 @@ fun SavedTimersBottomSheet(
                 }
             }
         }
-
         val launchDismiss = {
             scope.launch { savedTimersBottomSheetState.hide() }
                 .invokeOnCompletion {
@@ -771,14 +785,7 @@ fun SavedTimersBottomSheet(
                 }
         }
 
-        LaunchedEffect(savedTimers) {
-            if (timers.toList() != savedTimers) {
-                timers.clear()
-                timers.addAll(savedTimers)
-            }
-        }
-
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth()) {
             Text(
                 text = "Saved Timers",
                 modifier = Modifier
@@ -856,7 +863,6 @@ fun SavedTimersBottomSheet(
 
                 val isDragging = state.draggingItemKey != null
                 val sizeAnimation by animateIntAsState(if (isOverTrash) 90 else 80)
-
                 AnimatedButton(
                     onClick = {
                         if (!addSaved()) launchDismiss()
@@ -887,6 +893,13 @@ fun SavedTimersBottomSheet(
                         contentDescription = null,
                     )
                 }
+            }
+        }
+
+        LaunchedEffect(savedTimers) {
+            if (timers.toList() != savedTimers) {
+                timers.clear()
+                timers.addAll(savedTimers)
             }
         }
     }

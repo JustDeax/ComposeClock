@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
+import com.justdeax.composeclock.data.DYNAMIC_COLOR_HEX
 import com.justdeax.composeclock.ui.StandardColor
 import com.justdeax.composeclock.ui.Typography
 
@@ -79,54 +80,41 @@ fun ColorPickerDialog(
                     .verticalScroll(scrollState),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                val rainbowColorAnimation = if (supportDynamicColors) rememberAnimatedRainbowColor()
-                else StandardColor
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    ColorBlockSurface(
-                        onClick = { onConfirm(StandardColor.toArgb()) },
-                        modifier = Modifier.weight(1f),
-                        color = StandardColor,
-                        isBorder = StandardColor.toArgb() == currentColor
-                    ) {
-                        Text(
-                            text = "Standard color",
-                            modifier = Modifier.weight(1f),
-                            softWrap = true,
-                            style = Typography.titleLarge
+                val defaultColors = buildList {
+                    add(Triple("Standard color", StandardColor.toArgb(), StandardColor))
+                    if (supportDynamicColors) {
+                        add(
+                            Triple(
+                                "Color based on wallpaper",
+                                DYNAMIC_COLOR_HEX,
+                                rememberAnimatedRainbowColor()
+                            )
                         )
                     }
+                }
 
-                    if (!isPortrait && supportDynamicColors) {
-                        ColorBlockSurface(
-                            onClick = { onConfirm(-1) },
-                            modifier = Modifier.weight(1f),
-                            color = rainbowColorAnimation,
-                            isBorder = -1 == currentColor
-                        ) {
-                            Text(
-                                text = "Wallpaper color",
-                                modifier = Modifier.weight(1f),
-                                softWrap = true,
-                                style = Typography.titleLarge
+                if (isPortrait) {
+                    Column {
+                        defaultColors.forEach { (text, colorHex, blockColor) ->
+                            ColorBlockSurface(
+                                onClick = { onConfirm(colorHex) },
+                                color = blockColor,
+                                text = text,
+                                isBorder = colorHex == currentColor
                             )
                         }
                     }
-                }
-                if (isPortrait && supportDynamicColors) {
-                    ColorBlockSurface(
-                        onClick = { onConfirm(-1) },
-                        color = rainbowColorAnimation,
-                        isBorder = -1 == currentColor
-                    ) {
-                        Text(
-                            text = "Color based on wallpaper",
-                            modifier = Modifier.weight(1f),
-                            softWrap = true,
-                            style = Typography.titleLarge
-                        )
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        defaultColors.forEach { (text, colorHex, blockColor) ->
+                            ColorBlockSurface(
+                                onClick = { onConfirm(colorHex) },
+                                modifier = Modifier.weight(1f),
+                                color = blockColor,
+                                text = text,
+                                isBorder = colorHex == currentColor
+                            )
+                        }
                     }
                 }
 
@@ -165,7 +153,7 @@ fun rememberAnimatedRainbowColor(): Color {
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(10000, easing = LinearEasing),
+            animation = tween(6000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "HueAnimation"
@@ -178,8 +166,8 @@ fun ColorBlockSurface(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     color: Color,
-    isBorder: Boolean,
-    content: @Composable () -> Unit
+    text: String,
+    isBorder: Boolean
 ) {
     Row(
         modifier = modifier
@@ -194,7 +182,12 @@ fun ColorBlockSurface(
             isBorder = isBorder
         )
         Spacer(Modifier.width(12.dp))
-        content()
+        Text(
+            text = text,
+            modifier = Modifier.weight(1f),
+            softWrap = true,
+            style = Typography.titleLarge
+        )
     }
 }
 

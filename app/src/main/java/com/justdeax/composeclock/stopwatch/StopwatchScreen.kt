@@ -65,26 +65,34 @@ fun StopwatchScreen(isPortrait: Boolean, stopwatch: StopwatchViewModel) {
 
     val view = LocalView.current
 
-    val startResumeLambda = remember(stopwatch, view) { {
-        stopwatch.startResume()
-        view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-        Unit
-    } }
-    val pauseLambda = remember(stopwatch, view) { {
-        stopwatch.pause()
-        view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-        Unit
-    } }
-    val resetLambda = remember(stopwatch, view) { {
-        stopwatch.reset()
-        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        Unit
-    } }
-    val addLapLambda = remember(stopwatch, view) { {
-        stopwatch.addLap()
-        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-        Unit
-    } }
+    val startResume = remember(stopwatch, view) {
+        {
+            stopwatch.startResume()
+            view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+            Unit
+        }
+    }
+    val pause = remember(stopwatch, view) {
+        {
+            stopwatch.pause()
+            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            Unit
+        }
+    }
+    val reset = remember(stopwatch, view) {
+        {
+            stopwatch.reset()
+            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            Unit
+        }
+    }
+    val addLap = remember(stopwatch, view) {
+        {
+            stopwatch.addLap()
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            Unit
+        }
+    }
 
     StopwatchScreenContent(
         isPortrait = isPortrait,
@@ -92,10 +100,10 @@ fun StopwatchScreen(isPortrait: Boolean, stopwatch: StopwatchViewModel) {
         isRunning = isRunning,
         elapsedTime = elapsedTime,
         laps = laps,
-        startResume = startResumeLambda,
-        pause = pauseLambda,
-        reset = resetLambda,
-        addLap = addLapLambda,
+        startResume = startResume,
+        pause = pause,
+        reset = reset,
+        addLap = addLap,
         timeClickAction = StopwatchClickAction.entries[timeClickAction]
     )
 }
@@ -121,15 +129,13 @@ fun StopwatchScreenContent(
         .clickable {
             if (isRunning) {
                 when (timeClickAction) {
+                    StopwatchClickAction.NONE -> {}
                     StopwatchClickAction.RESUME_PAUSE -> pause()
                     StopwatchClickAction.RESUME_RESET -> reset()
                     StopwatchClickAction.RESUME_ADD_LAP -> addLap()
-                    StopwatchClickAction.NONE -> {}
                 }
             } else {
-                if (timeClickAction != StopwatchClickAction.NONE) {
-                    startResume()
-                }
+                if (timeClickAction != StopwatchClickAction.NONE) startResume()
             }
         }
 
@@ -309,8 +315,7 @@ fun StopwatchControlPad(
     }
     Button(
         onClick = if (isRunning && isStarted) pause else startResume,
-        modifier = modifier
-            .padding(8.dp),
+        modifier = modifier.padding(8.dp),
         shape = RoundedCornerShape(playButtonCornerAnimation.dp)
     ) {
         Icon(
@@ -341,7 +346,7 @@ fun LapPad(
     laps: List<Lap>,
     elapsedTime: Long
 ) {
-    val heightAnimation by animateFloatAsState(
+    val sizeAnimation by animateFloatAsState(
         targetValue = if (laps.isEmpty()) 0f else 1f,
         animationSpec = tween(300)
     )
@@ -349,12 +354,12 @@ fun LapPad(
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
-            .fillMaxHeight(heightAnimation),
+            .fillMaxHeight(sizeAnimation),
         contentPadding = PaddingValues(
             bottom = if (isPortrait) (100 + 8 + 8).dp else 0.dp
         ),
     ) {
-        if (heightAnimation > 0) {
+        if (sizeAnimation > 0) {
             if (laps.isNotEmpty()) {
                 item(key = -1) {
                     val currentDelta = remember(elapsedTime, laps.first().elapsedTime) {
@@ -373,6 +378,7 @@ fun LapPad(
                     }
                 }
             }
+
             items(laps, key = { it.index }) { lap ->
                 Column(animateLazyItem().fillMaxWidth()) {
                     FloatingSpacer()

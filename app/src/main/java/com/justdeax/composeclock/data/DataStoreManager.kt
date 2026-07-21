@@ -1,7 +1,6 @@
 package com.justdeax.composeclock.data
 
 import android.content.Context
-import android.os.Build
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -20,10 +19,8 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 class DataStoreManager(context: Context) {
     private val dataStore = context.applicationContext.dataStore
 
-    private fun <T> preference(
-        key: Preferences.Key<T>,
-        default: T
-    ) = PreferenceItem(dataStore, key, default)
+    private fun <T> preference(key: Preferences.Key<T>, default: T) =
+        PreferenceItem(dataStore, key, default)
 
     suspend fun clearDataStore() {
         dataStore.edit { preferences ->
@@ -32,10 +29,7 @@ class DataStoreManager(context: Context) {
     }
 
     val appThemeMode = preference(intPreferencesKey("TM"), AppThemeMode.System.ordinal)
-    val appThemeColor = preference(
-        intPreferencesKey("ATC"),
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) -1 else STANDARD_COLOR_HEX
-    )
+    val appThemeColor = preference(intPreferencesKey("ATC"), STANDARD_COLOR_HEX)
     val appStartPage = preference(intPreferencesKey("FP"), Page.Alarm.ordinal)
     val appScreenAlwaysOn = preference(booleanPreferencesKey("SAO"), false)
 
@@ -50,7 +44,6 @@ class DataStoreManager(context: Context) {
     val tmSoundUri = preference(stringPreferencesKey("TM_S"), SoundUtil.DEFAULT)
     val tmGraduallyIncreaseVolume = preference(booleanPreferencesKey("TM_GIV"), false)
     val tmVibrate = preference(booleanPreferencesKey("TM_V"), false)
-
     val tmSavedJson = preference(stringPreferencesKey("TM_SJ"), "")
 
     //Pomodoro Timer (pt)
@@ -61,9 +54,9 @@ class DataStoreManager(context: Context) {
 
     //Stopwatch (sw)
     val swNotificationMode = preference(booleanPreferencesKey("SW_NM"), true)
-    val swTimeClickAction =
-        preference(intPreferencesKey("SW_TCA"), StopwatchClickAction.RESUME_PAUSE.ordinal)
-
+    val swTimeClickAction = preference(
+        intPreferencesKey("SW_TCA"), StopwatchClickAction.RESUME_PAUSE.ordinal
+    )
     val swElapsedTimeBeforePause = preference(longPreferencesKey("SW_ETP"), 0L)
     val swStartTimeStamp = preference(longPreferencesKey("SW_STT"), 0L)
     val swIsRunning = preference(booleanPreferencesKey("SW_IR"), false)
