@@ -864,7 +864,6 @@ fun SavedTimersBottomSheet(
                 }
 
                 val isDragging = state.draggingItemKey != null
-                val paddingAnimation by animateIntAsState(if (isOverTrash) 8 else 12)
                 val sizeAnimation by animateIntAsState(if (isOverTrash) 90 else 80)
 
                 AnimatedButton(
@@ -872,7 +871,7 @@ fun SavedTimersBottomSheet(
                         if (!addSaved()) launchDismiss()
                     },
                     modifier = Modifier
-                        .padding(paddingAnimation.dp)
+                        .padding(12.dp)
                         .size(sizeAnimation.dp)
                         .align(Alignment.BottomCenter)
                         .onGloballyPositioned { positions ->
