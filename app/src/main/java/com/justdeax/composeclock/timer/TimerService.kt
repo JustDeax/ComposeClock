@@ -223,53 +223,58 @@ class TimerService : Service() {
 
         scope.launch {
             val soundUri = dataStoreManager.tmSoundUri.flow.first()
-            val graduallyIncreaseVolume = dataStoreManager.tmGraduallyIncreaseVolume.flow.first()
+            val gradually = dataStoreManager.tmGraduallyIncreaseVolume.flow.first()
             val vibrate = dataStoreManager.tmVibrate.flow.first()
 
-            if (soundUri != SoundUtil.NONE) {
-                val defaultUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                val alarmUri = if (soundUri == SoundUtil.DEFAULT) {
-                    defaultUri
-                } else try {
-                    soundUri.toUri()
-                } catch (_: Exception) {
-                    defaultUri
-                }
-                val initialVolume = if (graduallyIncreaseVolume) 0.15f else 1f
+            if (soundUri != SoundUtil.NONE) startMediaPlayer(soundUri, gradually)
+            if (vibrate) startVibration()
+        }
+    }
 
-                mediaPlayer = MediaPlayer().apply {
-                    setDataSource(this@TimerService, alarmUri)
-                    setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ALARM)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build()
-                    )
-                    isLooping = true
-                    prepare()
-                    setVolume(initialVolume, initialVolume)
-                    start()
-                }
+    private fun startMediaPlayer(soundUri: String, gradually: Boolean) {
+        val defaultUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
 
-                if (graduallyIncreaseVolume) {
-                    volumeAnimator = ValueAnimator.ofFloat(initialVolume, 1f).apply {
-                        duration = 20000L
-                        addUpdateListener { animator ->
-                            val value = animator.animatedValue as Float
-                            mediaPlayer?.setVolume(value, value)
-                        }
-                        start()
-                    }
-                }
-            }
+        val uri = if (soundUri == SoundUtil.DEFAULT) {
+            defaultUri
+        } else try {
+            soundUri.toUri()
+        } catch (_: Exception) {
+            defaultUri
+        }
 
-            if (vibrate) {
-                val pattern = longArrayOf(0, 500, 250, 500)
-                val effect = VibrationEffect.createWaveform(pattern, 0)
-                vibrator?.vibrate(effect)
+        val initialVolume = if (gradually) 0.15f else 1f
+
+        mediaPlayer = MediaPlayer().apply {
+            setDataSource(this@TimerService, uri)
+            setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            isLooping = true
+            prepare()
+            setVolume(initialVolume, initialVolume)
+            start()
+        }
+
+        if (gradually) {
+            volumeAnimator = ValueAnimator.ofFloat(initialVolume, 1f).apply {
+                duration = 20000L
+                addUpdateListener { animator ->
+                    val value = animator.animatedValue as Float
+                    mediaPlayer?.setVolume(value, value)
+                }
+                start()
             }
         }
+    }
+
+    private fun startVibration() {
+        val pattern = longArrayOf(0, 500, 250, 500)
+        val effect = VibrationEffect.createWaveform(pattern, 0)
+        vibrator?.vibrate(effect)
     }
 
     private fun startTimerLoop() {
