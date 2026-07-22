@@ -222,12 +222,18 @@ class TimerService : Service() {
         stopRinging()
 
         scope.launch {
-            val soundUri = dataStoreManager.tmSoundUri.flow.first()
-            val gradually = dataStoreManager.tmGraduallyIncreaseVolume.flow.first()
-            val vibrate = dataStoreManager.tmVibrate.flow.first()
+            dataStoreManager.apply {
+                val data = preferences.first()
+                val soundUri = data[tmSoundUri.key]
+                    ?: tmSoundUri.default
+                val gradually = data[tmGraduallyIncreaseVolume.key]
+                    ?: tmGraduallyIncreaseVolume.default
+                val vibrate = data[tmVibrate.key]
+                    ?: tmVibrate.default
 
-            if (soundUri != SoundUtil.NONE) startMediaPlayer(soundUri, gradually)
-            if (vibrate) startVibration()
+                if (soundUri != SoundUtil.NONE) startMediaPlayer(soundUri, gradually)
+                if (vibrate) startVibration()
+            }
         }
     }
 

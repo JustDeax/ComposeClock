@@ -14,7 +14,7 @@ import com.justdeax.composeclock.util.SoundUtil
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "preference")
+val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "preference")
 
 class DataStoreManager(context: Context) {
     private val dataStore = context.applicationContext.dataStore
@@ -27,6 +27,8 @@ class DataStoreManager(context: Context) {
             preferences.clear()
         }
     }
+
+    val preferences: Flow<Preferences> = dataStore.data
 
     val appThemeMode = preference(intPreferencesKey("TM"), AppThemeMode.System.ordinal)
     val appThemeColor = preference(intPreferencesKey("ATC"), STANDARD_COLOR_HEX)
@@ -70,8 +72,8 @@ class DataStoreManager(context: Context) {
 
 class PreferenceItem<T>(
     private val dataStore: DataStore<Preferences>,
-    private val key: Preferences.Key<T>,
-    private val default: T
+    val key: Preferences.Key<T>,
+    val default: T
 ) {
     val flow: Flow<T> = dataStore.data.map { preferences ->
         preferences[key] ?: default

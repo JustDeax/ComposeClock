@@ -7,7 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -54,24 +53,23 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         if (isReady.value) return
 
         viewModelScope.launch {
-            val (mode, color, startPageIndex) = combine(
-                appThemeMode.flow,
-                appThemeColor.flow,
-                appStartPage.flow,
-                transform = ::Triple
-            ).first()
-
-            initialThemeMode.intValue = mode
-            initialThemeColor.intValue = color
-            initialPage.value = Page.entries.find { it.name == intent?.action }
-                ?: Page.entries.getOrElse(startPageIndex) { Page.Alarm }
-
+            dataStoreManager.apply {
+                val data = preferences.first()
+                initialThemeMode.intValue = data[appThemeMode.key]
+                    ?: appThemeMode.default
+                initialThemeColor.intValue = data[appThemeColor.key]
+                    ?: appThemeColor.default
+                initialPage.value = Page.entries.find { it.name == intent?.action }
+                    ?: Page.entries.getOrElse(
+                        data[appStartPage.key] ?: appStartPage.default
+                    ) { Page.Alarm }
+            }
             isReady.value = true
         }
     }
 
     fun setupActivityData(intent: Intent?) {
-        val defaultIntentExtra = -1448
+        val defaultIntentExtra = -1488
 
         val intentThemeMode = intent?.getIntExtra(INTENT_THEME_MODE, defaultIntentExtra)
             ?: defaultIntentExtra
