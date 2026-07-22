@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.alarm.AlarmScreen
 import com.justdeax.composeclock.data.INTENT_THEME_COLOR
 import com.justdeax.composeclock.data.INTENT_THEME_MODE
 import com.justdeax.composeclock.data.Page
@@ -56,6 +57,7 @@ import com.justdeax.composeclock.ui.dialog.AutostartDialog
 import com.justdeax.composeclock.ui.dialog.RadioDialog
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
 import com.justdeax.composeclock.util.SoundUtil
+import com.justdeax.composeclock.worldclock.WorldClockScreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -212,10 +214,10 @@ fun MainScreenContent(
 ) {
     FloatingPage {
         when (page) {
-            Page.Alarm -> {}
+            Page.Alarm -> AlarmScreen()
             Page.Timer -> TimerScreen(isPortrait, timer)
             Page.Stopwatch -> StopwatchScreen(isPortrait, stopwatch)
-            Page.WorldClock -> {}
+            Page.WorldClock -> WorldClockScreen()
         }
     }
 }
