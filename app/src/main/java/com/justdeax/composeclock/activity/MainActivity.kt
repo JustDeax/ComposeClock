@@ -25,8 +25,7 @@ class MainActivity : ComponentActivity() {
             MainScreen(
                 settingsViewModel,
                 timerViewModel,
-                stopwatchViewModel,
-                settingsViewModel.initialPage.value
+                stopwatchViewModel
             )
         }
     }

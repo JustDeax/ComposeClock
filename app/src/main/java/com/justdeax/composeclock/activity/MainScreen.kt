@@ -1,13 +1,8 @@
 package com.justdeax.composeclock.activity
 
-import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.res.Configuration
-import android.os.Build
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,11 +31,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.alarm.AlarmScreen
@@ -64,7 +54,7 @@ import com.justdeax.composeclock.ui.FloatingNavigationRail
 import com.justdeax.composeclock.ui.FloatingNavigationRailItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.dialog.AutostartDialog
-import com.justdeax.composeclock.ui.dialog.PermissionDialog
+import com.justdeax.composeclock.ui.dialog.PermissionHandler
 import com.justdeax.composeclock.ui.dialog.RadioDialog
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
 import com.justdeax.composeclock.util.SoundUtil
@@ -78,9 +68,9 @@ fun MainScreen(
     settings: SettingsViewModel,
     timer: TimerViewModel,
     stopwatch: StopwatchViewModel,
-    initialPage: Page
 ) {
     val scope = rememberCoroutineScope()
+    val initialPage = settings.initialPage.value
     val pagerState = rememberPagerState(
         pageCount = { Page.entries.size },
         initialPage = initialPage.ordinal
@@ -200,7 +190,7 @@ fun MainScreen(
             }
         }
 
-        NotificationPermissionHandler()
+        PermissionHandler()
     }
 
     LaunchedEffect(initialPage) {
@@ -436,66 +426,6 @@ fun MainDropdownMenu(
             onConfirm = { i ->
                 settings.set(settings.swTimeClickAction, i)
                 showSwTimeClickActionDialog = false
-            }
-        )
-    }
-}
-
-@Composable
-fun NotificationPermissionHandler() {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    var permissionGranted by remember {
-        mutableStateOf(
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
-        )
-    }
-
-    var shouldShowRationale by remember {
-        mutableStateOf(
-            shouldShowRequestPermissionRationale(
-                context as MainActivity,
-                Manifest.permission.POST_NOTIFICATIONS
-            )
-        )
-    }
-
-    val launcher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        permissionGranted = isGranted
-        shouldShowRationale = shouldShowRequestPermissionRationale(
-            context as MainActivity,
-            Manifest.permission.POST_NOTIFICATIONS
-        )
-    }
-
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                permissionGranted = ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) == PackageManager.PERMISSION_GRANTED
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
-    }
-
-    if (!permissionGranted) {
-        PermissionDialog(
-            shouldShowRationale = shouldShowRationale,
-            onRequestPermission = {
-                launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         )
     }
