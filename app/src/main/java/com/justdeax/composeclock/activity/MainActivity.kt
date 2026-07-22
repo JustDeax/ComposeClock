@@ -1,16 +1,10 @@
 package com.justdeax.composeclock.activity
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
-import android.os.Build.VERSION
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.justdeax.composeclock.data.SettingsViewModel
 import com.justdeax.composeclock.stopwatch.StopwatchViewModel
@@ -26,7 +20,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         settingsViewModel.setupInitialData(intent)
         splashScreen.setKeepOnScreenCondition { !settingsViewModel.isReady.value }
-        requestNotificationPermission()
         enableEdgeToEdge()
         setContent {
             MainScreen(
@@ -34,22 +27,6 @@ class MainActivity : ComponentActivity() {
                 timerViewModel,
                 stopwatchViewModel,
                 settingsViewModel.initialPage.value
-            )
-        }
-    }
-
-    fun requestNotificationPermission() {
-        if (
-            VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                0
             )
         }
     }

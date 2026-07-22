@@ -15,16 +15,16 @@ fun FloatingDialog(
     dismissButton: @Composable (() -> Unit)? = null,
     onDismissRequest: () -> Unit
 ) {
-    val dialogModifier = if (isPortrait) Modifier else Modifier.fillMaxWidth(0.6f)
-    val dialogProperties = if (isPortrait) {
+    val modifier = if (isPortrait) Modifier else Modifier.fillMaxWidth(0.6f)
+    val properties = if (isPortrait) {
         DialogProperties(decorFitsSystemWindows = false)
     } else {
         DialogProperties(usePlatformDefaultWidth = false)
     }
 
     AlertDialog(
-        modifier = dialogModifier,
-        properties = dialogProperties,
+        modifier = modifier,
+        properties = properties,
         title = title,
         text = text,
         confirmButton = confirmButton,
