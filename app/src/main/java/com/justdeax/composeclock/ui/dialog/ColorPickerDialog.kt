@@ -33,7 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.DYNAMIC_COLOR_HEX
 import com.justdeax.composeclock.ui.StandardColor
 import com.justdeax.composeclock.ui.Typography
@@ -62,15 +64,32 @@ fun ColorPickerDialog(
         }
         spectrum.distinctBy { it.toArgb() }
     }
+    val defaultColors = buildList {
+        add(
+            Triple(
+                stringResource(R.string.standard_color),
+                StandardColor.toArgb(),
+                StandardColor
+            )
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            add(
+                Triple(
+                    stringResource(R.string.dynamic_color),
+                    DYNAMIC_COLOR_HEX,
+                    rememberAnimatedRainbowColor()
+                )
+            )
+        }
+    }
 
-    val supportDynamicColors = remember { Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
 
     FloatingDialog(
         isPortrait = isPortrait,
         title = {
             Text(
-                text = "Select App Color",
-                style = Typography.titleLarge
+                text = stringResource(R.string.choose_app_color),
+                style = Typography.headlineMedium
             )
         },
         text = {
@@ -80,25 +99,12 @@ fun ColorPickerDialog(
                     .verticalScroll(scrollState),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                val defaultColors = buildList {
-                    add(Triple("Standard color", StandardColor.toArgb(), StandardColor))
-                    if (supportDynamicColors) {
-                        add(
-                            Triple(
-                                "Color based on wallpaper",
-                                DYNAMIC_COLOR_HEX,
-                                rememberAnimatedRainbowColor()
-                            )
-                        )
-                    }
-                }
-
                 if (isPortrait) {
                     Column {
-                        defaultColors.forEach { (text, colorHex, blockColor) ->
+                        defaultColors.forEach { (text, colorHex, color) ->
                             ColorBlockSurface(
                                 onClick = { onConfirm(colorHex) },
-                                color = blockColor,
+                                color = color,
                                 text = text,
                                 isBorder = colorHex == currentColor
                             )
@@ -106,11 +112,11 @@ fun ColorPickerDialog(
                     }
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        defaultColors.forEach { (text, colorHex, blockColor) ->
+                        defaultColors.forEach { (text, colorHex, color) ->
                             ColorBlockSurface(
                                 onClick = { onConfirm(colorHex) },
                                 modifier = Modifier.weight(1f),
-                                color = blockColor,
+                                color = color,
                                 text = text,
                                 isBorder = colorHex == currentColor
                             )
@@ -139,7 +145,7 @@ fun ColorPickerDialog(
         confirmButton = {},
         dismissButton = {
             Button(onClick = onDismiss) {
-                Text("Close")
+                Text(stringResource(R.string.close))
             }
         },
         onDismissRequest = onDismiss
@@ -148,15 +154,14 @@ fun ColorPickerDialog(
 
 @Composable
 fun rememberAnimatedRainbowColor(): Color {
-    val infiniteTransition = rememberInfiniteTransition(label = "RainbowTransition")
+    val infiniteTransition = rememberInfiniteTransition()
     val rainbowHue by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
             animation = tween(6000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
-        ),
-        label = "HueAnimation"
+        )
     )
     return Color.hsl(rainbowHue, 0.65f, 0.5f)
 }
@@ -186,7 +191,7 @@ fun ColorBlockSurface(
             text = text,
             modifier = Modifier.weight(1f),
             softWrap = true,
-            style = Typography.titleLarge
+            style = Typography.headlineMedium
         )
     }
 }

@@ -13,16 +13,14 @@ fun AnimatedTitle(title: String) {
     AnimatedContent(
         targetState = title,
         transitionSpec = {
-            val enterTransition =
-                fadeIn(animationSpec = tween(durationMillis = 300))
-            val exitTransition =
-                fadeOut(animationSpec = tween(durationMillis = 300))
+            val enterTransition = fadeIn(animationSpec = tween(durationMillis = 300))
+            val exitTransition = fadeOut(animationSpec = tween(durationMillis = 300))
             enterTransition togetherWith exitTransition
         }
     ) { currentText ->
         Text(
             text = currentText,
-            style = Typography.titleLarge
+            style = Typography.headlineMedium
         )
     }
 }

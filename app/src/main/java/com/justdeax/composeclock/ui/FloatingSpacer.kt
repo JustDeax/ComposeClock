@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun FloatingSpacer(modifier: Modifier = Modifier) {
     Spacer(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .height(6.dp)
             .background(color = MaterialTheme.colorScheme.background)

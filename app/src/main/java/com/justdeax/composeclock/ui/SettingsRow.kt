@@ -32,7 +32,7 @@ fun SettingsRow(
 @Composable
 fun ActivitySettingsRow(text: String, content: @Composable RowScope.() -> Unit) {
     SettingsRow(
-        Modifier.padding(
+        modifier = Modifier.padding(
             start = 16.dp,
             top = 8.dp,
             end = 8.dp,
@@ -76,7 +76,7 @@ fun DialogSettingsRow(text: String, content: @Composable RowScope.() -> Unit) {
 fun SettingsTitle(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.headlineMedium,
-        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        style = MaterialTheme.typography.headlineMedium
     )
 }

@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale
 import androidx.core.content.ContextCompat
@@ -32,6 +33,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.MainActivity
 import com.justdeax.composeclock.ui.DialogSettingsRow
 import com.justdeax.composeclock.ui.Typography
@@ -44,14 +46,13 @@ fun PermissionDialog(
     alarmPermissionGranted: Boolean
 ) {
     val scrollState = rememberScrollState()
-
     val context = LocalContext.current
 
     AlertDialog(
         title = {
             Text(
-                text = "Permissions required",
-                style = Typography.titleLarge
+                text = stringResource(R.string.permissions_required),
+                style = Typography.headlineMedium
             )
         },
         text = {
@@ -61,7 +62,7 @@ fun PermissionDialog(
                     .verticalScroll(scrollState)
             ) {
                 DialogSettingsRow(
-                    text = "Notifications are essential for alarms, timer, stopwatch to work correctly. Please grant this permission to continue using the app."
+                    text = stringResource(R.string.permissions_notification_required)
                 ) {
                     Button(
                         onClick = {
@@ -77,11 +78,11 @@ fun PermissionDialog(
                         },
                         enabled = !notificationPermissionGranted
                     ) {
-                        Text("Grant")
+                        Text(stringResource(R.string.grant))
                     }
                 }
                 DialogSettingsRow(
-                    text = "Alarm and reminders are essential for alarms. Please grant this permission to continue using the app."
+                    text = stringResource(R.string.permissions_alarm_required)
                 ) {
                     Button(
                         onClick = {
@@ -95,7 +96,7 @@ fun PermissionDialog(
                         },
                         enabled = !alarmPermissionGranted
                     ) {
-                        Text("Grant")
+                        Text(stringResource(R.string.grant))
                     }
                 }
             }

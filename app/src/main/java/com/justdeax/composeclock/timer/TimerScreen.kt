@@ -65,6 +65,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -74,6 +75,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import androidx.core.content.ContextCompat.getString
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
@@ -122,10 +124,9 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
         {
             if (timerChars.concatToString() != TimerViewModel.DEFAULT_TIMER_CHARS) {
                 timer.addSavedTimer()
-                true
             } else {
-                Toast.makeText(context, "Enter time to save", Toast.LENGTH_LONG).show()
-                false
+                Toast.makeText(context, getString(context, R.string.enter_time), Toast.LENGTH_LONG)
+                    .show()
             }
         }
     }
@@ -145,7 +146,14 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
         { savedTimer: SavedTimer -> timer.textChange(savedTimer.chars) }
     }
     val changePomodoroMode = remember(context) {
-        { Toast.makeText(context, "Pomodoro mode not available now", Toast.LENGTH_LONG).show() }
+        {
+            Toast.makeText(
+                context,
+                getString(
+                    context, R.string.pomodoro_timer_not_available
+                ), Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     TimerScreenContent(
@@ -187,7 +195,7 @@ fun TimerScreenContent(
     addMinute: () -> Unit,
     savedTimers: List<SavedTimer>,
     moveSaved: (Int, Int) -> Unit,
-    addSaved: () -> Boolean,
+    addSaved: () -> Unit,
     removeSaved: (Int) -> Unit,
     timerChars: CharArray,
     charIndex: Int,
@@ -491,7 +499,10 @@ fun TimerControlPad(
                     if (isRunning) R.drawable.round_refresh_24
                     else R.drawable.round_stop_24
                 ),
-                contentDescription = null
+                contentDescription = stringResource(
+                    if (isRunning) R.string.reset
+                    else R.drawable.round_stop_24
+                )
             )
         }
     } else {
@@ -505,7 +516,7 @@ fun TimerControlPad(
         ) {
             Icon(
                 painter = painterResource(R.drawable.tomato_svgrepo_com_3_36),
-                contentDescription = null
+                contentDescription = stringResource(R.string.pomodoro_mode)
             )
         }
     }
@@ -523,7 +534,10 @@ fun TimerControlPad(
                 if (isRunning) R.drawable.round_pause_24
                 else R.drawable.round_play_arrow_24
             ),
-            contentDescription = null
+            contentDescription = stringResource(
+                if (isRunning) R.string.pause
+                else R.string.start
+            )
         )
     }
 
@@ -540,7 +554,10 @@ fun TimerControlPad(
                     if (isEnded) R.drawable.round_stop_24
                     else R.drawable.round_exposure_plus_1_24
                 ),
-                contentDescription = null
+                contentDescription = stringResource(
+                    if (isEnded) R.string.stop
+                    else R.string.add_minute
+                )
             )
         }
     } else {
@@ -554,7 +571,7 @@ fun TimerControlPad(
         ) {
             Icon(
                 painter = painterResource(R.drawable.round_bookmark_36),
-                contentDescription = null
+                contentDescription = stringResource(R.string.open_saved_timers)
             )
         }
     }
@@ -677,7 +694,8 @@ fun NumberPad(
             Row {
                 NumberIconItem(
                     modifier = smallNumberButtonModifier,
-                    idResources = R.drawable.round_backspace_24
+                    idResource = R.drawable.round_backspace_24,
+                    descriptionResource = R.string.backspace
                 ) { textBackspace() }
                 NumberTextItem(
                     modifier = numberButton,
@@ -686,7 +704,8 @@ fun NumberPad(
                 ) { textAppend('0') }
                 NumberIconItem(
                     modifier = smallNumberButtonModifier,
-                    idResources = R.drawable.round_skip_next_24
+                    idResource = R.drawable.round_skip_next_24,
+                    descriptionResource = R.string.next_field
                 ) { textNextField() }
             }
         }
@@ -714,7 +733,8 @@ fun NumberTextItem(
 @Composable
 fun NumberIconItem(
     modifier: Modifier,
-    idResources: Int,
+    idResource: Int,
+    descriptionResource: Int,
     onClick: () -> Unit
 ) {
     AnimatedButton(
@@ -722,8 +742,8 @@ fun NumberIconItem(
         onClick = onClick
     ) {
         Icon(
-            painter = painterResource(idResources),
-            contentDescription = null
+            painter = painterResource(idResource),
+            contentDescription = stringResource(descriptionResource)
         )
     }
 }
@@ -734,7 +754,7 @@ fun SavedTimersBottomSheet(
     isPortrait: Boolean,
     savedTimers: List<SavedTimer>,
     moveSaved: (Int, Int) -> Unit,
-    addSaved: () -> Boolean,
+    addSaved: () -> Unit,
     removeSaved: (Int) -> Unit,
     selectSaved: (SavedTimer) -> Unit,
     onDismissRequest: () -> Unit,
@@ -791,7 +811,7 @@ fun SavedTimersBottomSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 12.dp),
-                style = Typography.titleLarge
+                style = Typography.headlineMedium
             )
 
             Box(
@@ -811,7 +831,7 @@ fun SavedTimersBottomSheet(
                         fontWeight = FontWeight.Medium,
                         textAlign = TextAlign.Center,
                         softWrap = true,
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.headlineMedium
                     )
                 }
 
@@ -865,7 +885,8 @@ fun SavedTimersBottomSheet(
                 val sizeAnimation by animateIntAsState(if (isOverTrash) 90 else 80)
                 AnimatedButton(
                     onClick = {
-                        if (!addSaved()) launchDismiss()
+                        addSaved()
+                        launchDismiss()
                     },
                     modifier = Modifier
                         .padding(12.dp)
@@ -890,7 +911,10 @@ fun SavedTimersBottomSheet(
                             if (isDragging) R.drawable.round_do_not_disturb_24
                             else R.drawable.round_add_24
                         ),
-                        contentDescription = null,
+                        contentDescription = stringResource(
+                            if (isDragging) R.drawable.round_do_not_disturb_24
+                            else R.string.delete_saved_timer
+                        ),
                     )
                 }
             }
@@ -959,7 +983,7 @@ fun TimerItem(
 @Composable
 fun TimerScreenPreview() {
     ScreenPreview(
-        title = "Timer",
+        title = stringResource(R.string.timer),
         page = Page.Timer
     ) {
         TimerScreenContent(
@@ -975,7 +999,7 @@ fun TimerScreenPreview() {
             addMinute = {},
             savedTimers = emptyList(),
             moveSaved = { _, _ -> },
-            addSaved = { true },
+            addSaved = {},
             removeSaved = { _ -> },
             timerChars = "00:00:00".toCharArray(),
             charIndex = 3,

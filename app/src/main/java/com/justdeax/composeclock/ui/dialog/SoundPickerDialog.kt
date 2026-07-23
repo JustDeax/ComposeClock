@@ -12,8 +12,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat.getString
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
+import com.justdeax.composeclock.R
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.util.SoundUtil
 
@@ -43,8 +46,8 @@ fun SoundPickerDialog(
         isPortrait = isPortrait,
         title = {
             Text(
-                text = "Select Timer Sound",
-                style = Typography.titleLarge
+                text = stringResource(R.string.choose_timer_sound),
+                style = Typography.headlineMedium
             )
         },
         text = {
@@ -54,12 +57,12 @@ fun SoundPickerDialog(
                     .verticalScroll(scrollState)
             ) {
                 RadioOption(
-                    text = "None",
+                    text = stringResource(R.string.none),
                     isSelected = currentUri == SoundUtil.NONE,
                     onClick = { onConfirm(SoundUtil.NONE) }
                 )
                 RadioOption(
-                    text = "Default",
+                    text = stringResource(R.string.default_1),
                     isSelected = currentUri == SoundUtil.DEFAULT,
                     onClick = { onConfirm(SoundUtil.DEFAULT) }
                 )
@@ -73,7 +76,7 @@ fun SoundPickerDialog(
                 }
 
                 RadioOption(
-                    text = "Custom...",
+                    text = stringResource(R.string.custom),
                     isSelected = false,
                     onClick = {
                         val intent =
@@ -82,7 +85,10 @@ fun SoundPickerDialog(
                                     RingtoneManager.EXTRA_RINGTONE_TYPE,
                                     RingtoneManager.TYPE_ALARM
                                 )
-                                putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Select Timer Sound")
+                                putExtra(
+                                    RingtoneManager.EXTRA_RINGTONE_TITLE,
+                                    getString(context, R.string.choose_timer_sound)
+                                )
                                 putExtra(
                                     RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,
                                     if (currentUri != SoundUtil.NONE && currentUri != SoundUtil.DEFAULT) currentUri.toUri() else null as android.net.Uri?
@@ -95,7 +101,7 @@ fun SoundPickerDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text(stringResource(R.string.close))
             }
         },
         onDismissRequest = onDismiss

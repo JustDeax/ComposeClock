@@ -20,7 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.justdeax.composeclock.R
 import com.justdeax.composeclock.ui.Typography
 
 @Composable
@@ -41,7 +43,7 @@ fun RadioDialog(
         title = {
             Text(
                 text = title,
-                style = Typography.titleLarge
+                style = Typography.headlineMedium
             )
         },
         text = {
@@ -69,12 +71,12 @@ fun RadioDialog(
         },
         confirmButton = {
             Button(onClick = { onConfirm(selectedIndex) }) {
-                Text("Apply")
+                Text(stringResource(R.string.apply))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         },
         onDismissRequest = onDismiss

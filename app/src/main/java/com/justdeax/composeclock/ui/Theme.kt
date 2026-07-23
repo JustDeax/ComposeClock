@@ -31,12 +31,12 @@ val Typography = Typography(
         lineHeight = 24.sp,
         letterSpacing = 0.5.sp
     ),
-    titleLarge = TextStyle(
+    headlineMedium = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         textAlign = TextAlign.Start
-    )
+    ),
 )
 
 @Composable
@@ -59,9 +59,8 @@ fun AppTheme(
     val colorScheme = remember(appThemeMode, appThemeColor, appThemePalette, context, isDarkTheme) {
         val scheme =
             if (appThemeColor == DYNAMIC_COLOR_HEX && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                if (isDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(
-                    context
-                )
+                if (isDarkTheme) dynamicDarkColorScheme(context)
+                else dynamicLightColorScheme(context)
             } else {
                 dynamicColorScheme(
                     seedColor = Color(appThemeColor),

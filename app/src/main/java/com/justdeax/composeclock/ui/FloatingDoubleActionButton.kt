@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.justdeax.composeclock.R
 
@@ -32,7 +33,7 @@ fun FloatingStandardDoubleActionButton(
         ) {
             Icon(
                 painter = painterResource(R.drawable.round_fit_screen_24),
-                contentDescription = null
+                contentDescription = stringResource(R.string.open_screen_saver)
             )
         }
         AnimatedButton(
@@ -46,7 +47,7 @@ fun FloatingStandardDoubleActionButton(
         ) {
             Icon(
                 painter = painterResource(R.drawable.round_add_24),
-                contentDescription = null
+                contentDescription = stringResource(R.string.add)
             )
         }
     }

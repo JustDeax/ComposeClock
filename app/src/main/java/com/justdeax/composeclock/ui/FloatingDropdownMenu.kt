@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.justdeax.composeclock.R
 
@@ -77,7 +78,7 @@ fun ExpandDropdownMenu(expand: () -> Unit) {
     ) {
         Icon(
             painter = painterResource(R.drawable.round_more_vert_24),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.open_menu),
         )
     }
 }

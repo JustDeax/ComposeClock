@@ -8,6 +8,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.STANDARD_COLOR_HEX
@@ -41,7 +42,7 @@ fun ScreenPreview(
                         FloatingNavigationBarItem(
                             currentPage = page.ordinal,
                             pageOrdinal = i.ordinal,
-                            title = i.title,
+                            title = stringResource(i.titleResource),
                             idResource = i.idResource,
                         ) {}
                     }

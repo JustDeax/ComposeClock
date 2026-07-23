@@ -128,7 +128,7 @@ class TimerService : Service() {
         notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         val notificationChannel = NotificationChannel(
             NOTIFICATION_CHANNEL_ID,
-            "Timer Channel",
+            getString(R.string.tm_channel),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             setSound(null, null)
@@ -138,7 +138,7 @@ class TimerService : Service() {
 
         val notificationEndedChannel = NotificationChannel(
             NOTIFICATION_FINISH_CHANNEL_ID,
-            "Timer Expired channel",
+            getString(R.string.tm_finish_channel),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
             setSound(null, null)
@@ -175,14 +175,22 @@ class TimerService : Service() {
 
         if (_isRunning.value) {
             builder
-                .setContentTitle("Timer $timeText")
-                .addAction(R.drawable.round_pause_24, "Pause", intentPause)
-                .addAction(R.drawable.round_exposure_plus_1_24, "Add minute", intentAddMinute)
+                .setContentTitle(getString(R.string.tm_notification, timeText))
+                .addAction(R.drawable.round_pause_24, getString(R.string.pause), intentPause)
+                .addAction(
+                    R.drawable.round_exposure_plus_1_24,
+                    getString(R.string.add_minute),
+                    intentAddMinute
+                )
         } else {
             builder
-                .setContentTitle("Timer $timeText Paused")
-                .addAction(R.drawable.round_play_arrow_24, "Resume", intentStartResume)
-                .addAction(R.drawable.round_stop_24, "Stop", intentReset)
+                .setContentTitle(getString(R.string.tm_notification_paused, timeText))
+                .addAction(
+                    R.drawable.round_play_arrow_24,
+                    getString(R.string.resume),
+                    intentStartResume
+                )
+                .addAction(R.drawable.round_stop_24, getString(R.string.stop), intentReset)
         }
         return builder.build()
     }
@@ -190,7 +198,12 @@ class TimerService : Service() {
     private fun getEndedNotification(timeText: String): Notification {
         val builder = NotificationCompat.Builder(this, NOTIFICATION_FINISH_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("${TimeF(_totalTime.value).toTimerWords()} timer expired")
+            .setContentTitle(
+                getString(
+                    R.string.tm_notification_expired,
+                    TimeF(_totalTime.value).toTimerWords()
+                )
+            )
             .setContentText(timeText)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -198,7 +211,7 @@ class TimerService : Service() {
             .setColorized(true)
             .setAutoCancel(true)
             .setOngoing(true)
-            .addAction(R.drawable.round_stop_24, "Stop", intentReset)
+            .addAction(R.drawable.round_stop_24, getString(R.string.stop), intentReset)
         return builder.build()
     }
 

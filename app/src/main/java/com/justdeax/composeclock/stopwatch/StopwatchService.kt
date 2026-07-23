@@ -113,7 +113,7 @@ class StopwatchService : Service() {
         notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         val notificationChannel = NotificationChannel(
             NOTIFICATION_CHANNEL_ID,
-            "Stopwatch Channel",
+            getString(R.string.sw_channel),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             setSound(null, null)
@@ -149,16 +149,20 @@ class StopwatchService : Service() {
 
         if (_isRunning.value) {
             builder
-                .setContentTitle("Stopwatch $timeText")
+                .setContentTitle(getString(R.string.sw_notification, timeText))
                 .setContentText(lapItem)
-                .addAction(R.drawable.round_pause_24, "Pause", intentPause)
-                .addAction(R.drawable.round_flag_24, "Add lap", intentAddLap)
+                .addAction(R.drawable.round_pause_24, getString(R.string.pause), intentPause)
+                .addAction(R.drawable.round_flag_24, getString(R.string.add_lap), intentAddLap)
         } else {
             builder
-                .setContentTitle("Stopwatch $timeText Paused")
+                .setContentTitle(getString(R.string.sw_notification_paused, timeText))
                 .setContentText(lapItem)
-                .addAction(R.drawable.round_play_arrow_24, "Resume", intentStartResume)
-                .addAction(R.drawable.round_stop_24, "Stop", intentReset)
+                .addAction(
+                    R.drawable.round_play_arrow_24,
+                    getString(R.string.resume),
+                    intentStartResume
+                )
+                .addAction(R.drawable.round_stop_24, getString(R.string.stop), intentReset)
         }
         return builder.build()
     }
@@ -272,7 +276,7 @@ class StopwatchService : Service() {
         val currentTime = _elapsedTime.value
         val currentLaps = _laps.value
         val delta = currentTime - if (currentLaps.isEmpty()) 0 else currentLaps.first().elapsedTime
-        val deltaString = "+ " + TimeF(delta).toStopwatchFullTime()
+        val deltaString = "+ ${TimeF(delta).toStopwatchFullTime()}"
         val newLap = Lap(currentLaps.size + 1, currentTime, deltaString)
         _laps.value = listOf(newLap) + currentLaps
 

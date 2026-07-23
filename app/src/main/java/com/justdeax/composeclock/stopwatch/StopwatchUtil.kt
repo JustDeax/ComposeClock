@@ -15,21 +15,21 @@ enum class StopwatchAction {
     START_RESUME, PAUSE, RESET, ADD_LAP
 }
 
-enum class StopwatchClickAction(val title: String, val idResources: Int) {
+enum class StopwatchClickAction(val titleResource: Int, val idResource: Int) {
     NONE(
-        "None",
+        R.string.none,
         R.drawable.round_do_not_disturb_24
     ),
     RESUME_PAUSE(
-        "Resume or Pause",
+        R.string.resume_or_pause,
         R.drawable.round_pause_24
     ),
     RESUME_RESET(
-        "Resume or Stop",
+        R.string.resume_or_stop,
         R.drawable.round_stop_24
     ),
     RESUME_ADD_LAP(
-        "Resume or Add lap",
+        R.string.resume_or_add_lap,
         R.drawable.round_flag_24
     )
 }

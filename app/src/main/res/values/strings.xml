@@ -1,3 +1,117 @@
 <resources>
     <string name="app_name">Compose Clock</string>
+
+    <!-- Common -->
+    <string name="close">Close</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="apply">Apply</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Permission -->
+    <string name="permissions_required">Permissions required</string>
+    <string name="permissions_notification_required">Notifications are essential for alarms, timer, stopwatch to work correctly. Please grant this permission to continue using the app.</string>
+    <string name="permissions_alarm_required">Alarm and reminders are essential for alarms. Please grant this permission to continue using the app.</string>
+    <string name="grant">Grant</string>
+
+    <!-- Page -->
+    <string name="alarm">Alarm</string>
+    <string name="world_clock">World Clock</string>
+    <string name="timer">Timer</string>
+    <string name="stopwatch">Stopwatch</string>
+
+    <!-- Alarm and World clock -->
+    <string name="open_screen_saver">Open screen saver</string>
+    <string name="add">Add Alarm or WorldClock</string>
+    <string name="open_menu">Open menu</string>
+
+    <!-- Timer and Stopwatch -->
+    <string name="start">Start, Resume</string>
+    <string name="resume">Resume</string>
+    <string name="pause">Pause</string>
+    <string name="stop">Stop</string>
+
+    <!-- Settings Screen -->
+    <string name="settings">Settings</string>
+
+    <string name="reset">Reset</string>
+    <string name="clear_all_settings">Clear all settings</string>
+    <string name="clear">Clear</string>
+
+    <string name="by_justdeax">by JustDeax</string>
+    <string name="check_update_value">%s\nCheck update</string>
+    <string name="app_name_value">Compose Clock %s\nby JustDeax</string>
+    <string name="application_github">Application\nGithub</string>
+    <string name="author_github">Author\nGithub</string>
+
+    <!-- General Settings -->
+    <string name="general">General</string>
+
+    <string name="theme">Theme</string>
+    <string name="choose_app_theme">Choose app theme</string>
+    <string name="system">System</string>
+    <string name="amoled">AMOLED</string>
+    <string name="dark">Dark</string>
+    <string name="light">Light</string>
+
+    <string name="app_color">App Color</string>
+    <string name="choose_app_color">Select app color</string>
+    <string name="standard_color">Standard color</string>
+    <string name="dynamic_color">Color based on wallpaper</string>
+
+    <string name="start_page">Start page</string>
+    <string name="choose_app_start_page">Choose app start page</string>
+
+    <string name="screen_always_on">Screen Always On</string>
+
+    <!-- Timer Screen -->
+    <string name="add_minute">Add minute</string>
+    <string name="backspace">Backspace</string>
+    <string name="next_field">Next field</string>
+    <string name="open_saved_timers">Open saved timers</string>
+    <string name="pomodoro_mode">Pomodoro mode</string>
+    <string name="add_saved_timer">Add saved timer</string>
+    <string name="delete_saved_timer">Delete saved timer</string>
+    <string name="enter_time">Enter time to save</string>
+    <string name="pomodoro_timer_not_available">Pomodoro mode not available now</string>
+
+    <string name="tm_channel">Timer Channel</string>
+    <string name="tm_finish_channel">Timer Expired channel</string>
+    <string name="tm_notification">Timer %s</string>
+    <string name="tm_notification_paused">Stopwatch %s paused</string>
+    <string name="tm_notification_expired">%s timer expired</string>
+
+    <!-- Timer Settings -->
+    <string name="sound">Sound</string>
+    <string name="sound_value">Sound: %s</string>
+    <string name="choose_timer_sound">Select timer expired sound</string>
+    <string name="none">None</string>
+    <string name="default_1">Default</string>
+    <string name="custom">Custom…</string>
+
+    <string name="gradually_increase_volume">Gradually increase volume</string>
+
+    <string name="vibrate">Vibrate</string>
+
+    <!-- Stopwatch Screen -->
+    <string name="add_lap">Add lap</string>
+    <string name="resume_or_pause">Resume or Pause</string>
+    <string name="resume_or_stop">Resume or Stop</string>
+    <string name="resume_or_add_lap">Resume or Add lap</string>
+
+    <string name="sw_channel">Stopwatch Channel</string>
+    <string name="sw_notification">Stopwatch %s</string>
+    <string name="sw_notification_paused">Stopwatch %s paused</string>
+
+    <!-- Stopwatch Settings -->
+    <string name="autostart">Autostart</string>
+    <string name="autostart_desc">Automatic start of the stopwatch will begin after</string>
+    <string name="autostart_now">Start now</string>
+
+    <string name="notification">Notification</string>
+    <string name="restart_stopwatch_to_apply">Restart stopwatch to apply this settings</string>
+
+    <string name="time_click_action">Time Click Action</string>
+    <string name="change_time_click_action">Change Time Click Action</string>
+    <string name="change_time_click_action_desc">You can choose what\'s action will be use if you click on time</string>
+
 </resources>

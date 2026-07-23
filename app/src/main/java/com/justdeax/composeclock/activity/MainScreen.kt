@@ -4,15 +4,12 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.widget.Toast
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TopAppBar
@@ -28,9 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat.getString
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.alarm.AlarmScreen
@@ -38,7 +34,6 @@ import com.justdeax.composeclock.data.INTENT_THEME_COLOR
 import com.justdeax.composeclock.data.INTENT_THEME_MODE
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.SettingsViewModel
-import com.justdeax.composeclock.stopwatch.StopwatchClickAction
 import com.justdeax.composeclock.stopwatch.StopwatchScreen
 import com.justdeax.composeclock.stopwatch.StopwatchViewModel
 import com.justdeax.composeclock.timer.TimerScreen
@@ -53,10 +48,11 @@ import com.justdeax.composeclock.ui.FloatingNavigationBarItem
 import com.justdeax.composeclock.ui.FloatingNavigationRail
 import com.justdeax.composeclock.ui.FloatingNavigationRailItem
 import com.justdeax.composeclock.ui.FloatingPage
+import com.justdeax.composeclock.ui.StopwatchClickActionIcon
 import com.justdeax.composeclock.ui.dialog.AutostartDialog
 import com.justdeax.composeclock.ui.dialog.PermissionHandler
-import com.justdeax.composeclock.ui.dialog.RadioDialog
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
+import com.justdeax.composeclock.ui.dialog.TimeClickActionDialog
 import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.worldclock.WorldClockScreen
 import kotlinx.coroutines.delay
@@ -96,8 +92,10 @@ fun MainScreen(
                     TopAppBar(
                         title = {
                             AnimatedTitle(
-                                if (showMainTitle) stringResource(R.string.app_name)
-                                else Page.entries[pagerState.currentPage].title
+                                stringResource(
+                                    if (showMainTitle) R.string.app_name
+                                    else Page.entries[pagerState.currentPage].titleResource
+                                )
                             )
                         },
                         actions = {
@@ -119,7 +117,7 @@ fun MainScreen(
                             FloatingNavigationBarItem(
                                 currentPage = pagerState.currentPage,
                                 pageOrdinal = i.ordinal,
-                                title = i.title,
+                                title = stringResource(i.titleResource),
                                 idResource = i.idResource,
                             ) {
                                 scope.launch {
@@ -154,7 +152,7 @@ fun MainScreen(
                             FloatingNavigationRailItem(
                                 currentPage = pagerState.currentPage,
                                 pageOrdinal = i.ordinal,
-                                title = i.title,
+                                title = stringResource(i.titleResource),
                                 idResource = i.idResource,
                             ) {
                                 scope.launch {
@@ -262,7 +260,7 @@ fun MainDropdownMenu(
         shrink = { showTopAppBarMenu = false }
     ) {
         FloatingDropdownMenuItem(
-            text = "Settings",
+            text = stringResource(R.string.settings),
             idResource = R.drawable.round_settings_24
         ) {
             showTopAppBarMenu = false
@@ -281,7 +279,10 @@ fun MainDropdownMenu(
                     showTopAppBarMenu = false
                 }
                 FloatingDropdownMenuItem(
-                    text = "Sound: ${SoundUtil.getSoundName(context, tmSoundUri)}",
+                    text = stringResource(
+                        R.string.sound_value,
+                        SoundUtil.getSoundName(context, tmSoundUri)
+                    ),
                     idResource =
                         if (tmSoundUri != SoundUtil.NONE) R.drawable.round_volume_up_24
                         else R.drawable.round_volume_off_24,
@@ -295,7 +296,7 @@ fun MainDropdownMenu(
                     )
                 }
                 FloatingDropdownMenuItem(
-                    text = "Gradually increase volume",
+                    text = stringResource(R.string.gradually_increase_volume),
                     content = {
                         Switch(
                             checked = tmGraduallyIncreaseVolume,
@@ -315,7 +316,7 @@ fun MainDropdownMenu(
                     )
                 }
                 FloatingDropdownMenuItem(
-                    text = "Vibrate",
+                    text = stringResource(R.string.vibrate),
                     content = {
                         Switch(
                             checked = tmVibrate,
@@ -335,7 +336,7 @@ fun MainDropdownMenu(
                     showTopAppBarMenu = false
                 }
                 FloatingDropdownMenuItem(
-                    text = "Auto start",
+                    text = stringResource(R.string.autostart),
                     idResource = R.drawable.round_play_arrow_24,
                     onClick = autostartAction
                 )
@@ -344,7 +345,7 @@ fun MainDropdownMenu(
                     if (swIsStarted())
                         Toast.makeText(
                             context,
-                            "Restart stopwatch to apply this settings",
+                            getString(context, R.string.restart_stopwatch_to_apply),
                             Toast.LENGTH_LONG
                         ).show()
                     settings.set(
@@ -353,7 +354,7 @@ fun MainDropdownMenu(
                     )
                 }
                 FloatingDropdownMenuItem(
-                    text = "Notification",
+                    text = stringResource(R.string.notification),
                     content = {
                         Switch(
                             checked = swNotificationMode,
@@ -368,24 +369,12 @@ fun MainDropdownMenu(
 
                 val timeClickAction = {
                     showSwTimeClickActionDialog = true
+                    showTopAppBarMenu = false
                 }
                 FloatingDropdownMenuItem(
-                    text = "Time Click Action",
+                    text = stringResource(R.string.time_click_action),
                     content = {
-                        if (swTimeClickAction == StopwatchClickAction.NONE.ordinal) {
-                            Spacer(Modifier.width(24.dp))
-                        } else {
-                            Icon(
-                                painter = painterResource(R.drawable.round_play_arrow_24),
-                                contentDescription = null
-                            )
-                        }
-                        Icon(
-                            painter = painterResource(
-                                StopwatchClickAction.entries[swTimeClickAction].idResources
-                            ),
-                            contentDescription = null
-                        )
+                        StopwatchClickActionIcon(swTimeClickAction)
                     },
                     idResource = R.drawable.round_radio_button_checked_24,
                     onClick = timeClickAction
@@ -416,12 +405,9 @@ fun MainDropdownMenu(
     }
 
     if (showSwTimeClickActionDialog) {
-        RadioDialog(
+        TimeClickActionDialog(
             isPortrait = isPortrait,
-            title = "Change Time Click Action",
-            text = "You can choose whats action will be use if you click on time",
             currentIndex = swTimeClickAction,
-            options = StopwatchClickAction.entries.map { it.title }.toTypedArray(),
             onDismiss = { showSwTimeClickActionDialog = false },
             onConfirm = { i ->
                 settings.set(settings.swTimeClickAction, i)

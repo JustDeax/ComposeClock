@@ -16,10 +16,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.justdeax.composeclock.R
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -33,7 +35,7 @@ fun AutostartDialog(
 
     FloatingDialog(
         isPortrait = isPortrait,
-        title = { Text("Auto Start") },
+        title = { Text(stringResource(R.string.autostart)) },
         text = {
             val scrollState = rememberScrollState()
             Column(
@@ -41,7 +43,7 @@ fun AutostartDialog(
                     .fillMaxWidth()
                     .verticalScroll(scrollState)
             ) {
-                Text("Automatic start of the stopwatch will begin after")
+                Text(stringResource(R.string.autostart_desc))
                 Text(
                     text = timeLeft.toString(),
                     fontSize = 80.sp,
@@ -60,7 +62,7 @@ fun AutostartDialog(
                     .height(54.dp)
             ) {
                 Text(
-                    text = "Start now",
+                    text = stringResource(R.string.autostart_now),
                     fontSize = 18.sp
                 )
             }

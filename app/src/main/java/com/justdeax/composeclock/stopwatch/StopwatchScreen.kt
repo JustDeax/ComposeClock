@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -310,7 +311,7 @@ fun StopwatchControlPad(
     ) {
         Icon(
             painter = painterResource(R.drawable.round_stop_24),
-            contentDescription = null
+            contentDescription = stringResource(R.string.stop)
         )
     }
     Button(
@@ -323,7 +324,10 @@ fun StopwatchControlPad(
                 if (isRunning) R.drawable.round_pause_24
                 else R.drawable.round_play_arrow_24
             ),
-            contentDescription = null
+            contentDescription = stringResource(
+                if (isRunning) R.string.pause
+                else R.string.start
+            )
         )
     }
     AnimatedButton(
@@ -335,7 +339,7 @@ fun StopwatchControlPad(
     ) {
         Icon(
             painter = painterResource(R.drawable.round_flag_24),
-            contentDescription = null
+            contentDescription = stringResource(R.string.add_lap)
         )
     }
 }
@@ -463,7 +467,7 @@ fun LapItem(
 @Composable
 fun StopwatchScreenPreview() {
     ScreenPreview(
-        title = "Stopwatch",
+        title = stringResource(R.string.stopwatch),
         page = Page.Stopwatch
     ) {
         StopwatchScreenContent(

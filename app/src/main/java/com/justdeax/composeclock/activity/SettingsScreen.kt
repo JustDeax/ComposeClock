@@ -51,9 +51,7 @@ import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.STANDARD_COLOR_HEX
 import com.justdeax.composeclock.data.SettingsViewModel
-import com.justdeax.composeclock.stopwatch.StopwatchClickAction
 import com.justdeax.composeclock.ui.ActivitySettingsRow
-import com.justdeax.composeclock.ui.AnimatedTitle
 import com.justdeax.composeclock.ui.AppTheme
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
 import com.justdeax.composeclock.ui.FloatingDropdownMenu
@@ -61,12 +59,15 @@ import com.justdeax.composeclock.ui.FloatingDropdownMenuItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.SettingsTitle
+import com.justdeax.composeclock.ui.StopwatchClickActionIcon
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.dialog.ColorPickerDialog
 import com.justdeax.composeclock.ui.dialog.ColorSurface
 import com.justdeax.composeclock.ui.dialog.FloatingDialog
-import com.justdeax.composeclock.ui.dialog.RadioDialog
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
+import com.justdeax.composeclock.ui.dialog.StartPageDialog
+import com.justdeax.composeclock.ui.dialog.ThemeDialog
+import com.justdeax.composeclock.ui.dialog.TimeClickActionDialog
 import com.justdeax.composeclock.util.SoundUtil
 
 @Composable
@@ -89,8 +90,8 @@ fun SettingsScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            text = "Settings",
-                            style = Typography.titleLarge
+                            text = stringResource(R.string.settings),
+                            style = Typography.headlineMedium
                         )
                     },
                     actions = {
@@ -170,14 +171,14 @@ fun SettingsScreenContent(
 
     FloatingSpacer()
 
-    SettingsTitle("General")
+    SettingsTitle(stringResource(R.string.general))
 
-    ActivitySettingsRow("Theme") {
-        ElevatedButton(onClick = {
-            showAppThemeModeDialog = true
-        }) {
+    ActivitySettingsRow(stringResource(R.string.theme)) {
+        ElevatedButton(
+            onClick = { showAppThemeModeDialog = true }
+        ) {
             Text(
-                text = AppThemeMode.entries[appThemeMode].title,
+                text = stringResource(AppThemeMode.entries[appThemeMode].titleResource),
                 style = MaterialTheme.typography.titleMedium
             )
         }
@@ -185,7 +186,7 @@ fun SettingsScreenContent(
 
     FloatingSpacer()
 
-    ActivitySettingsRow("App Color") {
+    ActivitySettingsRow(stringResource(R.string.app_color)) {
         ColorSurface(
             onClick = { showAppSeedColorDialog = true },
             modifier = Modifier.size(40.dp),
@@ -198,12 +199,12 @@ fun SettingsScreenContent(
 
     FloatingSpacer()
 
-    ActivitySettingsRow("Start page") {
-        ElevatedButton(onClick = {
-            showAppStartPage = true
-        }) {
+    ActivitySettingsRow(stringResource(R.string.start_page)) {
+        ElevatedButton(
+            onClick = { showAppStartPage = true }
+        ) {
             Text(
-                text = Page.entries[appStartPage].title,
+                text = stringResource(Page.entries[appStartPage].titleResource),
                 style = MaterialTheme.typography.titleMedium
             )
         }
@@ -211,7 +212,7 @@ fun SettingsScreenContent(
 
     FloatingSpacer()
 
-    ActivitySettingsRow("Screen Always On") {
+    ActivitySettingsRow(stringResource(R.string.screen_always_on)) {
         Switch(
             checked = appScreenAlwaysOn,
             onCheckedChange = { enable ->
@@ -222,12 +223,12 @@ fun SettingsScreenContent(
 
     FloatingSpacer()
 
-    SettingsTitle("Timer")
+    SettingsTitle(stringResource(R.string.timer))
 
-    ActivitySettingsRow("Sound") {
-        ElevatedButton(onClick = {
-            showTmSoundPickerDialog = true
-        }) {
+    ActivitySettingsRow(stringResource(R.string.sound)) {
+        ElevatedButton(
+            onClick = { showTmSoundPickerDialog = true }
+        ) {
             Text(
                 text = SoundUtil.getSoundName(LocalContext.current, tmSoundUri),
                 style = MaterialTheme.typography.titleMedium
@@ -237,7 +238,7 @@ fun SettingsScreenContent(
 
     FloatingSpacer()
 
-    ActivitySettingsRow("Gradually increase volume") {
+    ActivitySettingsRow(stringResource(R.string.gradually_increase_volume)) {
         Switch(
             checked = tmGraduallyIncreaseVolume,
             onCheckedChange = { enable ->
@@ -248,7 +249,7 @@ fun SettingsScreenContent(
 
     FloatingSpacer()
 
-    ActivitySettingsRow("Vibrate") {
+    ActivitySettingsRow(stringResource(R.string.vibrate)) {
         Switch(
             checked = tmVibrate,
             onCheckedChange = { enable ->
@@ -259,9 +260,9 @@ fun SettingsScreenContent(
 
     FloatingSpacer()
 
-    SettingsTitle("Stopwatch")
+    SettingsTitle(stringResource(R.string.stopwatch))
 
-    ActivitySettingsRow("Notification") {
+    ActivitySettingsRow(stringResource(R.string.notification)) {
         Switch(
             checked = swNotificationMode,
             onCheckedChange = { enable ->
@@ -272,29 +273,18 @@ fun SettingsScreenContent(
 
     FloatingSpacer()
 
-    ActivitySettingsRow("Time Click Action") {
-        ElevatedButton(onClick = {
-            showSwTimeClickActionDialog = true
-        }) {
-            if (swTimeClickAction != StopwatchClickAction.NONE.ordinal) {
-                Icon(
-                    painter = painterResource(R.drawable.round_play_arrow_24),
-                    contentDescription = null
-                )
-            }
-            Icon(
-                painter = painterResource(
-                    StopwatchClickAction.entries[swTimeClickAction].idResources
-                ),
-                contentDescription = null
-            )
+    ActivitySettingsRow(stringResource(R.string.time_click_action)) {
+        ElevatedButton(
+            onClick = { showSwTimeClickActionDialog = true }
+        ) {
+            StopwatchClickActionIcon(swTimeClickAction)
         }
     }
 
     FloatingSpacer()
 
     Text(
-        text = "Compose Clock ${BuildConfig.VERSION_NAME}\nby JustDeax",
+        text = stringResource(R.string.app_name_value, BuildConfig.VERSION_NAME),
         modifier = Modifier
             .fillMaxWidth()
             .padding(12.dp),
@@ -303,11 +293,9 @@ fun SettingsScreenContent(
     )
 
     if (showAppThemeModeDialog) {
-        RadioDialog(
+        ThemeDialog(
             isPortrait = isPortrait,
-            title = "Theme",
             currentIndex = appThemeMode,
-            options = AppThemeMode.entries.map { it.title }.toTypedArray(),
             onDismiss = { showAppThemeModeDialog = false },
             onConfirm = { i ->
                 settings.set(settings.appThemeMode, i)
@@ -329,11 +317,9 @@ fun SettingsScreenContent(
     }
 
     if (showAppStartPage) {
-        RadioDialog(
+        StartPageDialog(
             isPortrait = isPortrait,
-            title = "Choose app start page",
             currentIndex = appStartPage,
-            options = Page.entries.map { it.title }.toTypedArray(),
             onDismiss = { showAppStartPage = false },
             onConfirm = { i ->
                 settings.set(settings.appStartPage, i)
@@ -355,12 +341,9 @@ fun SettingsScreenContent(
     }
 
     if (showSwTimeClickActionDialog) {
-        RadioDialog(
+        TimeClickActionDialog(
             isPortrait = isPortrait,
-            title = "Change Time Click Action",
-            text = "You can choose whats action will be use if you click on time",
             currentIndex = swTimeClickAction,
-            options = StopwatchClickAction.entries.map { it.title }.toTypedArray(),
             onDismiss = { showSwTimeClickActionDialog = false },
             onConfirm = { i ->
                 settings.set(settings.swTimeClickAction, i)
@@ -399,7 +382,7 @@ fun AboutApplication() {
         textAlign = TextAlign.Center
     )
     Text(
-        text = "by JustDeax",
+        text = stringResource(R.string.by_justdeax),
         style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier.fillMaxWidth(),
         textAlign = TextAlign.Center
@@ -410,7 +393,7 @@ fun AboutApplication() {
             .padding(8.dp)
     ) {
         TextActionButton(
-            text = "${BuildConfig.VERSION_NAME}\nCheck update",
+            text = stringResource(R.string.check_update_value, BuildConfig.VERSION_NAME),
             modifier = Modifier
                 .weight(1f)
                 .padding(8.dp),
@@ -419,7 +402,7 @@ fun AboutApplication() {
             }
         )
         TextActionButton(
-            text = "Application\nGithub",
+            text = stringResource(R.string.application_github),
             modifier = Modifier
                 .weight(1f)
                 .padding(8.dp),
@@ -428,7 +411,7 @@ fun AboutApplication() {
             }
         )
         TextActionButton(
-            text = "Author\nGithub",
+            text = stringResource(R.string.author_github),
             modifier = Modifier
                 .weight(1f)
                 .padding(8.dp),
@@ -471,7 +454,7 @@ fun SettingsDropdownMenu(
         shrink = { showTopAppBarMenu = false }
     ) {
         FloatingDropdownMenuItem(
-            text = "Reset",
+            text = stringResource(R.string.reset),
             idResource = R.drawable.round_refresh_24
         ) {
             showClearSettingsDialog = true
@@ -482,21 +465,21 @@ fun SettingsDropdownMenu(
     if (showClearSettingsDialog) {
         FloatingDialog(
             isPortrait = isPortrait,
-            title = { Text("Clear all settings?") },
+            title = { stringResource(R.string.clear_all_settings) },
             text = null,
             confirmButton = {
                 Button(onClick = {
                     settings.clearSettings()
                     showClearSettingsDialog = false
                 }) {
-                    Text("Clear")
+                    Text(stringResource(R.string.clear))
                 }
             },
             dismissButton = {
                 OutlinedButton(onClick = {
                     showClearSettingsDialog = false
                 }) {
-                    Text("Dismiss")
+                    Text(stringResource(R.string.dismiss))
                 }
             },
             onDismissRequest = { showClearSettingsDialog = false }
@@ -513,7 +496,10 @@ fun SettingsActivityPreview() {
                 @OptIn(ExperimentalMaterial3Api::class)
                 TopAppBar(
                     title = {
-                        AnimatedTitle("Settings")
+                        Text(
+                            text = stringResource(R.string.settings),
+                            style = Typography.headlineMedium
+                        )
                     },
                     actions = {
                         ExpandDropdownMenu {}
@@ -546,11 +532,11 @@ fun SettingsActivityPreview() {
 
                         FloatingSpacer()
 
-                        SettingsTitle("General")
+                        SettingsTitle(stringResource(R.string.general))
 
-                        ActivitySettingsRow("Theme") {
+                        ActivitySettingsRow(stringResource(R.string.theme)) {
                             ElevatedButton(onClick = {}) {
-                                Text("Default")
+                                Text(stringResource(R.string.system))
                             }
                         }
 
