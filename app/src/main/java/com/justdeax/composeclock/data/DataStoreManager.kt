@@ -32,7 +32,7 @@ class DataStoreManager(context: Context) {
 
     val appThemeMode = preference(intPreferencesKey("TM"), AppThemeMode.System.ordinal)
     val appThemeColor = preference(intPreferencesKey("ATC"), STANDARD_COLOR_HEX)
-    val appStartPage = preference(intPreferencesKey("FP"), Page.Alarm.ordinal)
+    val appStartPage = preference(intPreferencesKey("FP"), DEFAULT_PAGE.ordinal)
     val appScreenAlwaysOn = preference(booleanPreferencesKey("SAO"), false)
 
     //Alarm (ar)

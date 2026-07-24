@@ -14,6 +14,8 @@ enum class AppThemeMode(val titleResource: Int) {
     Light(R.string.light)
 }
 
+val DEFAULT_PAGE = Page.Alarm
+
 enum class Page(
     val titleResource: Int,
     val idResource: Int

@@ -23,7 +23,9 @@ fun AlarmScreenContent() {
                 .align(Alignment.BottomEnd),
             firstSize = 68.dp,
             secondsSize = 64.dp,
-            firstAction = { },
+            firstAction = {
+
+            },
             secondAction = { }
         )
     }

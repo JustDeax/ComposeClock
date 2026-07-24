@@ -40,7 +40,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     var isReady = mutableStateOf(false)
         private set
 
-    var initialPage = mutableStateOf(Page.Alarm)
+    var initialPage = mutableStateOf(DEFAULT_PAGE)
         private set
 
     var initialThemeMode = mutableIntStateOf(AppThemeMode.System.ordinal)
@@ -62,7 +62,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 initialPage.value = Page.entries.find { it.name == intent?.action }
                     ?: Page.entries.getOrElse(
                         data[appStartPage.key] ?: appStartPage.default
-                    ) { Page.Alarm }
+                    ) { DEFAULT_PAGE }
             }
             isReady.value = true
         }
