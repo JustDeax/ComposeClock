@@ -7,6 +7,23 @@
     <string name="apply">Apply</string>
     <string name="cancel">Cancel</string>
 
+    <!-- TimeF -->
+    <plurals name="hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <string name="h_">%1$dh </string>
+    <string name="m_">%1$dm </string>
+    <string name="s_">%1$ds </string>
+
     <!-- Permission -->
     <string name="permissions_required">Permissions required</string>
     <string name="permissions_notification_required">Notifications are essential for alarms, timer, stopwatch to work correctly. Please grant this permission to continue using the app.</string>

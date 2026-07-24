@@ -1,5 +1,6 @@
 package com.justdeax.composeclock.ui.dialog
 
+import android.content.Intent
 import android.media.RingtoneManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -13,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.ContextCompat.getString
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import com.justdeax.composeclock.R
@@ -41,6 +41,7 @@ fun SoundPickerDialog(
         }
         if (uri != null) onConfirm(uri.toString())
     }
+    val intentTitle = stringResource(R.string.choose_timer_sound)
 
     FloatingDialog(
         isPortrait = isPortrait,
@@ -80,14 +81,14 @@ fun SoundPickerDialog(
                     isSelected = false,
                     onClick = {
                         val intent =
-                            android.content.Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                            Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
                                 putExtra(
                                     RingtoneManager.EXTRA_RINGTONE_TYPE,
                                     RingtoneManager.TYPE_ALARM
                                 )
                                 putExtra(
                                     RingtoneManager.EXTRA_RINGTONE_TITLE,
-                                    getString(context, R.string.choose_timer_sound)
+                                    intentTitle
                                 )
                                 putExtra(
                                     RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,

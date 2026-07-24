@@ -25,6 +25,7 @@ import com.justdeax.composeclock.activity.MainActivity
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.util.TimeF
+import com.justdeax.composeclock.util.toLocalizedTimerWords
 import com.justdeax.composeclock.util.defaultServiceFlag
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -201,7 +202,7 @@ class TimerService : Service() {
             .setContentTitle(
                 getString(
                     R.string.tm_notification_expired,
-                    TimeF(_totalTime.value).toTimerWords()
+                    TimeF(_totalTime.value).toLocalizedTimerWords(this)
                 )
             )
             .setContentText(timeText)

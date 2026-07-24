@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.ContextCompat.getString
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.alarm.AlarmScreen
@@ -345,7 +344,7 @@ fun MainDropdownMenu(
                     if (swIsStarted())
                         Toast.makeText(
                             context,
-                            getString(context, R.string.restart_stopwatch_to_apply),
+                            R.string.restart_stopwatch_to_apply,
                             Toast.LENGTH_LONG
                         ).show()
                     settings.set(

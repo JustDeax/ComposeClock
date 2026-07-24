@@ -12,6 +12,7 @@ import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
 import com.justdeax.composeclock.util.TimeF
+import com.justdeax.composeclock.util.toLocalizedTimerWords
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -101,7 +102,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
         val currentList = savedTimers.value.toMutableList()
         val chars = _timerChars.value
-        val words = TimeF(TimeF.fromCharsToMilliseconds(chars)).toTimerWords()
+        val words = TimeF(TimeF.fromCharsToMilliseconds(chars)).toLocalizedTimerWords(application)
         currentList.add(SavedTimer(words, chars))
         updateSavedTimer(currentList)
     }

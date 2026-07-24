@@ -1,17 +1,18 @@
 package com.justdeax.composeclock.util
 
+import android.content.Context
+import com.justdeax.composeclock.R
+
 @JvmInline
 value class TimeF(val milliseconds: Long) {
-    val hours get() = milliseconds / 3600000
-    val minutes get() = (milliseconds / 60000) % 60
-    val seconds get() = (milliseconds / 1000) % 60
-    val hundredths get() = (milliseconds % 1000) / 10
+    val seconds get() = (milliseconds / 1000 % 60).toInt()
+    val minutes get() = (milliseconds / (1000 * 60) % 60).toInt()
+    val hours get() = (milliseconds / (1000 * 60 * 60) % 24).toInt()
+    val hundredths get() = ((milliseconds % 1000) / 10).toInt()
 
-    val Long.pad get() = if (this < 10) "0$this" else this.toString()
+    val Int.pad get() = if (this < 10) "0$this" else this.toString()
 
     fun cutToHundredths() = hundredths.pad
-
-    fun cutToHours() = "$hours hours"
 
     fun toSeconds(): String {
         return if (hours > 0) "$hours:${minutes.pad}:${seconds.pad}"
@@ -30,30 +31,6 @@ value class TimeF(val milliseconds: Long) {
         else "-" + TimeF(-milliseconds).toSeconds() + " "
     }
 
-    fun toTimerWords(): String {
-        val stringBuilder = StringBuilder()
-        var appends = 0
-
-        if (hours > 0) appends++
-        if (minutes > 0) appends++
-        if (seconds > 0) appends++
-
-        if (appends > 1) {
-            if (hours > 0) stringBuilder.append("${hours}h ")
-            if (minutes > 0) stringBuilder.append("${minutes}m ")
-            if (seconds > 0) stringBuilder.append("${seconds}s ")
-        } else {
-            stringBuilder.append(
-                if (hours > 0) "$hours hours "
-                else if (minutes > 0) "$minutes minutes "
-                else if (seconds > 0) "$seconds seconds "
-                else ""
-            )
-        }
-
-        return stringBuilder.toString().trim()
-    }
-
     companion object {
         fun fromCharsToMilliseconds(charArray: CharArray): Long {
             val chars = charArray
@@ -66,6 +43,36 @@ value class TimeF(val milliseconds: Long) {
 
             val totalSeconds = (hours * 3600) + (minutes * 60) + seconds
             return totalSeconds * 1000L
+        }
+    }
+}
+
+fun TimeF.toLocalizedHours(context: Context): String? {
+    val res = context.resources
+    return if (hours != 0) res.getQuantityString(R.plurals.hours, hours, hours)
+    else null
+}
+
+fun TimeF.toLocalizedTimerWords(context: Context): String {
+    val res = context.resources
+    val parts = mutableListOf<String>()
+
+    if (hours > 0) parts.add(hours.toString())
+    if (minutes > 0) parts.add(minutes.toString())
+    if (seconds > 0) parts.add(seconds.toString())
+
+    return if (parts.size > 1) {
+        val stringBuilder = StringBuilder()
+        if (hours > 0) stringBuilder.append(res.getString(R.string.h_, hours))
+        if (minutes > 0) stringBuilder.append(res.getString(R.string.m_, minutes))
+        if (seconds > 0) stringBuilder.append(res.getString(R.string.s_, seconds))
+        stringBuilder.toString().trim()
+    } else {
+        when {
+            hours > 0 -> res.getQuantityString(R.plurals.hours, hours, hours)
+            minutes > 0 -> res.getQuantityString(R.plurals.minutes, minutes, minutes)
+            seconds > 0 -> res.getQuantityString(R.plurals.seconds, seconds, seconds)
+            else -> ""
         }
     }
 }

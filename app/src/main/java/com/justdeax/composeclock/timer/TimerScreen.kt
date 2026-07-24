@@ -75,7 +75,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import androidx.core.content.ContextCompat.getString
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
@@ -83,6 +82,7 @@ import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.util.TimeF
+import com.justdeax.composeclock.util.toLocalizedTimerWords
 import kotlinx.coroutines.launch
 import org.burnoutcrew.reorderable.detectReorderAfterLongPress
 import org.burnoutcrew.reorderable.rememberReorderableLazyGridState
@@ -125,8 +125,7 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
             if (timerChars.concatToString() != TimerViewModel.DEFAULT_TIMER_CHARS) {
                 timer.addSavedTimer()
             } else {
-                Toast.makeText(context, getString(context, R.string.enter_time), Toast.LENGTH_LONG)
-                    .show()
+                Toast.makeText(context, R.string.enter_time, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -148,10 +147,7 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
     val changePomodoroMode = remember(context) {
         {
             Toast.makeText(
-                context,
-                getString(
-                    context, R.string.pomodoro_timer_not_available
-                ), Toast.LENGTH_LONG
+                context, R.string.pomodoro_timer_not_available, Toast.LENGTH_LONG
             ).show()
         }
     }
@@ -353,8 +349,9 @@ fun TimerMainContent(
     timerText: String,
     charIndex: Int
 ) {
+    val context = LocalContext.current
     val timerTextTotalTime = remember(totalTime) {
-        TimeF(totalTime).toTimerWords()
+        TimeF(totalTime).toLocalizedTimerWords(context)
     }
     val textBlinkAnimation = if (isStarted && !isRunning) {
         val infiniteTransition = rememberInfiniteTransition()

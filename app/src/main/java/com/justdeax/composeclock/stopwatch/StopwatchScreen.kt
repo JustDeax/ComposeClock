@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -54,6 +55,7 @@ import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.util.TimeF
+import com.justdeax.composeclock.util.toLocalizedHours
 
 @Composable
 fun StopwatchScreen(isPortrait: Boolean, stopwatch: StopwatchViewModel) {
@@ -210,8 +212,9 @@ fun StopwatchMainContent(
     elapsedTime: Long,
     isPaused: Boolean
 ) {
+    val context = LocalContext.current
     val timeF = remember(elapsedTime) { TimeF(elapsedTime) }
-    val hoursText = remember(timeF) { if (timeF.hours != 0L) timeF.cutToHours() else null }
+    val hoursText = remember(timeF) { timeF.toLocalizedHours(context) }
     val secondsText = remember(timeF) { timeF.toStopwatchSeconds() }
     val millisecondsText = remember(timeF) { timeF.cutToHundredths() }
 
