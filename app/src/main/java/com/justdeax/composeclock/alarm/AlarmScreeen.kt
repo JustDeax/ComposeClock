@@ -21,6 +21,8 @@ fun AlarmScreenContent() {
             modifier = Modifier
                 .padding(8.dp)
                 .align(Alignment.BottomEnd),
+            firstSize = 68.dp,
+            secondsSize = 64.dp,
             firstAction = { },
             secondAction = { }
         )

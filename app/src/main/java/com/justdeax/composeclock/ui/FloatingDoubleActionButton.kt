@@ -1,9 +1,8 @@
 package com.justdeax.composeclock.ui
 
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -11,12 +10,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.justdeax.composeclock.R
 
 @Composable
 fun FloatingStandardDoubleActionButton(
     modifier: Modifier = Modifier,
+    firstSize: Dp,
+    secondsSize: Dp,
     firstAction: () -> Unit,
     secondAction: () -> Unit
 ) {
@@ -25,11 +27,12 @@ fun FloatingStandardDoubleActionButton(
         verticalAlignment = Alignment.CenterVertically
     ) {
         AnimatedButton(
-            onClick = firstAction,
+            onClick = secondAction,
             modifier = Modifier
-                .width(90.dp)
-                .height(90.dp)
                 .padding(8.dp)
+                .size(secondsSize),
+            roundedCornerEnd = 100,
+            roundedCornerStart = 25
         ) {
             Icon(
                 painter = painterResource(R.drawable.round_fit_screen_24),
@@ -37,13 +40,14 @@ fun FloatingStandardDoubleActionButton(
             )
         }
         AnimatedButton(
-            onClick = secondAction,
+            onClick = firstAction,
             modifier = Modifier
-                .width(100.dp)
-                .height(100.dp)
-                .padding(8.dp),
+                .padding(8.dp)
+                .size(firstSize),
             containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            roundedCornerEnd = 100,
+            roundedCornerStart = 25
         ) {
             Icon(
                 painter = painterResource(R.drawable.round_add_24),

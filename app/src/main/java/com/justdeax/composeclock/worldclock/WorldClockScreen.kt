@@ -20,7 +20,9 @@ fun WorldClockScreenContent() {
         FloatingStandardDoubleActionButton(
             modifier = Modifier
                 .padding(8.dp)
-                .align(Alignment.BottomEnd),
+                .align(Alignment.BottomCenter),
+            firstSize = 68.dp,
+            secondsSize = 68.dp,
             firstAction = { },
             secondAction = { }
         )

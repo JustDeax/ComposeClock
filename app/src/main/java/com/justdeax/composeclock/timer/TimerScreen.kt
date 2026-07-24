@@ -31,7 +31,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -51,7 +50,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.StrokeCap
@@ -79,6 +77,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
+import com.justdeax.composeclock.ui.AnimatedMainButton
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.util.TimeF
@@ -472,13 +471,9 @@ fun TimerControlPad(
     showSavedTimerSheet: () -> Unit,
     changePomodoroMode: () -> Unit
 ) {
-    val playButtonCornerAnimation by animateIntAsState(
-        targetValue = if (isStarted && isRunning) 99 else 18,
-        animationSpec = tween(200)
-    )
     val playButtonAlphaAnimation by animateFloatAsState(
         targetValue = if (isEnded) 0f else 1f,
-        animationSpec = tween(200)
+        animationSpec = tween(500)
     )
 
     if (isStarted) {
@@ -518,25 +513,15 @@ fun TimerControlPad(
         }
     }
 
-    Button(
+    AnimatedMainButton(
         onClick = if (isRunning && isStarted) pause else startResume,
         modifier = modifier
             .padding(8.dp)
-            .alpha(playButtonAlphaAnimation),
-        enabled = isTimerDefined,
-        shape = RoundedCornerShape(playButtonCornerAnimation.dp)
-    ) {
-        Icon(
-            painter = painterResource(
-                if (isRunning) R.drawable.round_pause_24
-                else R.drawable.round_play_arrow_24
-            ),
-            contentDescription = stringResource(
-                if (isRunning) R.string.pause
-                else R.string.start
-            )
-        )
-    }
+            .graphicsLayer(alpha = playButtonAlphaAnimation),
+        iconState = isRunning,
+        cornerState = isStarted && isRunning,
+        enabledState = isTimerDefined,
+    )
 
     if (isStarted) {
         AnimatedButton(
@@ -586,7 +571,7 @@ fun NumberPad(
     val windowHeight = remember(localWindowInfo) { localWindowInfo.containerDpSize.height }
 
     val maxHeight = remember(windowHeight) {
-        if (isPortrait) min(windowHeight.value.toInt() - 460, 380)
+        if (isPortrait) min(windowHeight.value.toInt() - 400, 380)
         else windowHeight.value.toInt()
     }
     val standardButtonHeight = remember(windowHeight) {
@@ -607,7 +592,7 @@ fun NumberPad(
             fontSize =
                 if (isPortrait) {
                     when {
-                        windowHeight < 720.dp -> 16.sp
+                        windowHeight < 720.dp -> 20.sp
                         windowHeight < 750.dp -> 26.sp
                         else -> 36.sp
                     }
@@ -628,80 +613,80 @@ fun NumberPad(
 
     Column(columnModifier) {
         if (sizeAnimation > 0) {
-            val numberButton = Modifier
+            val buttonModifier = Modifier
                 .width(buttonWidth.dp)
                 .height(standardButtonHeight.dp)
                 .padding(4.dp)
-            val smallNumberButtonModifier = Modifier
+            val smallButtonModifier = Modifier
                 .width(buttonWidth.dp)
                 .height(smallButtonHeight.dp)
                 .padding(4.dp)
 
             Row {
                 NumberTextItem(
-                    modifier = numberButton,
+                    modifier = buttonModifier,
                     style = numberStyle,
                     text = "1"
                 ) { textAppend('1') }
                 NumberTextItem(
-                    modifier = numberButton,
+                    modifier = buttonModifier,
                     style = numberStyle,
                     text = "2"
                 ) { textAppend('2') }
                 NumberTextItem(
-                    modifier = numberButton,
+                    modifier = buttonModifier,
                     style = numberStyle,
                     text = "3"
                 ) { textAppend('3') }
             }
             Row {
                 NumberTextItem(
-                    modifier = numberButton,
+                    modifier = buttonModifier,
                     style = numberStyle,
                     text = "4"
                 ) { textAppend('4') }
                 NumberTextItem(
-                    modifier = numberButton,
+                    modifier = buttonModifier,
                     style = numberStyle,
                     text = "5"
                 ) { textAppend('5') }
                 NumberTextItem(
-                    modifier = numberButton,
+                    modifier = buttonModifier,
                     style = numberStyle,
                     text = "6"
                 ) { textAppend('6') }
             }
             Row {
                 NumberTextItem(
-                    modifier = numberButton,
+                    modifier = buttonModifier,
                     style = numberStyle,
                     text = "7"
                 ) { textAppend('7') }
                 NumberTextItem(
-                    modifier = numberButton,
+                    modifier = buttonModifier,
                     style = numberStyle,
                     text = "8"
                 ) { textAppend('8') }
                 NumberTextItem(
-                    modifier = numberButton,
+                    modifier = buttonModifier,
                     style = numberStyle,
                     text = "9"
                 ) { textAppend('9') }
             }
             Row {
                 NumberIconItem(
-                    modifier = smallNumberButtonModifier,
+                    modifier = smallButtonModifier,
                     idResource = R.drawable.round_backspace_24,
                     descriptionResource = R.string.backspace
                 ) { textBackspace() }
                 NumberTextItem(
-                    modifier = numberButton,
+                    modifier = smallButtonModifier,
                     style = numberStyle,
                     text = "0"
                 ) { textAppend('0') }
                 NumberIconItem(
-                    modifier = smallNumberButtonModifier,
-                    idResource = R.drawable.round_skip_next_24,
+                    modifier = smallButtonModifier,
+                    idResource = R.drawable.round_double_arrow_24,
                     descriptionResource = R.string.next_field
                 ) { textNextField() }
             }

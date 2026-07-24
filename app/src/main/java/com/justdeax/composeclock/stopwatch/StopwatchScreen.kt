@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
+import com.justdeax.composeclock.ui.AnimatedMainButton
 import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.animateLazyItem
@@ -300,10 +299,6 @@ fun StopwatchControlPad(
         targetValue = if (isStarted) 100 else 0,
         animationSpec = tween(250)
     )
-    val playButtonCornerAnimation by animateIntAsState(
-        targetValue = if (isStarted && isRunning) 99 else 18,
-        animationSpec = tween(200)
-    )
 
     AnimatedButton(
         onClick = reset,
@@ -317,22 +312,12 @@ fun StopwatchControlPad(
             contentDescription = stringResource(R.string.stop)
         )
     }
-    Button(
+    AnimatedMainButton(
         onClick = if (isRunning && isStarted) pause else startResume,
         modifier = modifier.padding(8.dp),
-        shape = RoundedCornerShape(playButtonCornerAnimation.dp)
-    ) {
-        Icon(
-            painter = painterResource(
-                if (isRunning) R.drawable.round_pause_24
-                else R.drawable.round_play_arrow_24
-            ),
-            contentDescription = stringResource(
-                if (isRunning) R.string.pause
-                else R.string.start
-            )
-        )
-    }
+        iconState = isRunning,
+        cornerState = isStarted && isRunning
+    )
     AnimatedButton(
         onClick = addLap,
         modifier = Modifier
