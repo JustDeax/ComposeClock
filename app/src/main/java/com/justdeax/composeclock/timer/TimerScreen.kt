@@ -789,7 +789,7 @@ fun SavedTimersBottomSheet(
 
         Column(Modifier.fillMaxWidth()) {
             Text(
-                text = "Saved Timers",
+                text = stringResource(R.string.saved_timers),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 12.dp),
@@ -803,7 +803,7 @@ fun SavedTimersBottomSheet(
             ) {
                 if (timers.isEmpty()) {
                     Text(
-                        text = "No saved timers\n\nPress the button to save the current timer (except 00:00:00)",
+                        text = stringResource(R.string.no_saved_timers),
                         modifier = Modifier.padding(
                             start = 24.dp,
                             top = 24.dp,
