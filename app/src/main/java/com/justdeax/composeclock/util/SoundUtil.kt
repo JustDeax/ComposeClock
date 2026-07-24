@@ -9,7 +9,7 @@ object SoundUtil {
     fun getSoundName(context: Context, uriString: String): String {
         return when (uriString) {
             NONE -> context.getString(R.string.none)
-            DEFAULT -> context.getString(R.string.default_1)
+            DEFAULT -> context.getString(R.string.default_)
             else -> try {
                 val ringtone = RingtoneManager.getRingtone(context, uriString.toUri())
                 ringtone?.getTitle(context) ?: UNKNOWN

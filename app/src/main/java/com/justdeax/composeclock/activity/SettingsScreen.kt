@@ -1,6 +1,10 @@
 package com.justdeax.composeclock.activity
 
+import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -172,6 +176,29 @@ fun SettingsScreenContent(
     FloatingSpacer()
 
     SettingsTitle(stringResource(R.string.general))
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val context = LocalContext.current
+
+        ActivitySettingsRow(stringResource(R.string.language)) {
+            ElevatedButton(
+                onClick = {
+                    val intent =
+                        Intent(Settings.ACTION_APP_LOCALE_SETTINGS).apply {
+                            data = Uri.fromParts("package", context.packageName, null)
+                        }
+                    context.startActivity(intent)
+                }
+            ) {
+                Text(
+                    text = stringResource(R.string.default_),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+        }
+
+        FloatingSpacer()
+    }
 
     ActivitySettingsRow(stringResource(R.string.theme)) {
         ElevatedButton(

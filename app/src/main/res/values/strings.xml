@@ -63,6 +63,7 @@
     <!-- General Settings -->
     <string name="general">General</string>
 
+    <string name="language">Language</string>
     <string name="theme">Theme</string>
     <string name="choose_app_theme">Choose app theme</string>
     <string name="system">System</string>
@@ -104,7 +105,7 @@
     <string name="sound_value">Sound: %s</string>
     <string name="choose_timer_sound">Select timer expired sound</string>
     <string name="none">None</string>
-    <string name="default_1">Default</string>
+    <string name="default_">Default</string>
     <string name="custom">Custom…</string>
 
     <string name="gradually_increase_volume">Gradually increase volume</string>

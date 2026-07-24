@@ -92,6 +92,8 @@ import kotlin.math.min
 
 @Composable
 fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
+    val context = LocalContext.current
+
     val elapsedTime by timer.elapsedTime.collectAsStateWithLifecycle(0)
     val isStarted by timer.isStarted.collectAsStateWithLifecycle(false)
     val isRunning by timer.isRunning.collectAsStateWithLifecycle(false)
@@ -101,8 +103,6 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
     val savedTimers by timer.savedTimers.collectAsStateWithLifecycle()
     val timerChars by timer.timerChars.collectAsStateWithLifecycle()
     val charIndex by timer.charIndex.collectAsStateWithLifecycle(0)
-
-    val context = LocalContext.current
 
     val startResume = remember(timer) {
         { timer.startResume() }

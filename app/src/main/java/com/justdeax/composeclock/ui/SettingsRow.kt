@@ -76,7 +76,12 @@ fun DialogSettingsRow(text: String, content: @Composable RowScope.() -> Unit) {
 fun SettingsTitle(text: String) {
     Text(
         text = text,
-        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier = Modifier.padding(
+            start = 8.dp,
+            top = 16.dp,
+            end = 8.dp,
+            bottom = 8.dp
+        ),
         style = MaterialTheme.typography.headlineMedium
     )
 }

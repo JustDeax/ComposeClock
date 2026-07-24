@@ -232,6 +232,8 @@ fun MainDropdownMenu(
     swAutostart: () -> Unit,
     page: Page
 ) {
+    val context = LocalContext.current
+
     var showTopAppBarMenu by remember { mutableStateOf(false) }
     var showTmSoundPickerDialog by remember { mutableStateOf(false) }
     var showSwAutostartDialog by remember { mutableStateOf(false) }
@@ -247,8 +249,6 @@ fun MainDropdownMenu(
         .flow.collectAsStateWithLifecycle(false)
     val swTimeClickAction by settings.swTimeClickAction
         .flow.collectAsStateWithLifecycle(0)
-
-    val context = LocalContext.current
 
     ExpandDropdownMenu {
         showTopAppBarMenu = true

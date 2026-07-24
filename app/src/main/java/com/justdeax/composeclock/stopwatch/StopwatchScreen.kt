@@ -58,14 +58,14 @@ import com.justdeax.composeclock.util.toLocalizedHours
 
 @Composable
 fun StopwatchScreen(isPortrait: Boolean, stopwatch: StopwatchViewModel) {
+    val view = LocalView.current
+
     val elapsedTime by stopwatch.elapsedTime.collectAsStateWithLifecycle(0)
     val isStarted by stopwatch.isStarted.collectAsStateWithLifecycle(false)
     val isRunning by stopwatch.isRunning.collectAsStateWithLifecycle(false)
     val laps by stopwatch.laps.collectAsStateWithLifecycle(emptyList())
 
     val timeClickAction by stopwatch.timeClickAction.collectAsStateWithLifecycle(0)
-
-    val view = LocalView.current
 
     val startResume = remember(stopwatch, view) {
         {

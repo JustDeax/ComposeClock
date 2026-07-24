@@ -37,7 +37,6 @@ fun AnimatedButton(
 ) {
     val scope = rememberCoroutineScope()
     var isPressed by remember { mutableStateOf(false) }
-
     val roundedCornerAnimation by animateIntAsState(
         targetValue = if (isPressed) roundedCornerEnd else roundedCornerStart,
         animationSpec = tween(200),

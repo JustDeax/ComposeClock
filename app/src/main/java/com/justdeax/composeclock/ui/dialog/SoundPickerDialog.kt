@@ -63,7 +63,7 @@ fun SoundPickerDialog(
                     onClick = { onConfirm(SoundUtil.NONE) }
                 )
                 RadioOption(
-                    text = stringResource(R.string.default_1),
+                    text = stringResource(R.string.default_),
                     isSelected = currentUri == SoundUtil.DEFAULT,
                     onClick = { onConfirm(SoundUtil.DEFAULT) }
                 )
