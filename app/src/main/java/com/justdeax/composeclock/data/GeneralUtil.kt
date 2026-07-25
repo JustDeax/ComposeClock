@@ -14,12 +14,16 @@ enum class AppThemeMode(val titleResource: Int) {
     Light(R.string.light)
 }
 
-val DEFAULT_PAGE = Page.Timer
+val DEFAULT_PAGE = Page.Alarm
 
 enum class Page(
     val titleResource: Int,
     val idResource: Int
 ) {
+    Alarm(
+        R.string.alarm,
+        R.drawable.alarm_24dp_e3e3e3_fill0_wght400_grad0_opsz24
+    ),
     Timer(
         R.string.timer,
         R.drawable.hourglass_empty_24dp_e3e3e3_fill0_wght500_grad0_opsz24
@@ -28,4 +32,8 @@ enum class Page(
         R.string.stopwatch,
         R.drawable.timer_24dp_e3e3e3_fill0_wght500_grad0_opsz24
     ),
+    WorldClock(
+        R.string.world_clock,
+        R.drawable.globe_24dp_e3e3e3_fill0_wght500_grad0_opsz24
+    )
 }
