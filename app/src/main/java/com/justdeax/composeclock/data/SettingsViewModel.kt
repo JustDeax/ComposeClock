@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
+import com.materialkolor.PaletteStyle
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -15,6 +16,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     val appThemeMode = dataStoreManager.appThemeMode
     val appThemeColor = dataStoreManager.appThemeColor
+    val appThemePaletteStyle = dataStoreManager.appThemePaletteStyle
     val appStartPage = dataStoreManager.appStartPage
     val appScreenAlwaysOn = dataStoreManager.appScreenAlwaysOn
 
@@ -46,7 +48,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     var initialThemeMode = mutableIntStateOf(AppThemeMode.System.ordinal)
         private set
 
-    var initialThemeColor = mutableIntStateOf(-1)
+    var initialThemeColor = mutableIntStateOf(DYNAMIC_COLOR_HEX)
+        private set
+
+    var initialThemePaletteStyle = mutableIntStateOf(PaletteStyle.TonalSpot.ordinal)
         private set
 
     fun setupInitialData(intent: Intent?) {
@@ -55,14 +60,16 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             dataStoreManager.apply {
                 val data = preferences.first()
-                initialThemeMode.intValue = data[appThemeMode.key]
-                    ?: appThemeMode.default
-                initialThemeColor.intValue = data[appThemeColor.key]
-                    ?: appThemeColor.default
                 initialPage.value = Page.entries.find { it.name == intent?.action }
                     ?: Page.entries.getOrElse(
                         data[appStartPage.key] ?: appStartPage.default
                     ) { DEFAULT_PAGE }
+                initialThemeMode.intValue = data[appThemeMode.key]
+                    ?: appThemeMode.default
+                initialThemeColor.intValue = data[appThemeColor.key]
+                    ?: appThemeColor.default
+                initialThemePaletteStyle.intValue = data[appThemePaletteStyle.key]
+                    ?: appThemePaletteStyle.default
             }
             isReady.value = true
         }
@@ -75,8 +82,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             ?: defaultIntentExtra
         val intentThemeColor = intent?.getIntExtra(INTENT_THEME_COLOR, defaultIntentExtra)
             ?: defaultIntentExtra
+        val intentThemePaletteStyle =
+            intent?.getIntExtra(INTENT_THEME_PALETTE_STYLE, defaultIntentExtra)
+                ?: defaultIntentExtra
 
         if (intentThemeMode != defaultIntentExtra) initialThemeMode.intValue = intentThemeMode
         if (intentThemeColor != defaultIntentExtra) initialThemeColor.intValue = intentThemeColor
+        if (intentThemePaletteStyle != defaultIntentExtra) initialThemePaletteStyle.intValue =
+            intentThemePaletteStyle
     }
 }

@@ -49,20 +49,27 @@ fun ColorPickerDialog(
 ) {
     val scrollState = rememberScrollState()
     val presetColors = remember {
-        val spectrum = (0 until 360 step 15).map { hue ->
+        // Vibrant Material 3 standard tones
+        val m3Colors = listOf(
+            0xFF51B127, // Vibrant Green
+            0xFF008377, // Vibrant Teal
+            0xFF1E88E5, // Vibrant Blue
+            0xFF8E24AA, // Vibrant Purple
+            0xFFD81B60, // Vibrant Pink
+            0xFFE53935, // Vibrant Red
+            0xFFFB8C00  // Vibrant Orange
+        ).map { Color(it) }
+
+        val spectrum = (0 until 360 step 20).map { hue ->
             val h = hue.toFloat()
-            val saturation = when (h) {
-                in 40f..90f -> 0.55f
-                else -> 0.65f
-            }
-            val lightness = when (h) {
-                in 40f..90f -> 0.45f
-                in 200f..260f -> 0.55f
-                else -> 0.5f
-            }
+            // High saturation but not full neon (0.7-0.8 is best for M3)
+            val saturation = 0.75f
+            // Slightly brighter than middle ground (0.55-0.6) looks better on dark screens
+            val lightness = 0.55f
+
             Color.hsl(h, saturation, lightness)
         }
-        spectrum.distinctBy { it.toArgb() }
+        (m3Colors + spectrum).distinctBy { it.toArgb() }
     }
     val defaultColors = buildList {
         add(

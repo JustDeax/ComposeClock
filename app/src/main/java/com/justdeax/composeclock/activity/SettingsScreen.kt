@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.BuildConfig
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.AppThemeMode
+import com.justdeax.composeclock.data.AppThemePaletteStyle
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.STANDARD_COLOR_HEX
 import com.justdeax.composeclock.data.SettingsViewModel
@@ -68,11 +69,13 @@ import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.dialog.ColorPickerDialog
 import com.justdeax.composeclock.ui.dialog.ColorSurface
 import com.justdeax.composeclock.ui.dialog.FloatingDialog
+import com.justdeax.composeclock.ui.dialog.RadioDialog
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
 import com.justdeax.composeclock.ui.dialog.StartPageDialog
 import com.justdeax.composeclock.ui.dialog.ThemeDialog
 import com.justdeax.composeclock.ui.dialog.TimeClickActionDialog
 import com.justdeax.composeclock.util.SoundUtil
+import com.materialkolor.PaletteStyle
 
 @Composable
 fun SettingsScreen(
@@ -86,8 +89,10 @@ fun SettingsScreen(
         .flow.collectAsStateWithLifecycle(settings.initialThemeMode.intValue)
     val appThemeColor by settings.appThemeColor
         .flow.collectAsStateWithLifecycle(settings.initialThemeColor.intValue)
+    val appThemePaletteStyle by settings.appThemePaletteStyle
+        .flow.collectAsStateWithLifecycle(settings.initialThemePaletteStyle.intValue)
 
-    AppTheme(appThemeMode, appThemeColor) {
+    AppTheme(appThemeMode, appThemeColor, appThemePaletteStyle) {
         Scaffold(
             topBar = {
                 @OptIn(ExperimentalMaterial3Api::class)
@@ -146,7 +151,8 @@ fun SettingsScreenContent(
     settings: SettingsViewModel
 ) {
     var showAppThemeModeDialog by remember { mutableStateOf(false) }
-    var showAppSeedColorDialog by remember { mutableStateOf(false) }
+    var showAppThemeColorDialog by remember { mutableStateOf(false) }
+    var showAppThemePaletteStyleDialog by remember { mutableStateOf(false) }
     var showAppStartPage by remember { mutableStateOf(false) }
     var showTmSoundPickerDialog by remember { mutableStateOf(false) }
     var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
@@ -155,6 +161,8 @@ fun SettingsScreenContent(
         .flow.collectAsStateWithLifecycle(settings.initialThemeMode.intValue)
     val appThemeColor by settings.appThemeColor
         .flow.collectAsStateWithLifecycle(settings.initialThemeColor.intValue)
+    val appThemePaletteStyle by settings.appThemePaletteStyle
+        .flow.collectAsStateWithLifecycle(settings.initialThemePaletteStyle.intValue)
     val appStartPage by settings.appStartPage
         .flow.collectAsStateWithLifecycle(0)
     val appScreenAlwaysOn by settings.appScreenAlwaysOn
@@ -215,21 +223,36 @@ fun SettingsScreenContent(
         }
     }
 
-    val appColorAction = {
-        showAppSeedColorDialog = true
+    val colorAction = {
+        showAppThemeColorDialog = true
     }
     ActivitySettingsRow(
         text = stringResource(R.string.app_color),
-        onClick = appColorAction
+        onClick = colorAction
     ) {
         ColorSurface(
-            onClick = appColorAction,
+            onClick = colorAction,
             modifier = Modifier.size(40.dp),
             color =
                 if (appThemeColor == -1) MaterialTheme.colorScheme.primary
                 else Color(appThemeColor),
             isBorder = true
         )
+    }
+
+    val paletteStyleAction = {
+        showAppThemePaletteStyleDialog = true
+    }
+    ActivitySettingsRow(
+        text = "App Palette style",
+        onClick = paletteStyleAction
+    ) {
+        ElevatedButton(onClick = paletteStyleAction) {
+            Text(
+                text = AppThemePaletteStyle.entries[appThemePaletteStyle].title,
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
     }
 
     val startPageAction = {
@@ -360,14 +383,28 @@ fun SettingsScreenContent(
         )
     }
 
-    if (showAppSeedColorDialog) {
+    if (showAppThemeColorDialog) {
         ColorPickerDialog(
             isPortrait = isPortrait,
             currentColor = appThemeColor,
-            onDismiss = { showAppSeedColorDialog = false },
+            onDismiss = { showAppThemeColorDialog = false },
             onConfirm = { color ->
                 settings.set(settings.appThemeColor, color)
-                showAppSeedColorDialog = false
+                showAppThemeColorDialog = false
+            }
+        )
+    }
+
+    if (showAppThemePaletteStyleDialog) {
+        RadioDialog(
+            isPortrait = isPortrait,
+            title = "Choose app palette style",
+            currentIndex = appThemePaletteStyle,
+            options = AppThemePaletteStyle.entries.map { it.title }.toTypedArray(),
+            onDismiss = { showAppThemePaletteStyleDialog = false },
+            onConfirm = { i ->
+                settings.set(settings.appThemePaletteStyle, i)
+                showAppThemePaletteStyleDialog = false
             }
         )
     }
@@ -546,7 +583,11 @@ fun SettingsDropdownMenu(
 @Preview
 @Composable
 fun SettingsActivityPreview() {
-    AppTheme(2, STANDARD_COLOR_HEX) {
+    AppTheme(
+        appThemeMode = 2,
+        appThemeColor = STANDARD_COLOR_HEX,
+        appThemePaletteStyle = PaletteStyle.TonalSpot.ordinal
+    ) {
         Scaffold(
             topBar = {
                 @OptIn(ExperimentalMaterial3Api::class)

@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.justdeax.composeclock.stopwatch.StopwatchClickAction
 import com.justdeax.composeclock.util.SoundUtil
+import com.materialkolor.PaletteStyle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -32,6 +33,7 @@ class DataStoreManager(context: Context) {
 
     val appThemeMode = preference(intPreferencesKey("TM"), AppThemeMode.System.ordinal)
     val appThemeColor = preference(intPreferencesKey("ATC"), STANDARD_COLOR_HEX)
+    val appThemePaletteStyle = preference(intPreferencesKey("ATPS"), PaletteStyle.TonalSpot.ordinal)
     val appStartPage = preference(intPreferencesKey("FP"), DEFAULT_PAGE.ordinal)
     val appScreenAlwaysOn = preference(booleanPreferencesKey("SAO"), false)
 

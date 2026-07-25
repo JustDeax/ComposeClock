@@ -31,6 +31,7 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.alarm.AlarmScreen
 import com.justdeax.composeclock.data.INTENT_THEME_COLOR
 import com.justdeax.composeclock.data.INTENT_THEME_MODE
+import com.justdeax.composeclock.data.INTENT_THEME_PALETTE_STYLE
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.SettingsViewModel
 import com.justdeax.composeclock.stopwatch.StopwatchScreen
@@ -77,12 +78,14 @@ fun MainScreen(
         .flow.collectAsStateWithLifecycle(settings.initialThemeMode.intValue)
     val appThemeColor by settings.appThemeColor
         .flow.collectAsStateWithLifecycle(settings.initialThemeColor.intValue)
+    val appThemePaletteStyle by settings.appThemePaletteStyle
+        .flow.collectAsStateWithLifecycle(settings.initialThemePaletteStyle.intValue)
     val appScreenAlwaysOn by settings.appScreenAlwaysOn
         .flow.collectAsStateWithLifecycle(false)
 
     var showMainTitle by remember { mutableStateOf(true) }
 
-    AppTheme(appThemeMode, appThemeColor) {
+    AppTheme(appThemeMode, appThemeColor, appThemePaletteStyle) {
         if (isPortrait) {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
@@ -103,6 +106,7 @@ fun MainScreen(
                                 settings = settings,
                                 appThemeMode = appThemeMode,
                                 appThemeColor = appThemeColor,
+                                appThemePaletteStyle = appThemePaletteStyle,
                                 swIsStarted = { stopwatch.isRunning.value },
                                 swAutostart = { stopwatch.startResume() },
                                 page = Page.entries[pagerState.currentPage],
@@ -165,6 +169,7 @@ fun MainScreen(
                             settings = settings,
                             appThemeMode = appThemeMode,
                             appThemeColor = appThemeColor,
+                            appThemePaletteStyle = appThemePaletteStyle,
                             swIsStarted = { stopwatch.isRunning.value },
                             swAutostart = { stopwatch.startResume() },
                             page = Page.entries[pagerState.currentPage]
@@ -228,6 +233,7 @@ fun MainDropdownMenu(
     settings: SettingsViewModel,
     appThemeMode: Int,
     appThemeColor: Int,
+    appThemePaletteStyle: Int,
     swIsStarted: () -> Boolean,
     swAutostart: () -> Unit,
     page: Page
@@ -266,6 +272,7 @@ fun MainDropdownMenu(
             val intent = Intent(context, SettingsActivity::class.java).apply {
                 putExtra(INTENT_THEME_MODE, appThemeMode)
                 putExtra(INTENT_THEME_COLOR, appThemeColor)
+                putExtra(INTENT_THEME_PALETTE_STYLE, appThemePaletteStyle)
             }
             context.startActivity(intent)
         }

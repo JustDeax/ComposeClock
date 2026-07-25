@@ -16,9 +16,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import com.justdeax.composeclock.data.AppThemeMode
+import com.justdeax.composeclock.data.AppThemePaletteStyle
 import com.justdeax.composeclock.data.DYNAMIC_COLOR_HEX
 import com.justdeax.composeclock.data.STANDARD_COLOR_HEX
-import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
 
 val StandardColor = Color(STANDARD_COLOR_HEX)
@@ -43,7 +43,7 @@ val Typography = Typography(
 fun AppTheme(
     appThemeMode: Int,
     appThemeColor: Int,
-    appThemePalette: PaletteStyle = PaletteStyle.TonalSpot,
+    appThemePaletteStyle: Int,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -56,30 +56,31 @@ fun AppTheme(
             else -> systemInDarkTheme
         }
     }
-    val colorScheme = remember(appThemeMode, appThemeColor, appThemePalette, context, isDarkTheme) {
-        val scheme =
-            if (appThemeColor == DYNAMIC_COLOR_HEX && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                if (isDarkTheme) dynamicDarkColorScheme(context)
-                else dynamicLightColorScheme(context)
-            } else {
-                dynamicColorScheme(
-                    seedColor = Color(appThemeColor),
-                    isDark = isDarkTheme,
-                    style = appThemePalette
-                )
-            }
+    val colorScheme =
+        remember(appThemeMode, appThemeColor, appThemePaletteStyle, context, isDarkTheme) {
+            val scheme =
+                if (appThemeColor == DYNAMIC_COLOR_HEX && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    if (isDarkTheme) dynamicDarkColorScheme(context)
+                    else dynamicLightColorScheme(context)
+                } else {
+                    dynamicColorScheme(
+                        seedColor = Color(appThemeColor),
+                        isDark = isDarkTheme,
+                        style = AppThemePaletteStyle.entries[appThemePaletteStyle].paletteStyle
+                    )
+                }
 
-        if (appThemeMode == AppThemeMode.Amoled.ordinal) {
-            scheme.copy(
-                background = Color(0xFF070707),
-                surface = Color(0xFF070707),
-                surfaceContainer = Color.Black,
-                surfaceContainerLow = Color.Black
-            )
-        } else {
-            scheme
+            if (appThemeMode == AppThemeMode.Amoled.ordinal) {
+                scheme.copy(
+                    background = Color(0xFF070707),
+                    surface = Color(0xFF070707),
+                    surfaceContainer = Color.Black,
+                    surfaceContainerLow = Color.Black
+                )
+            } else {
+                scheme
+            }
         }
-    }
 
     MaterialTheme(
         colorScheme = colorScheme,

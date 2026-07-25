@@ -12,9 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.justdeax.composeclock.data.AppThemeMode
+import com.justdeax.composeclock.data.AppThemePaletteStyle
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.STANDARD_COLOR_HEX
-import com.materialkolor.PaletteStyle
 
 @Composable
 fun ScreenPreview(
@@ -23,10 +23,10 @@ fun ScreenPreview(
     page: Page,
     appThemeMode: Int = AppThemeMode.Dark.ordinal,
     appThemeColor: Int = STANDARD_COLOR_HEX,
-    appThemePalette: PaletteStyle = PaletteStyle.TonalSpot,
+    appThemePalette: AppThemePaletteStyle = AppThemePaletteStyle.TonalSpot,
     content: @Composable () -> Unit
 ) {
-    AppTheme(appThemeMode, appThemeColor, appThemePalette) {
+    AppTheme(appThemeMode, appThemeColor, appThemePalette.ordinal) {
         if (isPortrait) {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),

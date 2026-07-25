@@ -1,9 +1,11 @@
 package com.justdeax.composeclock.data
 
 import com.justdeax.composeclock.R
+import com.materialkolor.PaletteStyle
 
 const val INTENT_THEME_MODE = "theme_mode"
 const val INTENT_THEME_COLOR = "theme color"
+const val INTENT_THEME_PALETTE_STYLE = "theme palette style"
 const val STANDARD_COLOR_HEX = 0xFF006874.toInt()
 const val DYNAMIC_COLOR_HEX = -1
 
@@ -12,6 +14,28 @@ enum class AppThemeMode(val titleResource: Int) {
     Amoled(R.string.amoled),
     Dark(R.string.dark),
     Light(R.string.light)
+}
+
+enum class AppThemePaletteStyle(
+    val title: String,
+    val paletteStyle: PaletteStyle
+) {
+    TonalSpot(
+        title = "Tonal Spot",
+        paletteStyle = PaletteStyle.TonalSpot
+    ),
+    Vibrant(
+        title = "Vibrant",
+        paletteStyle = PaletteStyle.Vibrant
+    ),
+    Expressive(
+        title = "Expressive",
+        paletteStyle = PaletteStyle.Expressive
+    ),
+    Monochrome(
+        title = "Monochrome",
+        paletteStyle = PaletteStyle.Monochrome
+    )
 }
 
 val DEFAULT_PAGE = Page.Alarm
