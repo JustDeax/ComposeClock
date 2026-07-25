@@ -1,5 +1,12 @@
 package com.justdeax.composeclock.ui
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,21 +15,24 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
@@ -31,11 +41,21 @@ fun FloatingNavigationBar(content: @Composable RowScope.() -> Unit) {
     Box(
         Modifier
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(8.dp)
+            .padding(
+                start = 8.dp,
+                top = 8.dp,
+                end = 8.dp,
+                bottom = 0.dp
+            )
     ) {
-        Surface(shape = RoundedCornerShape(24.dp)) {
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = RoundedCornerShape(24.dp)
+        ) {
             NavigationBar(
-                modifier = Modifier.height(74.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp),
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 content = content
             )
@@ -51,17 +71,22 @@ fun RowScope.FloatingNavigationBarItem(
     idResource: Int,
     onClick: () -> Unit
 ) {
-    NavigationBarItem(
-        icon = {
-            Icon(painterResource(idResource), contentDescription = title)
-        },
-        label = { Text(title) },
-        alwaysShowLabel = false,
-        selected = currentPage == pageOrdinal,
-        onClick = {
-            if (currentPage != pageOrdinal) onClick()
-        }
-    )
+    val isSelected = currentPage == pageOrdinal
+    FloatingBaseItem(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight(),
+        selected = isSelected,
+        onClick = onClick,
+    ) {
+        Icon(
+            painter = painterResource(idResource),
+            contentDescription = title,
+            tint =
+                if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
+                else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 @Composable
@@ -73,10 +98,10 @@ fun FloatingNavigationRail(content: @Composable ColumnScope.() -> Unit) {
         ) {
             Column(
                 modifier = Modifier
+                    .width(64.dp)
                     .fillMaxHeight()
                     .padding(vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = content
             )
         }
@@ -84,27 +109,29 @@ fun FloatingNavigationRail(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-fun FloatingNavigationRailItem(
+fun ColumnScope.FloatingNavigationRailItem(
     currentPage: Int,
     pageOrdinal: Int,
     title: String,
     idResource: Int,
     onClick: () -> Unit
 ) {
-    NavigationRailItem(
-        icon = {
-            Icon(
-                painterResource(idResource),
-                contentDescription = title
-            )
-        },
-        label = { Text(title) },
-        alwaysShowLabel = false,
-        selected = currentPage == pageOrdinal,
-        onClick = {
-            if (currentPage != pageOrdinal) onClick()
-        }
-    )
+    val isSelected = currentPage == pageOrdinal
+    FloatingBaseItem(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth(),
+        selected = isSelected,
+        onClick = onClick,
+    ) {
+        Icon(
+            painter = painterResource(idResource),
+            contentDescription = title,
+            tint =
+                if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
+                else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 @Composable
@@ -125,5 +152,52 @@ fun FloatingPage(content: @Composable () -> Unit) {
             color = MaterialTheme.colorScheme.surfaceContainer,
             content = content
         )
+    }
+}
+
+@Composable
+fun FloatingBaseItem(
+    modifier: Modifier = Modifier,
+    selected: Boolean,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+
+    Box(
+        modifier = modifier
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Box(
+                contentAlignment = Alignment.Center
+            ) {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = selected,
+                    enter = fadeIn(animationSpec = tween(300)),
+                    exit = fadeOut(animationSpec = tween(200))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .fillMaxHeight()
+                            .padding(8.dp)
+                            .clip(CircleShape)
+                            .indication(interactionSource, ripple())
+                            .background(color = MaterialTheme.colorScheme.secondaryContainer)
+                    )
+                }
+
+                icon()
+            }
+        }
     }
 }

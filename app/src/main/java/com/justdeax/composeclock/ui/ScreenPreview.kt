@@ -1,6 +1,8 @@
 package com.justdeax.composeclock.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,6 +18,7 @@ import com.materialkolor.PaletteStyle
 
 @Composable
 fun ScreenPreview(
+    isPortrait: Boolean,
     title: String,
     page: Page,
     appThemeMode: Int = AppThemeMode.Dark.ordinal,
@@ -24,38 +27,64 @@ fun ScreenPreview(
     content: @Composable () -> Unit
 ) {
     AppTheme(appThemeMode, appThemeColor, appThemePalette) {
-        Scaffold(
-            topBar = {
-                @OptIn(ExperimentalMaterial3Api::class)
-                TopAppBar(
-                    title = {
-                        AnimatedTitle(title)
-                    },
-                    actions = {
-                        ExpandDropdownMenu {}
-                    }
-                )
-            },
-            bottomBar = {
-                FloatingNavigationBar {
-                    Page.entries.forEach { i ->
-                        FloatingNavigationBarItem(
-                            currentPage = page.ordinal,
-                            pageOrdinal = i.ordinal,
-                            title = stringResource(i.titleResource),
-                            idResource = i.idResource,
-                        ) {}
+        if (isPortrait) {
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                topBar = {
+                    @OptIn(ExperimentalMaterial3Api::class)
+                    TopAppBar(
+                        title = {
+                            AnimatedTitle(title)
+                        },
+                        actions = {
+                            ExpandDropdownMenu {}
+                        }
+                    )
+                },
+                bottomBar = {
+                    FloatingNavigationBar {
+                        Page.entries.forEach { i ->
+                            FloatingNavigationBarItem(
+                                currentPage = page.ordinal,
+                                pageOrdinal = i.ordinal,
+                                title = stringResource(i.titleResource),
+                                idResource = i.idResource,
+                            ) {}
+                        }
                     }
                 }
-            },
-        ) { innerPadding ->
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-            ) {
-                FloatingPage(content)
+            ) { innerPadding ->
+                ScreenContentPreview(innerPadding, content)
+            }
+        } else {
+            Scaffold(Modifier.fillMaxSize()) { innerPadding ->
+                Row(Modifier.padding(innerPadding)) {
+                    FloatingNavigationRail {
+                        Page.entries.forEach { i ->
+                            FloatingNavigationRailItem(
+                                currentPage = page.ordinal,
+                                pageOrdinal = i.ordinal,
+                                title = stringResource(i.titleResource),
+                                idResource = i.idResource,
+                            ) {}
+                        }
+
+                        ExpandDropdownMenu {}
+                    }
+                    ScreenContentPreview(innerPadding, content)
+                }
             }
         }
+    }
+}
+
+@Composable
+fun ScreenContentPreview(innerPadding: PaddingValues, content: @Composable () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+    ) {
+        FloatingPage(content)
     }
 }

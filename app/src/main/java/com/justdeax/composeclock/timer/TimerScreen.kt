@@ -956,12 +956,15 @@ fun TimerItem(
     }
 }
 
-@Preview
+@Preview(
+    showSystemUi = true
+)
 @Composable
 fun TimerScreenPreview() {
     ScreenPreview(
+        isPortrait = true,
         title = stringResource(R.string.timer),
-        page = Page.Timer
+        page = Page.Alarm
     ) {
         TimerScreenContent(
             isPortrait = true,

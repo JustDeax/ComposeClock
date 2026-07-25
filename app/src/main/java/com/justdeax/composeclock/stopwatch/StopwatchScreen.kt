@@ -451,10 +451,13 @@ fun LapItem(
     }
 }
 
-@Preview
+@Preview(
+    showSystemUi = true
+)
 @Composable
 fun StopwatchScreenPreview() {
     ScreenPreview(
+        isPortrait = true,
         title = stringResource(R.string.stopwatch),
         page = Page.Stopwatch
     ) {
