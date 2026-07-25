@@ -33,7 +33,6 @@ fun AnimatedButton(
     contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
     roundedCornerStart: Int = 100,
     roundedCornerEnd: Int = 18,
-    elevation: Int = 6,
     content: @Composable () -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -62,7 +61,7 @@ fun AnimatedButton(
             contentColor = contentColor
         ),
         elevation = ButtonDefaults.buttonElevation(
-            defaultElevation = elevation.dp,
+            defaultElevation = 6.dp,
             pressedElevation = 12.dp
         ),
         content = { content() }

@@ -97,24 +97,30 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun restoreStopwatchState() {
         viewModelScope.launch {
-            if (!dataStoreManager.swNotificationMode.flow.first()) {
-                val stopwatchState = StopwatchState(
-                    dataStoreManager.swElapsedTimeBeforePause.flow.first(),
-                    dataStoreManager.swStartTimeStamp.flow.first(),
-                    dataStoreManager.swIsRunning.flow.first()
-                )
-                val lapsJson = dataStoreManager.swLapsJson.flow.first()
-                val laps =
-                    if (lapsJson == "") {
-                        emptyList()
-                    } else try {
-                        Json.decodeFromString<List<Lap>>(lapsJson)
-                    } catch (_: Exception) {
-                        dataStoreManager.swLapsJson.set("")
-                        emptyList()
-                    }
+            dataStoreManager.apply {
+                val data = preferences.first()
+                if (!(data[swNotificationMode.key] ?: swNotificationMode.default)) {
+                    val stopwatchState = StopwatchState(
+                        elapsedTimeBeforePause = data[swElapsedTimeBeforePause.key]
+                            ?: swElapsedTimeBeforePause.default,
+                        startTimeStamp = data[swStartTimeStamp.key]
+                            ?: swStartTimeStamp.default,
+                        isRunning = data[swIsRunning.key]
+                            ?: swIsRunning.default
+                    )
+                    val lapsJson = data[swLapsJson.key] ?: swLapsJson.default
+                    val laps =
+                        if (lapsJson == "") {
+                            emptyList()
+                        } else try {
+                            Json.decodeFromString<List<Lap>>(lapsJson)
+                        } catch (_: Exception) {
+                            dataStoreManager.swLapsJson.reset()
+                            emptyList()
+                        }
 
-                serviceState.restoreStopwatchState(stopwatchState, laps)
+                    serviceState.restoreStopwatchState(stopwatchState, laps)
+                }
             }
         }
     }
