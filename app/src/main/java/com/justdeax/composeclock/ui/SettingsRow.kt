@@ -1,5 +1,6 @@
 package com.justdeax.composeclock.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -30,14 +31,20 @@ fun SettingsRow(
 }
 
 @Composable
-fun ActivitySettingsRow(text: String, content: @Composable RowScope.() -> Unit) {
+fun ActivitySettingsRow(
+    text: String,
+    onClick: () -> Unit,
+    content: @Composable RowScope.() -> Unit
+) {
     SettingsRow(
-        modifier = Modifier.padding(
-            start = 16.dp,
-            top = 8.dp,
-            end = 8.dp,
-            bottom = 8.dp
-        ),
+        modifier = Modifier
+            .clickable(onClick = onClick)
+            .padding(
+                start = 16.dp,
+                top = 8.dp,
+                end = 8.dp,
+                bottom = 8.dp
+            ),
         content = {
             Text(
                 text = text,
@@ -49,6 +56,7 @@ fun ActivitySettingsRow(text: String, content: @Composable RowScope.() -> Unit) 
             content()
         }
     )
+    FloatingSpacer()
 }
 
 @Composable

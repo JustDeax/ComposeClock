@@ -180,30 +180,34 @@ fun SettingsScreenContent(
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         val context = LocalContext.current
 
-        ActivitySettingsRow(stringResource(R.string.language)) {
-            ElevatedButton(
-                onClick = {
-                    val intent =
-                        Intent(Settings.ACTION_APP_LOCALE_SETTINGS).apply {
-                            data = Uri.fromParts("package", context.packageName, null)
-                        }
-                    context.startActivity(intent)
+        val languageAction = {
+            val intent =
+                Intent(Settings.ACTION_APP_LOCALE_SETTINGS).apply {
+                    data = Uri.fromParts("package", context.packageName, null)
                 }
-            ) {
+            context.startActivity(intent)
+        }
+        ActivitySettingsRow(
+            text = stringResource(R.string.language),
+            onClick = languageAction
+        ) {
+            ElevatedButton(onClick = languageAction) {
                 Text(
                     text = stringResource(R.string.default_),
                     style = MaterialTheme.typography.titleMedium
                 )
             }
         }
-
-        FloatingSpacer()
     }
 
-    ActivitySettingsRow(stringResource(R.string.theme)) {
-        ElevatedButton(
-            onClick = { showAppThemeModeDialog = true }
-        ) {
+    val themeAction = {
+        showAppThemeModeDialog = true
+    }
+    ActivitySettingsRow(
+        text = stringResource(R.string.theme),
+        onClick = themeAction
+    ) {
+        ElevatedButton(onClick = themeAction) {
             Text(
                 text = stringResource(AppThemeMode.entries[appThemeMode].titleResource),
                 style = MaterialTheme.typography.titleMedium
@@ -211,11 +215,15 @@ fun SettingsScreenContent(
         }
     }
 
-    FloatingSpacer()
-
-    ActivitySettingsRow(stringResource(R.string.app_color)) {
+    val appColorAction = {
+        showAppSeedColorDialog = true
+    }
+    ActivitySettingsRow(
+        text = stringResource(R.string.app_color),
+        onClick = appColorAction
+    ) {
         ColorSurface(
-            onClick = { showAppSeedColorDialog = true },
+            onClick = appColorAction,
             modifier = Modifier.size(40.dp),
             color =
                 if (appThemeColor == -1) MaterialTheme.colorScheme.primary
@@ -224,12 +232,14 @@ fun SettingsScreenContent(
         )
     }
 
-    FloatingSpacer()
-
-    ActivitySettingsRow(stringResource(R.string.start_page)) {
-        ElevatedButton(
-            onClick = { showAppStartPage = true }
-        ) {
+    val startPageAction = {
+        showAppStartPage = true
+    }
+    ActivitySettingsRow(
+        text = stringResource(R.string.start_page),
+        onClick = startPageAction
+    ) {
+        ElevatedButton(onClick = startPageAction) {
             Text(
                 text = stringResource(Page.entries[appStartPage].titleResource),
                 style = MaterialTheme.typography.titleMedium
@@ -237,25 +247,29 @@ fun SettingsScreenContent(
         }
     }
 
-    FloatingSpacer()
-
-    ActivitySettingsRow(stringResource(R.string.screen_always_on)) {
+    val screenAlwaysOnAction = {
+        settings.set(settings.appScreenAlwaysOn, !appScreenAlwaysOn)
+    }
+    ActivitySettingsRow(
+        text = stringResource(R.string.screen_always_on),
+        onClick = screenAlwaysOnAction
+    ) {
         Switch(
             checked = appScreenAlwaysOn,
-            onCheckedChange = { enable ->
-                settings.set(settings.appScreenAlwaysOn, enable)
-            }
+            onCheckedChange = { _ -> screenAlwaysOnAction() }
         )
     }
 
-    FloatingSpacer()
-
     SettingsTitle(stringResource(R.string.timer))
 
-    ActivitySettingsRow(stringResource(R.string.sound)) {
-        ElevatedButton(
-            onClick = { showTmSoundPickerDialog = true }
-        ) {
+    val soundAction = {
+        showTmSoundPickerDialog = true
+    }
+    ActivitySettingsRow(
+        text = stringResource(R.string.sound),
+        onClick = soundAction
+    ) {
+        ElevatedButton(onClick = soundAction) {
             Text(
                 text = SoundUtil.getSoundName(LocalContext.current, tmSoundUri),
                 style = MaterialTheme.typography.titleMedium
@@ -263,52 +277,67 @@ fun SettingsScreenContent(
         }
     }
 
-    FloatingSpacer()
-
-    ActivitySettingsRow(stringResource(R.string.gradually_increase_volume)) {
+    val graduallyIncreaseVolumeAction = {
+        settings.set(
+            settings.tmGraduallyIncreaseVolume,
+            !tmGraduallyIncreaseVolume
+        )
+    }
+    ActivitySettingsRow(
+        text = stringResource(R.string.gradually_increase_volume),
+        onClick = graduallyIncreaseVolumeAction
+    ) {
         Switch(
             checked = tmGraduallyIncreaseVolume,
-            onCheckedChange = { enable ->
-                settings.set(settings.tmGraduallyIncreaseVolume, enable)
-            }
+            onCheckedChange = { _ -> graduallyIncreaseVolumeAction() }
         )
     }
 
-    FloatingSpacer()
-
-    ActivitySettingsRow(stringResource(R.string.vibrate)) {
+    val vibrateAction = {
+        settings.set(
+            settings.tmVibrate,
+            !tmVibrate
+        )
+    }
+    ActivitySettingsRow(
+        text = stringResource(R.string.vibrate),
+        onClick = vibrateAction
+    ) {
         Switch(
             checked = tmVibrate,
-            onCheckedChange = { enable ->
-                settings.set(settings.tmVibrate, enable)
-            }
+            onCheckedChange = { _ -> vibrateAction() }
         )
     }
-
-    FloatingSpacer()
 
     SettingsTitle(stringResource(R.string.stopwatch))
 
-    ActivitySettingsRow(stringResource(R.string.notification)) {
+    val notificationAction = {
+        settings.set(
+            settings.swNotificationMode,
+            !swNotificationMode
+        )
+    }
+    ActivitySettingsRow(
+        text = stringResource(R.string.notification),
+        onClick = notificationAction
+    ) {
         Switch(
             checked = swNotificationMode,
-            onCheckedChange = { enable ->
-                settings.set(settings.swNotificationMode, enable)
-            }
+            onCheckedChange = { _ -> notificationAction() }
         )
     }
 
-    FloatingSpacer()
-
-    ActivitySettingsRow(stringResource(R.string.time_click_action)) {
-        ElevatedButton(
-            onClick = { showSwTimeClickActionDialog = true }
-        ) {
+    val timeClickAction = {
+        showSwTimeClickActionDialog = true
+    }
+    ActivitySettingsRow(
+        text = stringResource(R.string.time_click_action),
+        onClick = timeClickAction
+    ) {
+        ElevatedButton(onClick = timeClickAction) {
             StopwatchClickActionIcon(swTimeClickAction)
         }
     }
-
-    FloatingSpacer()
 
     Text(
         text = stringResource(R.string.app_name_value, BuildConfig.VERSION_NAME),
@@ -561,13 +590,14 @@ fun SettingsActivityPreview() {
 
                         SettingsTitle(stringResource(R.string.general))
 
-                        ActivitySettingsRow(stringResource(R.string.theme)) {
+                        ActivitySettingsRow(
+                            text = stringResource(R.string.theme),
+                            onClick = {}
+                        ) {
                             ElevatedButton(onClick = {}) {
                                 Text(stringResource(R.string.system))
                             }
                         }
-
-                        FloatingSpacer()
                     }
                 }
             }

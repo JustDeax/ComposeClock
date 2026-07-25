@@ -20,9 +20,9 @@
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>
     </plurals>
-    <string name="h_">%1$dh </string>
-    <string name="m_">%1$dm </string>
-    <string name="s_">%1$ds </string>
+    <string name="h_">"%1$dh "</string>
+    <string name="m_">"%1$dm "</string>
+    <string name="s_">"%1$ds "</string>
 
     <!-- Permission -->
     <string name="permissions_required">Permissions required</string>

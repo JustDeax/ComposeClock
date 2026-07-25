@@ -102,7 +102,7 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
 
     val savedTimers by timer.savedTimers.collectAsStateWithLifecycle()
     val timerChars by timer.timerChars.collectAsStateWithLifecycle()
-    val charIndex by timer.charIndex.collectAsStateWithLifecycle(0)
+    val charIndex by timer.charIndex.collectAsStateWithLifecycle(TimerViewModel.INITIAL_CHAR_INDEX)
 
     val startResume = remember(timer) {
         { timer.startResume() }
@@ -123,8 +123,10 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
         {
             if (timerChars.concatToString() != TimerViewModel.DEFAULT_TIMER_CHARS) {
                 timer.addSavedTimer()
+                true
             } else {
                 Toast.makeText(context, R.string.enter_time, Toast.LENGTH_LONG).show()
+                false
             }
         }
     }
@@ -190,7 +192,7 @@ fun TimerScreenContent(
     addMinute: () -> Unit,
     savedTimers: List<SavedTimer>,
     moveSaved: (Int, Int) -> Unit,
-    addSaved: () -> Unit,
+    addSaved: () -> Boolean,
     removeSaved: (Int) -> Unit,
     timerChars: CharArray,
     charIndex: Int,
@@ -449,7 +451,7 @@ fun TimerMainContent(
                         .height(6.dp)
                         .background(
                             color = MaterialTheme.colorScheme.onBackground,
-                            shape = RoundedCornerShape(99.dp)
+                            shape = RoundedCornerShape(100)
                         )
                 )
             }
@@ -471,6 +473,11 @@ fun TimerControlPad(
     showSavedTimerSheet: () -> Unit,
     changePomodoroMode: () -> Unit
 ) {
+    val buttonModifier = Modifier
+        .width(100.dp)
+        .height(100.dp)
+        .padding(8.dp)
+
     val playButtonAlphaAnimation by animateFloatAsState(
         targetValue = if (isEnded) 0f else 1f,
         animationSpec = tween(500)
@@ -481,10 +488,7 @@ fun TimerControlPad(
             onClick = {
                 if (isRunning) reset(false) else reset(true)
             },
-            modifier = Modifier
-                .width(100.dp)
-                .height(100.dp)
-                .padding(8.dp),
+            modifier = buttonModifier,
         ) {
             Icon(
                 painter = painterResource(
@@ -500,10 +504,7 @@ fun TimerControlPad(
     } else {
         TextButton(
             onClick = changePomodoroMode,
-            modifier = Modifier
-                .width(100.dp)
-                .height(100.dp)
-                .padding(8.dp),
+            modifier = buttonModifier,
             shape = RoundedCornerShape(18.dp)
         ) {
             Icon(
@@ -526,10 +527,7 @@ fun TimerControlPad(
     if (isStarted) {
         AnimatedButton(
             onClick = { if (isEnded) reset(true) else addMinute() },
-            modifier = Modifier
-                .width(100.dp)
-                .height(100.dp)
-                .padding(8.dp)
+            modifier = buttonModifier
         ) {
             Icon(
                 painter = painterResource(
@@ -545,10 +543,7 @@ fun TimerControlPad(
     } else {
         TextButton(
             onClick = showSavedTimerSheet,
-            modifier = Modifier
-                .width(100.dp)
-                .height(100.dp)
-                .padding(8.dp),
+            modifier = buttonModifier,
             shape = RoundedCornerShape(18.dp)
         ) {
             Icon(
@@ -736,7 +731,7 @@ fun SavedTimersBottomSheet(
     isPortrait: Boolean,
     savedTimers: List<SavedTimer>,
     moveSaved: (Int, Int) -> Unit,
-    addSaved: () -> Unit,
+    addSaved: () -> Boolean,
     removeSaved: (Int) -> Unit,
     selectSaved: (SavedTimer) -> Unit,
     onDismissRequest: () -> Unit,
@@ -867,8 +862,8 @@ fun SavedTimersBottomSheet(
                 val sizeAnimation by animateIntAsState(if (isOverTrash) 90 else 80)
                 AnimatedButton(
                     onClick = {
-                        addSaved()
-                        launchDismiss()
+                        if (!addSaved())
+                            launchDismiss()
                     },
                     modifier = Modifier
                         .padding(12.dp)
@@ -981,7 +976,7 @@ fun TimerScreenPreview() {
             addMinute = {},
             savedTimers = emptyList(),
             moveSaved = { _, _ -> },
-            addSaved = {},
+            addSaved = { false },
             removeSaved = { _ -> },
             timerChars = "00:00:00".toCharArray(),
             charIndex = 3,

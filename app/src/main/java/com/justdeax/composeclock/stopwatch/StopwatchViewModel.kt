@@ -84,9 +84,20 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    private fun resetStopwatchState() {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (!serviceState.isNotificationMode) {
+                dataStoreManager.swElapsedTimeBeforePause.reset()
+                dataStoreManager.swStartTimeStamp.reset()
+                dataStoreManager.swIsRunning.reset()
+                dataStoreManager.swLapsJson.reset()
+            }
+        }
+    }
+
     private fun restoreStopwatchState() {
         viewModelScope.launch {
-            if (dataStoreManager.swNotificationMode.flow.first()) {
+            if (!dataStoreManager.swNotificationMode.flow.first()) {
                 val stopwatchState = StopwatchState(
                     dataStoreManager.swElapsedTimeBeforePause.flow.first(),
                     dataStoreManager.swStartTimeStamp.flow.first(),
@@ -104,17 +115,6 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
                     }
 
                 serviceState.restoreStopwatchState(stopwatchState, laps)
-            }
-        }
-    }
-
-    private fun resetStopwatchState() {
-        viewModelScope.launch {
-            if (!serviceState.isNotificationMode) {
-                dataStoreManager.swElapsedTimeBeforePause.reset()
-                dataStoreManager.swStartTimeStamp.reset()
-                dataStoreManager.swIsRunning.reset()
-                dataStoreManager.swLapsJson.reset()
             }
         }
     }

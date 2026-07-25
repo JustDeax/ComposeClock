@@ -66,7 +66,7 @@ fun TimeF.toLocalizedTimerWords(context: Context): String {
         if (hours > 0) stringBuilder.append(res.getString(R.string.h_, hours))
         if (minutes > 0) stringBuilder.append(res.getString(R.string.m_, minutes))
         if (seconds > 0) stringBuilder.append(res.getString(R.string.s_, seconds))
-        stringBuilder.toString().trim()
+        stringBuilder.toString().trimEnd()
     } else {
         when {
             hours > 0 -> res.getQuantityString(R.plurals.hours, hours, hours)
