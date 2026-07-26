@@ -158,9 +158,9 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         var index = _charIndex.value
 
         when {
-            index == text.lastIndex || index == text.lastIndex - 1 -> index = 0
+            index == text.lastIndex -> index = 0
             text[index + 1] == ':' -> index += 2
-            else -> index += 3
+            else -> index++
         }
 
         _timerChars.value = text

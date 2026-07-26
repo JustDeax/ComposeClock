@@ -50,6 +50,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.StrokeCap
@@ -209,20 +210,19 @@ fun TimerScreenContent(
     val isTimerDefined = remember(timerChars, isStarted, isEnded) {
         timerText != TimerViewModel.DEFAULT_TIMER_CHARS || (isStarted && !isEnded)
     }
-
     val timerMainContentModifier = Modifier
         .padding(18.dp)
+        .clip(RoundedCornerShape(24.dp))
+        .background(
+            color =
+                if (isEnded) MaterialTheme.colorScheme.secondaryContainer
+                else MaterialTheme.colorScheme.surfaceContainer
+        )
         .clickable {
             if (isEnded) reset(false)
             else if (isRunning) pause()
             else startResume()
         }
-        .background(
-            color =
-                if (isEnded) MaterialTheme.colorScheme.secondaryContainer
-                else MaterialTheme.colorScheme.surfaceContainer,
-            shape = RoundedCornerShape(24.dp)
-        )
 
     var showSavedTimersSheet by remember { mutableStateOf(false) }
 
