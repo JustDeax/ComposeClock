@@ -6,17 +6,18 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Binder
 import android.os.Build
 import android.os.IBinder
 import android.os.VibrationEffect
 import android.os.Vibrator
-import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
 import com.justdeax.composeclock.App
@@ -36,6 +37,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -69,6 +71,7 @@ class TimerService : Service() {
     private var mediaPlayer: MediaPlayer? = null
     private var volumeAnimator: ValueAnimator? = null
     private var vibrator: Vibrator? = null
+    private var ringingJob: Job? = null
 
     private val _isStarted = MutableStateFlow(false)
     val isStarted = _isStarted.asStateFlow()
@@ -158,14 +161,6 @@ class TimerService : Service() {
             createPendingIntentService(NOTIFICATION_REQUEST_CODE + 4, TimerAction.RESET)
         intentAddMinute =
             createPendingIntentService(NOTIFICATION_REQUEST_CODE + 5, TimerAction.ADD_MINUTE)
-
-        vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vibratorManager = getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager
-            vibratorManager.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            getSystemService(VIBRATOR_SERVICE) as Vibrator
-        }
     }
 
     private fun getNotification(timeText: String): Notification {
@@ -227,7 +222,10 @@ class TimerService : Service() {
     }
 
     private fun stopRinging() {
+        ringingJob?.cancel()
+        ringingJob = null
         volumeAnimator?.cancel()
+        volumeAnimator = null
         mediaPlayer?.stop()
         mediaPlayer?.release()
         mediaPlayer = null
@@ -237,7 +235,7 @@ class TimerService : Service() {
     private fun startRinging() {
         stopRinging()
 
-        scope.launch {
+        ringingJob = scope.launch {
             dataStoreManager.apply {
                 val data = preferences.first()
                 val soundUri = data[tmSoundUri.key]
@@ -247,6 +245,8 @@ class TimerService : Service() {
                 val vibrate = data[tmVibrate.key]
                     ?: tmVibrate.default
 
+                if (!isActive) return@launch
+
                 if (soundUri != SoundUtil.NONE) startMediaPlayer(soundUri, gradually)
                 if (vibrate) startVibration()
             }
@@ -254,42 +254,72 @@ class TimerService : Service() {
     }
 
     private fun startMediaPlayer(soundUri: String, gradually: Boolean) {
-        val defaultUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+        val attributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        val standardSoundUri = Uri.Builder()
+            .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
+            .authority(packageName)
+            .appendPath(R.raw.test.toString())
+            .build()
+        val defaultSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-
-        val uri = if (soundUri == SoundUtil.DEFAULT) {
-            defaultUri
-        } else try {
-            soundUri.toUri()
-        } catch (_: Exception) {
-            defaultUri
+            ?: standardSoundUri
+        val uri = when (soundUri) {
+            SoundUtil.STANDARD -> standardSoundUri
+            SoundUtil.SYSTEM_DEFAULT -> defaultSoundUri
+            else -> soundUri.toUri()
         }
 
-        val initialVolume = if (gradually) 0.15f else 1f
+        if (!playUri(uri, attributes, gradually)) playUri(standardSoundUri, attributes, gradually)
+    }
 
-        mediaPlayer = MediaPlayer().apply {
-            setDataSource(this@TimerService, uri)
-            setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build()
-            )
-            isLooping = true
-            prepare()
-            setVolume(initialVolume, initialVolume)
-            start()
-        }
+    private fun playUri(
+        uri: Uri,
+        attributes: AudioAttributes,
+        gradually: Boolean
+    ): Boolean {
+        var player: MediaPlayer? = null
+        return try {
+            val initialVolume = if (gradually) 0.15f else 1f
 
-        if (gradually) {
-            volumeAnimator = ValueAnimator.ofFloat(initialVolume, 1f).apply {
-                duration = 20000L
-                addUpdateListener { animator ->
-                    val value = animator.animatedValue as Float
-                    mediaPlayer?.setVolume(value, value)
-                }
+            player = MediaPlayer().apply {
+                setAudioAttributes(attributes)
+                setDataSource(this@TimerService, uri)
+                isLooping = true
+                prepare()
+                setVolume(initialVolume, initialVolume)
                 start()
             }
+            mediaPlayer = player
+            if (gradually) startVolumeAnimation(player, initialVolume)
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            player?.release()
+            if (mediaPlayer == player) mediaPlayer = null
+            false
+        }
+    }
+
+    private fun startVolumeAnimation(player: MediaPlayer, initialVolume: Float) {
+        volumeAnimator?.cancel()
+        volumeAnimator = ValueAnimator.ofFloat(initialVolume, 1f).apply {
+            duration = 20000L
+            addUpdateListener { animator ->
+                val value = animator.animatedValue as Float
+                try {
+                    if (mediaPlayer == player && player.isPlaying) {
+                        player.setVolume(value, value)
+                    } else {
+                        animator.cancel()
+                    }
+                } catch (_: Exception) {
+                    animator.cancel()
+                }
+            }
+            start()
         }
     }
 

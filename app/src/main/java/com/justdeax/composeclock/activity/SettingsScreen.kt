@@ -558,7 +558,9 @@ fun SettingsDropdownMenu(
     if (showClearSettingsDialog) {
         FloatingDialog(
             isPortrait = isPortrait,
-            title = { stringResource(R.string.clear_all_settings) },
+            title = {
+                Text(stringResource(R.string.clear_all_settings))
+            },
             text = null,
             confirmButton = {
                 Button(onClick = {

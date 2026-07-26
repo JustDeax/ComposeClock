@@ -45,7 +45,7 @@ class DataStoreManager(context: Context) {
 //    val arVolume = 0
 
     //Timer (tm)
-    val tmSoundUri = preference(stringPreferencesKey("TM_S"), SoundUtil.DEFAULT)
+    val tmSoundUri = preference(stringPreferencesKey("TM_S"), SoundUtil.STANDARD)
     val tmGraduallyIncreaseVolume = preference(booleanPreferencesKey("TM_GIV"), false)
     val tmVibrate = preference(booleanPreferencesKey("TM_V"), false)
     val tmSavedJson = preference(stringPreferencesKey("TM_SJ"), "")
