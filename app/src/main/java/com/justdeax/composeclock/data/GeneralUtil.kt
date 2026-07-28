@@ -18,24 +18,24 @@ enum class AppThemeMode(val titleResource: Int) {
 }
 
 enum class AppThemePaletteStyle(
-    val title: String,
+    val titleResource: Int,
     val paletteStyle: PaletteStyle
 ) {
     TonalSpot(
-        title = "Tonal Spot",
-        paletteStyle = PaletteStyle.TonalSpot
-    ),
-    Vibrant(
-        title = "Vibrant",
-        paletteStyle = PaletteStyle.Vibrant
+        R.string.tonal_spot,
+        PaletteStyle.TonalSpot
     ),
     Expressive(
-        title = "Expressive",
-        paletteStyle = PaletteStyle.Expressive
+        R.string.expressive,
+        PaletteStyle.Expressive
+    ),
+    Vibrant(
+        R.string.vibrant,
+        PaletteStyle.Vibrant
     ),
     Monochrome(
-        title = "Monochrome",
-        paletteStyle = PaletteStyle.Monochrome
+        R.string.monochrome,
+        PaletteStyle.Monochrome
     )
 }
 

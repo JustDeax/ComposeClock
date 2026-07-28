@@ -69,7 +69,7 @@ import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.dialog.ColorPickerDialog
 import com.justdeax.composeclock.ui.dialog.ColorSurface
 import com.justdeax.composeclock.ui.dialog.FloatingDialog
-import com.justdeax.composeclock.ui.dialog.RadioDialog
+import com.justdeax.composeclock.ui.dialog.PaletteStyleDialog
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
 import com.justdeax.composeclock.ui.dialog.StartPageDialog
 import com.justdeax.composeclock.ui.dialog.ThemeDialog
@@ -244,12 +244,14 @@ fun SettingsScreenContent(
         showAppThemePaletteStyleDialog = true
     }
     ActivitySettingsRow(
-        text = "App Palette style",
+        text = stringResource(R.string.app_palette_style),
         onClick = paletteStyleAction
     ) {
         ElevatedButton(onClick = paletteStyleAction) {
             Text(
-                text = AppThemePaletteStyle.entries[appThemePaletteStyle].title,
+                text = stringResource(
+                    AppThemePaletteStyle.entries[appThemePaletteStyle].titleResource
+                ),
                 style = MaterialTheme.typography.titleMedium
             )
         }
@@ -396,11 +398,9 @@ fun SettingsScreenContent(
     }
 
     if (showAppThemePaletteStyleDialog) {
-        RadioDialog(
+        PaletteStyleDialog(
             isPortrait = isPortrait,
-            title = "Choose app palette style",
             currentIndex = appThemePaletteStyle,
-            options = AppThemePaletteStyle.entries.map { it.title }.toTypedArray(),
             onDismiss = { showAppThemePaletteStyleDialog = false },
             onConfirm = { i ->
                 settings.set(settings.appThemePaletteStyle, i)
