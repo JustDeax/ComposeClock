@@ -1,8 +1,6 @@
 package com.justdeax.composeclock.ui
 
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
@@ -192,18 +190,18 @@ fun FloatingBaseItem(
             ) {
                 androidx.compose.animation.AnimatedVisibility(
                     visible = selected,
-                    enter = fadeIn(animationSpec = tween(300)) +
-                            scaleIn(
-                                initialScale = 0f,
-                                transformOrigin = TransformOrigin.Center,
-                                animationSpec = tween(200)
-                            ),
-                    exit = fadeOut(animationSpec = tween(200)) +
-                            scaleOut(
-                                targetScale = 0f,
-                                transformOrigin = TransformOrigin.Center,
-                                animationSpec = tween(200)
-                            )
+                    enter =
+                        scaleIn(
+                            initialScale = 0f,
+                            transformOrigin = TransformOrigin.Center,
+                            animationSpec = tween(150)
+                        ),
+                    exit =
+                        scaleOut(
+                            targetScale = 0f,
+                            transformOrigin = TransformOrigin.Center,
+                            animationSpec = tween(150)
+                        )
                 ) {
                     Box(
                         modifier = Modifier

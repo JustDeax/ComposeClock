@@ -25,16 +25,16 @@ val StandardColor = Color(STANDARD_COLOR_HEX)
 
 val Typography = Typography(
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
+        fontWeight = FontWeight.Normal,
+        fontFamily = FontFamily.Default,
+        letterSpacing = 0.5.sp,
+        lineHeight = 24.sp
     ),
     headlineMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
+        fontWeight = FontWeight.SemiBold,
+        fontFamily = FontFamily.Default,
         textAlign = TextAlign.Start
     ),
 )

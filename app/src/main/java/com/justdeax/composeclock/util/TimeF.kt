@@ -1,6 +1,11 @@
 package com.justdeax.composeclock.util
 
 import android.content.Context
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.sp
 import com.justdeax.composeclock.R
 
 @JvmInline
@@ -50,17 +55,21 @@ value class TimeF(val milliseconds: Long) {
         fun toLocalizedMinutes(
             timeInMinutes: Int,
             is24HourFormat: Boolean
-        ): String {
+        ): AnnotatedString {
             val hours = (timeInMinutes / 60) % 24
             val minutes = timeInMinutes % 60
 
-            return if (is24HourFormat) {
-                "$hours:${minutes.pad}"
-            } else {
-                val amPm = if (hours >= 12) "PM" else "AM"
-                var hours12 = hours % 12
-                if (hours12 == 0) hours12 = 12
-                "$hours12:${minutes.pad}$amPm"
+            return buildAnnotatedString {
+                if (is24HourFormat) {
+                    append("${hours.pad}:${minutes.pad}")
+                } else {
+                    var hours12 = hours % 12
+                    if (hours12 == 0) hours12 = 12
+                    append("$hours12:${minutes.pad}")
+                    withStyle(style = SpanStyle(fontSize = 32.sp)) {
+                        append(" " + if (hours >= 12) "pm" else "am")
+                    }
+                }
             }
         }
     }

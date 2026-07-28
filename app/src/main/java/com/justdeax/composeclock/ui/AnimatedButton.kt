@@ -55,11 +55,11 @@ fun AnimatedButton(
         },
         modifier = modifier,
         shape = RoundedCornerShape(roundedCornerAnimation),
-        contentPadding = PaddingValues(0.dp),
         colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = containerColor,
             contentColor = contentColor
         ),
+        contentPadding = PaddingValues(0.dp),
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = 6.dp,
             pressedElevation = 12.dp

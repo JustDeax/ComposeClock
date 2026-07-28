@@ -437,6 +437,9 @@ fun TimerMainContent(
         Column(Modifier.graphicsLayer { alpha = textBlinkAnimation }) {
             Text(
                 text = timerText,
+                color =
+                    if (isEnded) MaterialTheme.colorScheme.onSecondaryContainer
+                    else MaterialTheme.colorScheme.onSurface,
                 fontSize = calculatedFontSize,
                 style = monospaceStyle,
                 maxLines = 1,

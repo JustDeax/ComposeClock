@@ -31,7 +31,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -363,9 +362,8 @@ fun LapPad(
                         LapItem(
                             isPortrait = isPortrait,
                             indexText = "+",
-                            indexColor = MaterialTheme.colorScheme.onBackground,
                             elapsedTime = elapsedTime,
-                            delta = currentDelta
+                            deltaString = currentDelta
                         )
                     }
                 }
@@ -377,9 +375,8 @@ fun LapPad(
                     LapItem(
                         isPortrait = isPortrait,
                         indexText = lap.index.toString(),
-                        indexColor = MaterialTheme.colorScheme.tertiary,
                         elapsedTime = lap.elapsedTime,
-                        delta = lap.deltaString
+                        deltaString = lap.deltaString
                     )
                 }
             }
@@ -396,9 +393,8 @@ fun LapPad(
 fun LapItem(
     isPortrait: Boolean,
     indexText: String,
-    indexColor: Color,
     elapsedTime: Long,
-    delta: String
+    deltaString: String
 ) {
     val timeText = remember(elapsedTime) {
         TimeF(elapsedTime).toStopwatchFullTime()
@@ -429,7 +425,7 @@ fun LapItem(
             modifier = Modifier.padding(horizontal = 4.dp),
             style = textStyle,
             fontWeight = FontWeight.Bold,
-            color = indexColor
+            color = MaterialTheme.colorScheme.tertiary
         )
         Text(
             text = timeText,
@@ -439,7 +435,7 @@ fun LapItem(
             textAlign = TextAlign.End,
         )
         Text(
-            text = delta,
+            text = deltaString,
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 4.dp),
