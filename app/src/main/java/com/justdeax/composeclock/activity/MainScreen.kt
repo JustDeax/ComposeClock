@@ -293,7 +293,7 @@ fun MainDropdownMenu(
                         SoundUtil.getSoundName(context, tmSoundUri)
                     ),
                     idResource =
-                        if (tmSoundUri != SoundUtil.NONE) R.drawable.round_volume_up_24
+                        if (tmSoundUri != SoundUtil.SILENT) R.drawable.round_volume_up_24
                         else R.drawable.round_volume_off_24,
                     onClick = soundAction
                 )

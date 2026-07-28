@@ -201,7 +201,7 @@ fun SettingsScreenContent(
         ) {
             ElevatedButton(onClick = languageAction) {
                 Text(
-                    text = stringResource(R.string.default_),
+                    text = stringResource(R.string.choose),
                     style = MaterialTheme.typography.titleMedium
                 )
             }
@@ -574,7 +574,7 @@ fun SettingsDropdownMenu(
                 OutlinedButton(onClick = {
                     showClearSettingsDialog = false
                 }) {
-                    Text(stringResource(R.string.dismiss))
+                    Text(stringResource(R.string.cancel))
                 }
             },
             onDismissRequest = { showClearSettingsDialog = false }

@@ -57,23 +57,15 @@ fun SoundPickerDialog(
                     .selectableGroup()
                     .verticalScroll(scrollState)
             ) {
-                RadioOption(
-                    text = stringResource(R.string.none),
-                    isSelected = currentUri == SoundUtil.NONE,
-                    onClick = { onConfirm(SoundUtil.NONE) }
-                )
-                RadioOption(
-                    text = stringResource(R.string.standard),
-                    isSelected = currentUri == SoundUtil.STANDARD,
-                    onClick = { onConfirm(SoundUtil.STANDARD) }
-                )
-                RadioOption(
-                    text = stringResource(R.string.system_default),
-                    isSelected = currentUri == SoundUtil.SYSTEM_DEFAULT,
-                    onClick = { onConfirm(SoundUtil.SYSTEM_DEFAULT) }
-                )
+                SoundUtil.TIMER_PRESETS.forEach {
+                    RadioOption(
+                        text = SoundUtil.getSoundName(context, it),
+                        isSelected = currentUri == it,
+                        onClick = { onConfirm(it) }
+                    )
+                }
 
-                if (!SoundUtil.isPreset(currentUri)) {
+                if (!SoundUtil.isTimerPreset(currentUri)) {
                     RadioOption(
                         text = SoundUtil.getSoundName(context, currentUri),
                         isSelected = true,
@@ -96,7 +88,7 @@ fun SoundPickerDialog(
                             )
                             putExtra(
                                 RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,
-                                if (SoundUtil.isPreset(currentUri)) currentUri.toUri() else null
+                                if (SoundUtil.isTimerPreset(currentUri)) currentUri.toUri() else null
                             )
                         }
                         launcher.launch(intent)

@@ -247,7 +247,7 @@ class TimerService : Service() {
 
                 if (!isActive) return@launch
 
-                if (soundUri != SoundUtil.NONE) startMediaPlayer(soundUri, gradually)
+                if (soundUri != SoundUtil.SILENT) startMediaPlayer(soundUri, gradually)
                 if (vibrate) startVibration()
             }
         }
@@ -267,8 +267,8 @@ class TimerService : Service() {
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             ?: standardSoundUri
         val uri = when (soundUri) {
-            SoundUtil.STANDARD -> standardSoundUri
-            SoundUtil.SYSTEM_DEFAULT -> defaultSoundUri
+            SoundUtil.TIMER_EXPIRED -> standardSoundUri
+            SoundUtil.TIMER_SYSTEM_DEFAULT -> defaultSoundUri
             else -> soundUri.toUri()
         }
 

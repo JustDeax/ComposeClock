@@ -6,8 +6,9 @@ import com.materialkolor.PaletteStyle
 const val INTENT_THEME_MODE = "theme_mode"
 const val INTENT_THEME_COLOR = "theme color"
 const val INTENT_THEME_PALETTE_STYLE = "theme palette style"
-const val STANDARD_COLOR_HEX = 0xFF006874.toInt()
+const val STANDARD_COLOR_HEX = 0xFF00857A.toInt()
 const val DYNAMIC_COLOR_HEX = -1
+const val EMPTY_LIST = ""
 
 enum class AppThemeMode(val titleResource: Int) {
     System(R.string.system),

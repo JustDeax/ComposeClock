@@ -11,6 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
+import com.justdeax.composeclock.data.EMPTY_LIST
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -110,7 +111,7 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
                     )
                     val lapsJson = data[swLapsJson.key] ?: swLapsJson.default
                     val laps =
-                        if (lapsJson == "") {
+                        if (lapsJson == EMPTY_LIST) {
                             emptyList()
                         } else try {
                             Json.decodeFromString<List<Lap>>(lapsJson)

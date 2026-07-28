@@ -11,6 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
+import com.justdeax.composeclock.data.EMPTY_LIST
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedTimerWords
 import kotlinx.coroutines.Dispatchers
@@ -71,12 +72,12 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     private val dataStoreManager = (application as App).dataStoreManager
 
     val savedTimers: StateFlow<List<SavedTimer>> = dataStoreManager.tmSavedJson.flow.map { json ->
-        if (json == "") {
+        if (json == EMPTY_LIST) {
             emptyList()
         } else try {
             Json.decodeFromString<List<SavedTimer>>(json)
         } catch (_: Exception) {
-            dataStoreManager.tmSavedJson.set("")
+            dataStoreManager.tmSavedJson.reset()
             emptyList()
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

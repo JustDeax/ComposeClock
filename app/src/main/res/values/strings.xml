@@ -3,12 +3,12 @@
 
     <!-- Common -->
     <string name="close">Close</string>
-    <string name="dismiss">Dismiss</string>
     <string name="apply">Apply</string>
     <string name="cancel">Cancel</string>
-    <string name="none">None</string>
-    <string name="standard">Standard</string>
-    <string name="default_">Default</string>
+
+    <string name="silent">Silent</string>
+    <string name="system_default">System default</string>
+    <string name="custom">Custom…</string>
     <string name="unknown">Unknown</string>
 
     <!-- TimeF -->
@@ -68,6 +68,7 @@
     <string name="general">General</string>
 
     <string name="language">Language</string>
+    <string name="choose">Choose</string>
     <string name="theme">Theme</string>
     <string name="choose_app_theme">Choose app theme</string>
     <string name="system">System</string>
@@ -108,8 +109,7 @@
     <string name="sound">Sound</string>
     <string name="sound_value">Sound: %s</string>
     <string name="choose_timer_sound">Select timer expired sound</string>
-    <string name="system_default">System default</string>
-    <string name="custom">Custom…</string>
+    <string name="timer_expired">Timer expired</string>
 
     <string name="gradually_increase_volume">Gradually increase volume</string>
 
@@ -117,6 +117,7 @@
 
     <!-- Stopwatch Screen -->
     <string name="add_lap">Add lap</string>
+    <string name="none">None</string>
     <string name="resume_or_pause">Resume or Pause</string>
     <string name="resume_or_stop">Resume or Stop</string>
     <string name="resume_or_add_lap">Resume or Add lap</string>

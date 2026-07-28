@@ -45,10 +45,10 @@ class DataStoreManager(context: Context) {
 //    val arVolume = 0
 
     //Timer (tm)
-    val tmSoundUri = preference(stringPreferencesKey("TM_S"), SoundUtil.STANDARD)
+    val tmSoundUri = preference(stringPreferencesKey("TM_S"), SoundUtil.TIMER_EXPIRED)
     val tmGraduallyIncreaseVolume = preference(booleanPreferencesKey("TM_GIV"), false)
     val tmVibrate = preference(booleanPreferencesKey("TM_V"), false)
-    val tmSavedJson = preference(stringPreferencesKey("TM_SJ"), "")
+    val tmSavedJson = preference(stringPreferencesKey("TM_SJ"), EMPTY_LIST)
 
     //Pomodoro Timer (pt)
 //    val ptWorkMinutes = preference(intPreferencesKey("PT_WM"), 30)
@@ -64,7 +64,7 @@ class DataStoreManager(context: Context) {
     val swElapsedTimeBeforePause = preference(longPreferencesKey("SW_ETP"), 0L)
     val swStartTimeStamp = preference(longPreferencesKey("SW_STT"), 0L)
     val swIsRunning = preference(booleanPreferencesKey("SW_IR"), false)
-    val swLapsJson = preference(stringPreferencesKey("SW_L"), "")
+    val swLapsJson = preference(stringPreferencesKey("SW_L"), EMPTY_LIST)
 
     //World Clock (wc)
 //    val wcStyle = 0
