@@ -44,13 +44,26 @@ value class TimeF(val milliseconds: Long) {
             val totalSeconds = (hours * 3600) + (minutes * 60) + seconds
             return totalSeconds * 1000L
         }
-    }
-}
 
-fun TimeF.toLocalizedHours(context: Context): String? {
-    val res = context.resources
-    return if (hours != 0) res.getQuantityString(R.plurals.hours, hours, hours)
-    else null
+        val Int.pad get() = if (this < 10) "0$this" else this.toString()
+
+        fun toLocalizedMinutes(
+            timeInMinutes: Int,
+            is24HourFormat: Boolean
+        ): String {
+            val hours = (timeInMinutes / 60) % 24
+            val minutes = timeInMinutes % 60
+
+            return if (is24HourFormat) {
+                "$hours:${minutes.pad}"
+            } else {
+                val amPm = if (hours >= 12) "PM" else "AM"
+                var hours12 = hours % 12
+                if (hours12 == 0) hours12 = 12
+                "$hours12:${minutes.pad}$amPm"
+            }
+        }
+    }
 }
 
 fun TimeF.toLocalizedTimerWords(context: Context): String {
@@ -75,4 +88,10 @@ fun TimeF.toLocalizedTimerWords(context: Context): String {
             else -> ""
         }
     }
+}
+
+fun TimeF.toLocalizedStopwatchHours(context: Context): String? {
+    val res = context.resources
+    return if (hours != 0) res.getQuantityString(R.plurals.hours, hours, hours)
+    else null
 }

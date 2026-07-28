@@ -54,7 +54,7 @@ import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.util.TimeF
-import com.justdeax.composeclock.util.toLocalizedHours
+import com.justdeax.composeclock.util.toLocalizedStopwatchHours
 
 @Composable
 fun StopwatchScreen(isPortrait: Boolean, stopwatch: StopwatchViewModel) {
@@ -213,7 +213,7 @@ fun StopwatchMainContent(
 ) {
     val context = LocalContext.current
     val timeF = remember(elapsedTime) { TimeF(elapsedTime) }
-    val hoursText = remember(timeF) { timeF.toLocalizedHours(context) }
+    val hoursText = remember(timeF) { timeF.toLocalizedStopwatchHours(context) }
     val secondsText = remember(timeF) { timeF.toStopwatchSeconds() }
     val millisecondsText = remember(timeF) { timeF.cutToHundredths() }
 

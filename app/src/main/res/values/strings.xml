@@ -93,6 +93,15 @@
 
     <string name="screen_always_on">Screen Always On</string>
 
+    <!-- Alarm Screen -->
+    <string name="mon">Mon</string>
+    <string name="tue">Tue</string>
+    <string name="wed">Wed</string>
+    <string name="thu">Thu</string>
+    <string name="fri">Fri</string>
+    <string name="sat">Sat</string>
+    <string name="sun">Sun</string>
+
     <!-- Timer Screen -->
     <string name="add_minute">Add minute</string>
     <string name="backspace">Backspace</string>

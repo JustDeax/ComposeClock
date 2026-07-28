@@ -219,7 +219,7 @@ fun MainScreenContent(
 ) {
     FloatingPage {
         when (page) {
-            Page.Alarm -> AlarmScreen()
+            Page.Alarm -> AlarmScreen(isPortrait)
             Page.Timer -> TimerScreen(isPortrait, timer)
             Page.Stopwatch -> StopwatchScreen(isPortrait, stopwatch)
             Page.WorldClock -> WorldClockScreen()
