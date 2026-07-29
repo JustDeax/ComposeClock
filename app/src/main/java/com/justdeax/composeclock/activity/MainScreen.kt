@@ -65,14 +65,14 @@ fun MainScreen(
     timer: TimerViewModel,
     stopwatch: StopwatchViewModel,
 ) {
+    if (!settings.isReady.value) return
+
     val scope = rememberCoroutineScope()
-    val initialPage = settings.initialPage.value
     val pagerState = rememberPagerState(
         pageCount = { Page.entries.size },
-        initialPage = initialPage.ordinal
+        initialPage = settings.initialPage.value.ordinal
     )
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
-    val view = LocalView.current
 
     val appThemeMode by settings.appThemeMode
         .flow.collectAsStateWithLifecycle(settings.initialThemeMode.intValue)
@@ -195,13 +195,11 @@ fun MainScreen(
         PermissionHandler()
     }
 
-    LaunchedEffect(initialPage) {
-        pagerState.scrollToPage(initialPage.ordinal)
-    }
     LaunchedEffect(Unit) {
         delay(2000.milliseconds)
         showMainTitle = false
     }
+    val view = LocalView.current
     DisposableEffect(appScreenAlwaysOn) {
         view.keepScreenOn = appScreenAlwaysOn
         onDispose {

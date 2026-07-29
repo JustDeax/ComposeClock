@@ -61,9 +61,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             dataStoreManager.apply {
                 val data = preferences.first()
                 initialPage.value = Page.entries.find { it.name == intent?.action }
-                    ?: Page.entries.getOrElse(
-                        data[appStartPage.key] ?: appStartPage.default
-                    ) { DEFAULT_PAGE }
+                    ?: Page.entries[data[appStartPage.key] ?: appStartPage.default]
                 initialThemeMode.intValue = data[appThemeMode.key]
                     ?: appThemeMode.default
                 initialThemeColor.intValue = data[appThemeColor.key]

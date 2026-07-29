@@ -114,12 +114,13 @@ fun AlarmScreenContent(
                 style = MaterialTheme.typography.headlineMedium
             )
         }
+
         val inactiveBackground = MaterialTheme.colorScheme.surfaceContainer
         val inactiveColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
         val activeBackground = MaterialTheme.colorScheme.secondaryContainer
-        val activeColor = MaterialTheme.colorScheme.onSecondaryContainer
+        val activeColor = MaterialTheme.colorScheme.primaryFixed
 
-        val inactiveWeekdaysTextStyle = remember {
+        val inactiveWordsTextStyle = remember {
             TextStyle(
                 fontFamily = FontFamily.Default,
                 fontWeight = FontWeight.Normal,
@@ -138,7 +139,7 @@ fun AlarmScreenContent(
                 color = inactiveColor
             )
         }
-        val activeWeekdaysTextStyle = remember {
+        val activeWordsTextStyle = remember {
             TextStyle(
                 fontFamily = FontFamily.Default,
                 fontWeight = FontWeight.Medium,
@@ -176,10 +177,10 @@ fun AlarmScreenContent(
                             Text(
                                 text = alarm.toLocalizedAlarmWords(context),
                                 style =
-                                    if (alarm.enabled) activeWeekdaysTextStyle
-                                    else inactiveWeekdaysTextStyle
+                                    if (alarm.enabled) activeWordsTextStyle
+                                    else inactiveWordsTextStyle
                             )
-                            Spacer(Modifier.height(2.dp))
+                            Spacer(Modifier.height(6.dp))
                             Text(
                                 text = TimeF.toLocalizedMinutes(
                                     alarm.timeInMinutes,
@@ -190,7 +191,6 @@ fun AlarmScreenContent(
                                     else inactiveTimeInMinutesTextStyle
                             )
                         }
-
                         Switch(
                             checked = alarm.enabled,
                             onCheckedChange = { _ -> },
@@ -225,7 +225,7 @@ fun AlarmScreenPreview() {
     ) {
         AlarmScreenContent(
             isPortrait = true,
-            alarms = emptyList()
+            alarms = alarms
         )
     }
 }
