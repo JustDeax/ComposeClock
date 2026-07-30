@@ -5,7 +5,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import com.justdeax.composeclock.R
 
 @JvmInline
@@ -66,7 +66,7 @@ value class TimeF(val milliseconds: Long) {
                     var hours12 = hours % 12
                     if (hours12 == 0) hours12 = 12
                     append("$hours12:${minutes.pad}")
-                    withStyle(style = SpanStyle(fontSize = 32.sp)) {
+                    withStyle(style = SpanStyle(fontSize = 0.7.em)) {
                         append(" " + if (hours >= 12) "pm" else "am")
                     }
                 }

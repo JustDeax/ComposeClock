@@ -111,6 +111,13 @@
     <string name="select_time">Select time</string>
     <string name="not_scheduled">Not scheduled</string>
     <string name="no_alarms">No alarms\n\nPress the add button to create new alarm</string>
+    <string name="d1">M</string>
+    <string name="d2">T</string>
+    <string name="d3">W</string>
+    <string name="d4">T</string>
+    <string name="d5">F</string>
+    <string name="d6">S</string>
+    <string name="d7">S</string>
 
     <!-- Timer Screen -->
     <string name="add_minute">Add minute</string>

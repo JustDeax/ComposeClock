@@ -38,7 +38,7 @@ fun TimePickerDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                TimePicker(state = state)
+                TimePicker(state)
             }
         },
         confirmButton = {

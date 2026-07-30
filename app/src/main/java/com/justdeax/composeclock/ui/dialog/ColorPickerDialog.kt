@@ -128,8 +128,7 @@ fun ColorPickerDialog(
                 FlowRow(
                     modifier = Modifier.padding(vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    maxItemsInEachRow = if (isPortrait) 4 else 8
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     presetColors.forEach { color ->
                         ColorSurface(

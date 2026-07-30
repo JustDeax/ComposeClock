@@ -84,6 +84,17 @@ fun Weekday.toStringRes(): Int = when (this) {
 }
 
 @StringRes
+fun Weekday.toShortStringRes(): Int = when (this) {
+    Weekday.MONDAY -> R.string.d1
+    Weekday.TUESDAY -> R.string.d2
+    Weekday.WEDNESDAY -> R.string.d3
+    Weekday.THURSDAY -> R.string.d4
+    Weekday.FRIDAY -> R.string.d5
+    Weekday.SATURDAY -> R.string.d6
+    Weekday.SUNDAY -> R.string.d7
+}
+
+@StringRes
 fun getGreetingResource(): Int {
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     return when (hour) {

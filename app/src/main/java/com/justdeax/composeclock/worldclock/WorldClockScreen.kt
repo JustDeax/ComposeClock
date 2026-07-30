@@ -10,9 +10,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.justdeax.composeclock.R
-import com.justdeax.composeclock.alarm.Alarm
-import com.justdeax.composeclock.alarm.AlarmScreenContent
-import com.justdeax.composeclock.alarm.Weekday
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.FloatingStandardDoubleActionButton
 import com.justdeax.composeclock.ui.ScreenPreview

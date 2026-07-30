@@ -743,12 +743,12 @@ fun SavedTimersBottomSheet(
     selectSaved: (SavedTimer) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
-    val savedTimersBottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        sheetState = savedTimersBottomSheetState,
+        sheetState = bottomSheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
         tonalElevation = 8.dp
     ) {
@@ -781,9 +781,9 @@ fun SavedTimersBottomSheet(
             }
         }
         val launchDismiss = {
-            scope.launch { savedTimersBottomSheetState.hide() }
+            scope.launch { bottomSheetState.hide() }
                 .invokeOnCompletion {
-                    if (!savedTimersBottomSheetState.isVisible) onDismissRequest()
+                    if (!bottomSheetState.isVisible) onDismissRequest()
                 }
         }
 
