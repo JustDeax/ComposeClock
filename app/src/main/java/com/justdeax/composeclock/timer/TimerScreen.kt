@@ -893,7 +893,7 @@ fun SavedTimersBottomSheet(
                             else R.drawable.round_add_24
                         ),
                         contentDescription = stringResource(
-                            if (isDragging) R.drawable.round_do_not_disturb_24
+                            if (isDragging) R.string.add_saved_timer
                             else R.string.delete_saved_timer
                         ),
                     )
