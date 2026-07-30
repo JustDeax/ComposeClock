@@ -5,14 +5,19 @@ import android.content.Intent
 import android.media.AudioManager
 import android.provider.Settings
 import android.text.format.DateFormat
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,12 +30,14 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -40,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,9 +69,11 @@ import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.SettingsRow
+import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.ui.dialog.TimePickerDialog
 import com.justdeax.composeclock.util.TimeF
+import kotlinx.coroutines.launch
 
 @Composable
 fun AlarmScreen(
@@ -105,8 +115,9 @@ fun AlarmScreenContent(
     }
 
     var showTimePickerDialog by remember { mutableStateOf(false) }
+    var currentAlarmIndexTimePicker by remember { mutableIntStateOf(-1) }
     var showEditBottomSheet by remember { mutableStateOf(false) }
-    var currentAlarmIndexEdit by remember { mutableIntStateOf(0) }
+    var currentAlarmIndexEdit by remember { mutableIntStateOf(-1) }
 
     Box(
         Modifier
@@ -258,7 +269,7 @@ fun AlarmScreenContent(
                         ),
                     shape = RoundedCornerShape(24.dp),
                     color =
-                        if (alarm.enabled) activeBackground
+                        if (alarm.enable) activeBackground
                         else inactiveBackground
                 ) {
                     Box(Modifier.padding(16.dp)) {
@@ -266,7 +277,7 @@ fun AlarmScreenContent(
                             Text(
                                 text = alarm.toLocalizedAlarmWords(context),
                                 style =
-                                    if (alarm.enabled) activeWordsTextStyle
+                                    if (alarm.enable) activeWordsTextStyle
                                     else inactiveWordsTextStyle,
                                 overflow = TextOverflow.Ellipsis,
                                 maxLines = 1
@@ -278,16 +289,20 @@ fun AlarmScreenContent(
                                     is24Hour
                                 ),
                                 style =
-                                    if (alarm.enabled) activeTimeInMinutesTextStyle
-                                    else inactiveTimeInMinutesTextStyle
+                                    if (alarm.enable) activeTimeInMinutesTextStyle
+                                    else inactiveTimeInMinutesTextStyle,
+                                modifier = Modifier.clickable {
+                                    currentAlarmIndexTimePicker = index
+                                    showTimePickerDialog = true
+                                }
                             )
                         }
                         Switch(
-                            checked = alarm.enabled,
+                            checked = alarm.enable,
                             onCheckedChange = {
                                 update(
                                     index,
-                                    alarm.copy(enabled = it)
+                                    alarm.copy(enable = it)
                                 )
                             },
                             modifier = Modifier
@@ -300,7 +315,10 @@ fun AlarmScreenContent(
         }
 
         AnimatedButton(
-            onClick = { showTimePickerDialog = true },
+            onClick = {
+                currentAlarmIndexTimePicker = -1
+                showTimePickerDialog = true
+            },
             modifier = Modifier
                 .padding(bottom = 8.dp, end = 8.dp)
                 .padding(8.dp)
@@ -324,16 +342,31 @@ fun AlarmScreenContent(
             is24Hour = is24Hour,
             onDismiss = { showTimePickerDialog = false },
         ) { hour, minute ->
-            add(hour * 60 + minute)
+            if (currentAlarmIndexTimePicker == -1) {
+                add(hour * 60 + minute)
+            } else {
+                update(
+                    currentAlarmIndexTimePicker,
+                    alarms[currentAlarmIndexTimePicker].copy(
+                        timeInMinutes = hour * 60 + minute
+                    )
+                )
+            }
             showTimePickerDialog = false
         }
     }
 
     if (showEditBottomSheet) {
         EditBottomSheet(
+            is24Hour = is24Hour,
             index = currentAlarmIndexEdit,
-            alarm = alarms[currentAlarmIndexEdit],
+            currentAlarm = alarms.getOrNull(currentAlarmIndexEdit),
             update = update,
+            updateTime = {
+                currentAlarmIndexTimePicker = currentAlarmIndexEdit
+                showTimePickerDialog = true
+            },
+            remove = remove,
             onDismissRequest = { showEditBottomSheet = false }
         )
     }
@@ -342,12 +375,19 @@ fun AlarmScreenContent(
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun EditBottomSheet(
+    is24Hour: Boolean,
     index: Int,
-    alarm: Alarm,
+    currentAlarm: Alarm?,
     update: (Int, Alarm) -> Unit,
+    updateTime: () -> Unit,
+    remove: (Int) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
-    val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    if (currentAlarm == null) return
+
+    val bottomSheetState = rememberModalBottomSheetState()
+    val scope = rememberCoroutineScope()
+    var alarm by remember { mutableStateOf(currentAlarm.copy()) }
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -355,34 +395,135 @@ fun EditBottomSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
         tonalElevation = 8.dp
     ) {
-        FlowRow(
-            modifier = Modifier.padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        val launchDismiss = {
+            scope.launch { bottomSheetState.hide() }
+                .invokeOnCompletion {
+                    if (!bottomSheetState.isVisible) onDismissRequest()
+                }
+        }
+
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(12.dp)
         ) {
-            Weekday.entries.forEach { weekday ->
-                val selected = remember(alarm.weekdays) { alarm.weekdays.contains(weekday) }
-                FilterChip(
-                    selected = selected,
-                    onClick = {
-                        update(
-                            index,
-                            alarm.copy(
-                                weekdays =
-                                    if (selected) alarm.weekdays.minus(weekday)
-                                    else alarm.weekdays.plus(weekday)
-                            )
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = (46 + 12 + 12).dp)
+            ) {
+                val editTime = {
+                    updateTime()
+                    launchDismiss()
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 24.dp)
+                        .clickable { editTime() },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = TimeF.toLocalizedMinutes(alarm.timeInMinutes, is24Hour),
+                        style = TextStyle(
+                            fontFamily = FontFamily.Default,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 48.sp,
+                            textAlign = TextAlign.Start,
+                            letterSpacing = 2.sp
                         )
-                    },
-                    label = {
-                        Text(
-                            text = stringResource(weekday.toShortStringRes()),
-                            style = TextStyle(
-                                fontSize = 42.sp,
-                                fontWeight = FontWeight.Bold
-                            ),
-                        )
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    OutlinedButton(
+                        onClick = { editTime() }
+                    ) {
+                        Text("Edit")
                     }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Weekday.entries.forEach { weekday ->
+                        val selected = alarm.weekdays.contains(weekday)
+
+                        val roundedCornerAnimation by animateIntAsState(
+                            targetValue = if (selected) 100 else 20,
+                            animationSpec = tween(200),
+                        )
+
+                        Button(
+                            onClick = {
+                                alarm = alarm.copy(
+                                    weekdays =
+                                        if (selected) alarm.weekdays.minus(weekday)
+                                        else alarm.weekdays.plus(weekday)
+                                )
+                            },
+                            shape = RoundedCornerShape(roundedCornerAnimation),
+                            contentPadding = PaddingValues(6.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor =
+                                    if (selected) MaterialTheme.colorScheme.secondaryContainer
+                                    else MaterialTheme.colorScheme.background,
+                                contentColor =
+                                    if (selected) MaterialTheme.colorScheme.primaryFixed
+                                    else MaterialTheme.colorScheme.onBackground
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .aspectRatio(1f),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = stringResource(weekday.toShortStringRes()),
+                                    autoSize = TextAutoSize.StepBased(
+                                        minFontSize = 10.sp,
+                                        maxFontSize = 100.sp,
+                                        stepSize = 2.sp
+                                    ),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Button(
+                onClick = {
+                    remove(index)
+                    launchDismiss()
+                },
+                modifier = Modifier
+                    .height(46.dp)
+                    .align(Alignment.BottomStart)
+            ) {
+                Text(
+                    text = "Delete",
+                    style = Typography.titleMedium
+                )
+            }
+
+            Button(
+                onClick = {
+                    update(index, alarm)
+                    launchDismiss()
+                },
+                modifier = Modifier
+                    .height(46.dp)
+                    .align(Alignment.BottomEnd)
+            ) {
+                Text(
+                    text = "Save",
+                    style = Typography.titleMedium
                 )
             }
         }
@@ -396,7 +537,7 @@ fun EditBottomSheet(
 fun AlarmScreenPreview() {
     val alarms = listOf(
         Alarm(
-            enabled = true,
+            enable = true,
             name = "Go to workout",
             timeInMinutes = 5 * 60,
             weekdays = setOf(
@@ -408,7 +549,7 @@ fun AlarmScreenPreview() {
             ),
         ),
         Alarm(
-            enabled = false,
+            enable = false,
             name = "",
             timeInMinutes = 8 * 60,
             weekdays = setOf(
@@ -420,13 +561,13 @@ fun AlarmScreenPreview() {
             )
         ),
         Alarm(
-            enabled = false,
+            enable = false,
             name = "Finish your preparing",
             timeInMinutes = 12 * 60 + 10,
             weekdays = setOf()
         ),
         Alarm(
-            enabled = true,
+            enable = true,
             name = "",
             timeInMinutes = 20 * 60 + 25,
             weekdays = setOf()

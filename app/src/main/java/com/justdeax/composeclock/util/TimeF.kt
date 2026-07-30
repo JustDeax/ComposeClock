@@ -65,7 +65,7 @@ value class TimeF(val milliseconds: Long) {
                 } else {
                     var hours12 = hours % 12
                     if (hours12 == 0) hours12 = 12
-                    append("$hours12:${minutes.pad}")
+                    append("${hours12.pad}:${minutes.pad}")
                     withStyle(style = SpanStyle(fontSize = 0.7.em)) {
                         append(" " + if (hours >= 12) "pm" else "am")
                     }

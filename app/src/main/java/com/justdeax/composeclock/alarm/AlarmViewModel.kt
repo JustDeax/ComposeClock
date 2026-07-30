@@ -33,7 +33,7 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
     fun add(timeInMinutes: Int) {
         val currentList = alarms.value.toMutableList()
         val alarm = Alarm(
-            enabled = true,
+            enable = true,
             name = "",
             timeInMinutes = timeInMinutes,
             weekdays = emptySet()

@@ -43,7 +43,7 @@ enum class Weekday {
 @Serializable
 data class Alarm(
     @SerialName("enabled")
-    val enabled: Boolean,
+    val enable: Boolean,
     @SerialName("name")
     val name: String,
     @SerialName("timeInMinutes")
