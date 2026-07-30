@@ -11,18 +11,17 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
-import com.justdeax.composeclock.data.EMPTY_LIST
+import com.justdeax.composeclock.data.defaultStateIn
+import com.justdeax.composeclock.data.flowOnIO
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedTimerWords
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
@@ -71,18 +70,11 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
     private val dataStoreManager = (application as App).dataStoreManager
 
-    val savedTimers: StateFlow<List<SavedTimer>> = dataStoreManager.tmSavedJson.flow.map { json ->
-        if (json == EMPTY_LIST) {
-            emptyList()
-        } else try {
-            Json.decodeFromString<List<SavedTimer>>(json)
-        } catch (_: Exception) {
-            dataStoreManager.tmSavedJson.reset()
-            emptyList()
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val savedTimers = dataStoreManager.tmSavedJson
+        .flowOnIO<List<SavedTimer>>(default = emptyList())
+        .defaultStateIn(viewModelScope, emptyList())
 
-    private fun updateSavedTimer(newList: List<SavedTimer>) {
+    private fun updateSavedTimers(newList: List<SavedTimer>) {
         val newJson = Json.encodeToString(newList)
         viewModelScope.launch(Dispatchers.IO) {
             dataStoreManager.tmSavedJson.set(newJson)
@@ -95,7 +87,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
         val movedItem = currentList.removeAt(fromIndex)
         currentList.add(toIndex, movedItem)
-        updateSavedTimer(currentList)
+        updateSavedTimers(currentList)
     }
 
     fun addSavedTimer() {
@@ -105,7 +97,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         val chars = _timerChars.value
         val words = TimeF(TimeF.fromCharsToMilliseconds(chars)).toLocalizedTimerWords(application)
         currentList.add(SavedTimer(words, chars))
-        updateSavedTimer(currentList)
+        updateSavedTimers(currentList)
     }
 
     fun removeSavedTimer(index: Int) {
@@ -113,7 +105,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         if (index !in currentList.indices) return
 
         currentList.removeAt(index)
-        updateSavedTimer(currentList)
+        updateSavedTimers(currentList)
     }
 
     private val _timerChars = MutableStateFlow(DEFAULT_TIMER_CHARS.toCharArray())

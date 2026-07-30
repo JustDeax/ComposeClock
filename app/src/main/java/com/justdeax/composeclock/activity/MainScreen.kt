@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.alarm.AlarmScreen
+import com.justdeax.composeclock.alarm.AlarmViewModel
 import com.justdeax.composeclock.data.INTENT_THEME_COLOR
 import com.justdeax.composeclock.data.INTENT_THEME_MODE
 import com.justdeax.composeclock.data.INTENT_THEME_PALETTE_STYLE
@@ -62,6 +63,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun MainScreen(
     settings: SettingsViewModel,
+    alarm: AlarmViewModel,
     timer: TimerViewModel,
     stopwatch: StopwatchViewModel,
 ) {
@@ -142,6 +144,7 @@ fun MainScreen(
                     MainScreenContent(
                         isPortrait = true,
                         page = Page.entries[i],
+                        alarm = alarm,
                         timer = timer,
                         stopwatch = stopwatch
                     )
@@ -183,6 +186,7 @@ fun MainScreen(
                     ) { i ->
                         MainScreenContent(
                             isPortrait = false,
+                            alarm = alarm,
                             timer = timer,
                             stopwatch = stopwatch,
                             page = Page.entries[i],
@@ -211,13 +215,14 @@ fun MainScreen(
 @Composable
 fun MainScreenContent(
     isPortrait: Boolean,
+    alarm: AlarmViewModel,
     timer: TimerViewModel,
     stopwatch: StopwatchViewModel,
     page: Page,
 ) {
     FloatingPage {
         when (page) {
-            Page.Alarm -> AlarmScreen(isPortrait)
+            Page.Alarm -> AlarmScreen(isPortrait, alarm)
             Page.Timer -> TimerScreen(isPortrait, timer)
             Page.Stopwatch -> StopwatchScreen(isPortrait, stopwatch)
             Page.WorldClock -> WorldClockScreen()

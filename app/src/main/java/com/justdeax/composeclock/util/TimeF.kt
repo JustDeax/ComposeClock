@@ -54,13 +54,13 @@ value class TimeF(val milliseconds: Long) {
 
         fun toLocalizedMinutes(
             timeInMinutes: Int,
-            is24HourFormat: Boolean
+            is24Hour: Boolean
         ): AnnotatedString {
             val hours = (timeInMinutes / 60) % 24
             val minutes = timeInMinutes % 60
 
             return buildAnnotatedString {
-                if (is24HourFormat) {
+                if (is24Hour) {
                     append("${hours.pad}:${minutes.pad}")
                 } else {
                     var hours12 = hours % 12

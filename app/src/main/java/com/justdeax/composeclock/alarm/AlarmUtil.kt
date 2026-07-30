@@ -2,22 +2,51 @@ package com.justdeax.composeclock.alarm
 
 import android.content.Context
 import com.justdeax.composeclock.R
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import java.util.UUID
 
+@Serializable
 enum class Weekday {
-    MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY
+    @SerialName("MONDAY")
+    MONDAY,
+
+    @SerialName("TUESDAY")
+    TUESDAY,
+
+    @SerialName("WEDNESDAY")
+    WEDNESDAY,
+
+    @SerialName("THURSDAY")
+    THURSDAY,
+
+    @SerialName("FRIDAY")
+    FRIDAY,
+
+    @SerialName("SATURDAY")
+    SATURDAY,
+
+    @SerialName("SUNDAY")
+    SUNDAY
 }
 
+@Serializable
 data class Alarm(
-    val id: Int,
+    @SerialName("enabled")
     val enabled: Boolean,
+    @SerialName("name")
+    val name: String,
+    @SerialName("timeInMinutes")
     val timeInMinutes: Int,
+    @SerialName("weekdays")
     val weekdays: Set<Weekday>,
-    val name: String = ""
+    @SerialName("id")
+    val id: String = UUID.randomUUID().toString()
 )
 
 fun Alarm.toLocalizedAlarmWords(context: Context): String {
     val days = this.weekdays
-    if (days.isEmpty()) return "Not scheduled  ${this.name}"
+    if (days.isEmpty()) return "${context.getString(R.string.not_scheduled)}  ${this.name}"
 
     val sortedDays = days.sorted()
     val isContinuousSequence = sortedDays.size >= 3 && sortedDays.zipWithNext().all { (a, b) ->

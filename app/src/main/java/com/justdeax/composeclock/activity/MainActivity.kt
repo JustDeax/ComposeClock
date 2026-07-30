@@ -6,12 +6,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.justdeax.composeclock.alarm.AlarmViewModel
 import com.justdeax.composeclock.data.SettingsViewModel
 import com.justdeax.composeclock.stopwatch.StopwatchViewModel
 import com.justdeax.composeclock.timer.TimerViewModel
 
 class MainActivity : ComponentActivity() {
     private val settingsViewModel: SettingsViewModel by viewModels()
+    private val alarmViewModel: AlarmViewModel by viewModels()
     private val timerViewModel: TimerViewModel by viewModels()
     private val stopwatchViewModel: StopwatchViewModel by viewModels()
 
@@ -24,6 +26,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MainScreen(
                 settingsViewModel,
+                alarmViewModel,
                 timerViewModel,
                 stopwatchViewModel
             )

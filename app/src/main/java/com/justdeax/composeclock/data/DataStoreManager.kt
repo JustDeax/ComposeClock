@@ -12,8 +12,15 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.justdeax.composeclock.stopwatch.StopwatchClickAction
 import com.justdeax.composeclock.util.SoundUtil
 import com.materialkolor.PaletteStyle
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.serialization.json.Json
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "preference")
 
@@ -41,8 +48,7 @@ class DataStoreManager(context: Context) {
 //    val arDismissStyle = 0
 //    val arSilenceAfter = 0
 //    val arSnoozeLength = 0
-//    val arGraduallyIncreaseVolume = 0
-//    val arVolume = 0
+    val arAlarmsJson = preference(stringPreferencesKey("AR_AJ"), EMPTY_LIST)
 
     //Timer (tm)
     val tmSoundUri = preference(stringPreferencesKey("TM_S"), SoundUtil.TIMER_EXPIRED)
@@ -71,6 +77,22 @@ class DataStoreManager(context: Context) {
 //    val wcAutoHomeClock = 0
 //    val wcHomeTimeZone = 0
 }
+
+fun <T> Flow<T>.defaultStateIn(scope: CoroutineScope, default: T): StateFlow<T> =
+    this.stateIn(scope, SharingStarted.WhileSubscribed(5000), default)
+
+inline fun <reified T> PreferenceItem<String>.flowOnIO(default: T) = this.flow
+    .map { json ->
+        if (json.isBlank() || json == EMPTY_LIST) {
+            default
+        } else {
+            runCatching { Json.decodeFromString<T>(json) }.getOrElse {
+                this.reset()
+                default
+            }
+        }
+    }
+    .flowOn(Dispatchers.IO)
 
 class PreferenceItem<T>(
     private val dataStore: DataStore<Preferences>,

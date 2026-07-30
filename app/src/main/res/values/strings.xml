@@ -8,7 +8,7 @@
 
     <string name="silent">Silent</string>
     <string name="system_default">System default</string>
-    <string name="custom">Custom…</string>
+    <string name="custom">Add custom…</string>
     <string name="unknown">Unknown</string>
 
     <!-- TimeF -->
@@ -101,6 +101,9 @@
     <string name="fri">Fri</string>
     <string name="sat">Sat</string>
     <string name="sun">Sun</string>
+    <string name="select_time">Select time</string>
+    <string name="not_scheduled">Not scheduled</string>
+    <string name="no_alarms">No alarms\n\nPress the add button to create new alarm</string>
 
     <!-- Timer Screen -->
     <string name="add_minute">Add minute</string>

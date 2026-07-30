@@ -153,7 +153,7 @@ fun SettingsScreenContent(
     var showAppThemeModeDialog by remember { mutableStateOf(false) }
     var showAppThemeColorDialog by remember { mutableStateOf(false) }
     var showAppThemePaletteStyleDialog by remember { mutableStateOf(false) }
-    var showAppStartPage by remember { mutableStateOf(false) }
+    var showAppStartPageDialog by remember { mutableStateOf(false) }
     var showTmSoundPickerDialog by remember { mutableStateOf(false) }
     var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
 
@@ -258,7 +258,7 @@ fun SettingsScreenContent(
     }
 
     val startPageAction = {
-        showAppStartPage = true
+        showAppStartPageDialog = true
     }
     ActivitySettingsRow(
         text = stringResource(R.string.start_page),
@@ -409,14 +409,14 @@ fun SettingsScreenContent(
         )
     }
 
-    if (showAppStartPage) {
+    if (showAppStartPageDialog) {
         StartPageDialog(
             isPortrait = isPortrait,
             currentIndex = appStartPage,
-            onDismiss = { showAppStartPage = false },
+            onDismiss = { showAppStartPageDialog = false },
             onConfirm = { i ->
                 settings.set(settings.appStartPage, i)
-                showAppStartPage = false
+                showAppStartPageDialog = false
             }
         )
     }
