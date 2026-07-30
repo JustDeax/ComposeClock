@@ -1,5 +1,6 @@
 package com.justdeax.composeclock.data
 
+import androidx.annotation.StringRes
 import com.justdeax.composeclock.R
 import com.materialkolor.PaletteStyle
 
@@ -10,7 +11,7 @@ const val STANDARD_COLOR_HEX = 0xFF00857A.toInt()
 const val DYNAMIC_COLOR_HEX = -1
 const val EMPTY_LIST = ""
 
-enum class AppThemeMode(val titleResource: Int) {
+enum class AppThemeMode(@StringRes val titleResource: Int) {
     System(R.string.system),
     Amoled(R.string.amoled),
     Dark(R.string.dark),
@@ -18,7 +19,7 @@ enum class AppThemeMode(val titleResource: Int) {
 }
 
 enum class AppThemePaletteStyle(
-    val titleResource: Int,
+    @StringRes val titleResource: Int,
     val paletteStyle: PaletteStyle
 ) {
     TonalSpot(
@@ -42,7 +43,7 @@ enum class AppThemePaletteStyle(
 val DEFAULT_PAGE = Page.Alarm
 
 enum class Page(
-    val titleResource: Int,
+    @StringRes val titleResource: Int,
     val idResource: Int
 ) {
     Alarm(

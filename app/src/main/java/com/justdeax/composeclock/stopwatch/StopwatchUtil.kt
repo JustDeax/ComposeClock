@@ -1,5 +1,6 @@
 package com.justdeax.composeclock.stopwatch
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.justdeax.composeclock.R
 import kotlinx.serialization.SerialName
@@ -15,7 +16,10 @@ enum class StopwatchAction {
     START_RESUME, PAUSE, RESET, ADD_LAP
 }
 
-enum class StopwatchClickAction(val titleResource: Int, val idResource: Int) {
+enum class StopwatchClickAction(
+    @StringRes val titleResource: Int,
+    val idResource: Int
+) {
     NONE(
         R.string.none,
         R.drawable.round_do_not_disturb_24

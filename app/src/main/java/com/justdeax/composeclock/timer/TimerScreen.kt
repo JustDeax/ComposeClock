@@ -12,6 +12,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -144,7 +145,7 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
         { timer.textNextField() }
     }
     val textChange = remember(timer) {
-        { savedTimer: SavedTimer -> timer.textChange(savedTimer.chars) }
+        { chars: CharArray -> timer.textChange(chars) }
     }
     val changePomodoroMode = remember(context) {
         {
@@ -200,7 +201,7 @@ fun TimerScreenContent(
     textAppend: (Char) -> Unit,
     textBackspace: () -> Unit,
     textNextField: () -> Unit,
-    textChange: (SavedTimer) -> Unit,
+    textChange: (CharArray) -> Unit,
     changePomodoroMode: () -> Unit
 ) {
     val timerText = remember(timerChars, elapsedTime, isStarted) {
@@ -218,11 +219,16 @@ fun TimerScreenContent(
                 if (isEnded) MaterialTheme.colorScheme.secondaryContainer
                 else MaterialTheme.colorScheme.surfaceContainer
         )
-        .clickable {
-            if (isEnded) reset(false)
-            else if (isRunning) pause()
-            else startResume()
-        }
+        .combinedClickable(
+            onClick = {
+                if (isEnded) reset(false)
+                else if (isRunning) pause()
+                else startResume()
+            },
+            onLongClick = {
+                textChange(TimerViewModel.DEFAULT_TIMER_CHARS.toCharArray())
+            }
+        )
 
     var showSavedTimersSheet by remember { mutableStateOf(false) }
 
@@ -329,7 +335,7 @@ fun TimerScreenContent(
             addSaved = addSaved,
             removeSaved = removeSaved,
             selectSaved = { timer ->
-                textChange(timer)
+                textChange(timer.chars)
                 startResume()
             },
             onDismissRequest = { showSavedTimersSheet = false }

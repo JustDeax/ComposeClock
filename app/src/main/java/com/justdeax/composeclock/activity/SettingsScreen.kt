@@ -536,7 +536,7 @@ fun SettingsDropdownMenu(
     settings: SettingsViewModel
 ) {
     var showTopAppBarMenu by remember { mutableStateOf(false) }
-    var showClearSettingsDialog by remember { mutableStateOf(false) }
+    var showResetSettingsDialog by remember { mutableStateOf(false) }
 
     ExpandDropdownMenu {
         showTopAppBarMenu = true
@@ -550,34 +550,34 @@ fun SettingsDropdownMenu(
             text = stringResource(R.string.reset),
             idResource = R.drawable.round_refresh_24
         ) {
-            showClearSettingsDialog = true
+            showResetSettingsDialog = true
             showTopAppBarMenu = false
         }
     }
 
-    if (showClearSettingsDialog) {
+    if (showResetSettingsDialog) {
         FloatingDialog(
             isPortrait = isPortrait,
             title = {
-                Text(stringResource(R.string.clear_all_settings))
+                Text(stringResource(R.string.reset_all_settings))
             },
             text = null,
             confirmButton = {
                 Button(onClick = {
                     settings.clearSettings()
-                    showClearSettingsDialog = false
+                    showResetSettingsDialog = false
                 }) {
-                    Text(stringResource(R.string.clear))
+                    Text(stringResource(R.string.reset))
                 }
             },
             dismissButton = {
                 OutlinedButton(onClick = {
-                    showClearSettingsDialog = false
+                    showResetSettingsDialog = false
                 }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
-            onDismissRequest = { showClearSettingsDialog = false }
+            onDismissRequest = { showResetSettingsDialog = false }
         )
     }
 }

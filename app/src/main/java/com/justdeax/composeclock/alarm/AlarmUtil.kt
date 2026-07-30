@@ -6,6 +6,7 @@ import android.icu.util.Calendar
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import androidx.annotation.StringRes
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.util.SoundUtil
 import kotlinx.coroutines.channels.awaitClose
@@ -71,6 +72,7 @@ fun Alarm.toLocalizedAlarmWords(context: Context): String {
     return "$words  ${this.name}"
 }
 
+@StringRes
 fun Weekday.toStringRes(): Int = when (this) {
     Weekday.MONDAY -> R.string.mon
     Weekday.TUESDAY -> R.string.tue
@@ -81,6 +83,7 @@ fun Weekday.toStringRes(): Int = when (this) {
     Weekday.SUNDAY -> R.string.sun
 }
 
+@StringRes
 fun getGreetingResource(): Int {
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     return when (hour) {

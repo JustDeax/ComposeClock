@@ -199,16 +199,16 @@ fun MainScreen(
         PermissionHandler()
     }
 
-    LaunchedEffect(Unit) {
-        delay(2000.milliseconds)
-        showMainTitle = false
-    }
     val view = LocalView.current
     DisposableEffect(appScreenAlwaysOn) {
         view.keepScreenOn = appScreenAlwaysOn
         onDispose {
             view.keepScreenOn = false
         }
+    }
+    LaunchedEffect(Unit) {
+        delay(2000.milliseconds)
+        showMainTitle = false
     }
 }
 

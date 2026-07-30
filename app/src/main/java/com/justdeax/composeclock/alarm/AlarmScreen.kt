@@ -59,19 +59,19 @@ import com.justdeax.composeclock.util.TimeF
 @Composable
 fun AlarmScreen(
     isPortrait: Boolean,
-    viewModel: AlarmViewModel,
+    alarm: AlarmViewModel,
 ) {
-    val alarms by viewModel.alarms.collectAsStateWithLifecycle()
-    val isVolumeLow by viewModel.isVolumeLow.collectAsStateWithLifecycle()
+    val alarms by alarm.alarms.collectAsStateWithLifecycle()
+    val isVolumeLow by alarm.isVolumeLow.collectAsStateWithLifecycle()
 
     AlarmScreenContent(
         isPortrait = isPortrait,
         alarms = alarms,
         isVolumeLow = isVolumeLow,
         is24Hour = 0,
-        add = viewModel::add,
-        update = viewModel::update,
-        remove = viewModel::remove
+        add = alarm::add,
+        update = alarm::update,
+        remove = alarm::remove
     )
 }
 

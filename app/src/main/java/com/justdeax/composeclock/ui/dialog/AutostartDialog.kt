@@ -30,7 +30,7 @@ fun AutostartDialog(
     isPortrait: Boolean,
     startStopwatch: () -> Unit
 ) {
-    var timeLeft by remember { mutableIntStateOf(3) }
+    var timeLeft by remember { mutableIntStateOf(5) }
     var isFinished by remember { mutableStateOf(false) }
 
     FloatingDialog(
