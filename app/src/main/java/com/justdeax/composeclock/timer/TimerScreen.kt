@@ -253,7 +253,7 @@ fun TimerScreenContent(
             NumberPad(
                 isPortrait = true,
                 isStarted = isStarted,
-                textAppend = { char -> textAppend(char) },
+                textAppend = textAppend,
                 textBackspace = textBackspace,
                 textNextField = textNextField
             )
@@ -308,7 +308,7 @@ fun TimerScreenContent(
             NumberPad(
                 isPortrait = false,
                 isStarted = isStarted,
-                textAppend = { char -> textAppend(char) },
+                textAppend = textAppend,
                 textBackspace = textBackspace,
                 textNextField = textNextField
             )
@@ -783,9 +783,7 @@ fun SavedTimersBottomSheet(
         val launchDismiss = {
             scope.launch { savedTimersBottomSheetState.hide() }
                 .invokeOnCompletion {
-                    if (!savedTimersBottomSheetState.isVisible) {
-                        onDismissRequest()
-                    }
+                    if (!savedTimersBottomSheetState.isVisible) onDismissRequest()
                 }
         }
 
@@ -869,8 +867,7 @@ fun SavedTimersBottomSheet(
                 val sizeAnimation by animateIntAsState(if (isOverTrash) 90 else 80)
                 AnimatedButton(
                     onClick = {
-                        if (!addSaved())
-                            launchDismiss()
+                        if (!addSaved()) launchDismiss()
                     },
                     modifier = Modifier
                         .padding(12.dp)

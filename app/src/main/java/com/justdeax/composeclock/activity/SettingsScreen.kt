@@ -108,7 +108,7 @@ fun SettingsScreen(
                     },
                     navigationIcon = {
                         FilledIconButton(
-                            onClick = { activity.finish() },
+                            onClick = activity::finish,
                             colors = IconButtonDefaults.filledIconButtonColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                                 contentColor = MaterialTheme.colorScheme.onSurface

@@ -109,8 +109,8 @@ fun MainScreen(
                                 appThemeMode = appThemeMode,
                                 appThemeColor = appThemeColor,
                                 appThemePaletteStyle = appThemePaletteStyle,
-                                swIsStarted = { stopwatch.isRunning.value },
-                                swAutostart = { stopwatch.startResume() },
+                                swIsStarted = stopwatch.isRunning::value,
+                                swAutostart = stopwatch::startResume,
                                 page = Page.entries[pagerState.currentPage],
                             )
                         }
@@ -173,9 +173,9 @@ fun MainScreen(
                             appThemeMode = appThemeMode,
                             appThemeColor = appThemeColor,
                             appThemePaletteStyle = appThemePaletteStyle,
-                            swIsStarted = { stopwatch.isRunning.value },
-                            swAutostart = { stopwatch.startResume() },
-                            page = Page.entries[pagerState.currentPage]
+                            swIsStarted = stopwatch.isRunning::value,
+                            swAutostart = stopwatch::startResume,
+                            page = Page.entries[pagerState.currentPage],
                         )
                     }
                     VerticalPager(
