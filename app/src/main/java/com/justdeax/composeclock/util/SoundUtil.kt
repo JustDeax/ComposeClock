@@ -1,6 +1,7 @@
 package com.justdeax.composeclock.util
 
 import android.content.Context
+import android.media.AudioManager
 import android.media.RingtoneManager
 import androidx.core.net.toUri
 import com.justdeax.composeclock.R
@@ -28,5 +29,15 @@ object SoundUtil {
                 context.getString(R.string.unknown)
             }
         }
+    }
+
+    fun checkAlarmVolumeIsLow(context: Context): Boolean {
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            ?: return false
+        val current = audioManager.getStreamVolume(AudioManager.STREAM_ALARM)
+        val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+        val currentRatio = current.toFloat() / max.toFloat()
+
+        return currentRatio < 0.25f
     }
 }

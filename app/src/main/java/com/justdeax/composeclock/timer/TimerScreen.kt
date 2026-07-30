@@ -324,7 +324,6 @@ fun TimerScreenContent(
 
     if (showSavedTimersSheet) {
         SavedTimersBottomSheet(
-            isPortrait = isPortrait,
             savedTimers = savedTimers,
             moveSaved = moveSaved,
             addSaved = addSaved,
@@ -731,7 +730,6 @@ fun NumberIconItem(
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun SavedTimersBottomSheet(
-    isPortrait: Boolean,
     savedTimers: List<SavedTimer>,
     moveSaved: (Int, Int) -> Unit,
     addSaved: () -> Boolean,
@@ -816,7 +814,7 @@ fun SavedTimersBottomSheet(
                 }
 
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(if (isPortrait) 2 else 4),
+                    columns = GridCells.Adaptive(150.dp),
                     state = state.gridState,
                     modifier = Modifier
                         .nestedScroll(nestedScrollConnection)

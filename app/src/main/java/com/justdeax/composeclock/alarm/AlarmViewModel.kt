@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
 import com.justdeax.composeclock.data.defaultStateIn
 import com.justdeax.composeclock.data.flowOnIO
+import com.justdeax.composeclock.util.SoundUtil
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -17,6 +19,9 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
     val alarms = dataStoreManager.arAlarmsJson
         .flowOnIO<List<Alarm>>(default = emptyList())
         .defaultStateIn(viewModelScope, emptyList())
+
+    val isVolumeLow: StateFlow<Boolean> = application.observeAlarmVolumeIsLow()
+        .defaultStateIn(viewModelScope, SoundUtil.checkAlarmVolumeIsLow(application))
 
     private fun updateAlarms(newList: List<Alarm>) {
         val newJson = Json.encodeToString(newList.sortedBy { it.timeInMinutes })

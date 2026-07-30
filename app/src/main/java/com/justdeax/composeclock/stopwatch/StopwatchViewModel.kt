@@ -12,14 +12,13 @@ import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
 import com.justdeax.composeclock.data.EMPTY_LIST
+import com.justdeax.composeclock.data.defaultStateIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -43,19 +42,19 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
 
     val isStarted = _serviceInstance.flatMapLatest { service ->
         service?.isStarted ?: flowOf(false)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    }.defaultStateIn(viewModelScope, false)
 
     val isRunning = _serviceInstance.flatMapLatest { service ->
         service?.isRunning ?: flowOf(false)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    }.defaultStateIn(viewModelScope, false)
 
     val elapsedTime = _serviceInstance.flatMapLatest { service ->
         service?.elapsedTime ?: flowOf(0L)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
+    }.defaultStateIn(viewModelScope, 0L)
 
     val laps = _serviceInstance.flatMapLatest { service ->
         service?.laps ?: flowOf(emptyList())
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    }.defaultStateIn(viewModelScope, emptyList())
 
     init {
         val intent = Intent(application, StopwatchService::class.java)

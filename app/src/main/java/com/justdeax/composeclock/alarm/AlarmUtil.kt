@@ -1,7 +1,16 @@
 package com.justdeax.composeclock.alarm
 
 import android.content.Context
+import android.database.ContentObserver
+import android.icu.util.Calendar
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.util.SoundUtil
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.util.UUID
@@ -70,4 +79,31 @@ fun Weekday.toStringRes(): Int = when (this) {
     Weekday.FRIDAY -> R.string.fri
     Weekday.SATURDAY -> R.string.sat
     Weekday.SUNDAY -> R.string.sun
+}
+
+fun getGreetingResource(): Int {
+    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    return when (hour) {
+        in 4..11 -> R.string.good_morning
+        in 12..16 -> R.string.good_afternoon
+        in 17..22 -> R.string.good_evening
+        else -> R.string.good_night
+    }
+}
+
+fun Context.observeAlarmVolumeIsLow(): Flow<Boolean> = callbackFlow {
+    val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            trySend(SoundUtil.checkAlarmVolumeIsLow(this@observeAlarmVolumeIsLow))
+        }
+    }
+    contentResolver.registerContentObserver(
+        Settings.System.CONTENT_URI,
+        true,
+        observer
+    )
+    trySend(SoundUtil.checkAlarmVolumeIsLow(this@observeAlarmVolumeIsLow))
+    awaitClose {
+        contentResolver.unregisterContentObserver(observer)
+    }
 }

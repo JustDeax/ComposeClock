@@ -2,6 +2,7 @@ package com.justdeax.composeclock.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -13,7 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun SettingsRow(
@@ -21,9 +24,7 @@ fun SettingsRow(
     content: @Composable RowScope.() -> Unit
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(),
+        modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Absolute.SpaceBetween,
         content = content
@@ -60,7 +61,7 @@ fun ActivitySettingsRow(
 }
 
 @Composable
-fun DialogSettingsRow(text: String, content: @Composable RowScope.() -> Unit) {
+fun DialogSettingsRow(title: String, text: String, content: @Composable RowScope.() -> Unit) {
     SettingsRow(
         Modifier.padding(
             start = 4.dp,
@@ -69,11 +70,19 @@ fun DialogSettingsRow(text: String, content: @Composable RowScope.() -> Unit) {
             bottom = 4.dp
         ),
         content = {
-            Text(
-                text = text,
-                modifier = Modifier.weight(1f),
-                softWrap = true
-            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    softWrap = true
+                )
+                Text(
+                    text = text,
+                    modifier = Modifier.padding(top = 4.dp),
+                    softWrap = true
+                )
+            }
             Spacer(Modifier.width(12.dp))
             content()
         }

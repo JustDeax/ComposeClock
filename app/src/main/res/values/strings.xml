@@ -30,8 +30,10 @@
 
     <!-- Permission -->
     <string name="permissions_required">Permissions required</string>
-    <string name="permissions_notification_required">Notifications are essential for alarms, timer, stopwatch to work correctly. Please grant this permission to continue using the app.</string>
-    <string name="permissions_alarm_required">Alarm and reminders are essential for alarms. Please grant this permission to continue using the app.</string>
+    <string name="permissions_notification">Notifications</string>
+    <string name="permissions_notification_required">Essential for alarms, timer, stopwatch to work correctly. Please grant this permission to continue using the app.</string>
+    <string name="permissions_alarm">Alarm and reminders</string>
+    <string name="permissions_alarm_required">Essential for alarms. Please grant this permission to continue using the app.</string>
     <string name="grant">Grant</string>
 
     <!-- Page -->
@@ -84,7 +86,7 @@
     <string name="app_palette_style">App palette style</string>"
     <string name="choose_app_palette_style">Select app palette style</string>
     <string name="tonal_spot">Tonal Spot</string>
-    <string name="expressive">Expressive</string>
+    <string name="expressive">Expressive 🆕</string>
     <string name="vibrant">Vibrant</string>
     <string name="monochrome">Monochrome</string>
 
@@ -94,6 +96,12 @@
     <string name="screen_always_on">Screen Always On</string>
 
     <!-- Alarm Screen -->
+    <string name="good_morning">Good morning</string>
+    <string name="good_afternoon">Good afternoon</string>
+    <string name="good_evening">Good evening</string>
+    <string name="good_night">Good night</string>
+    <string name="alarm_volume_is_low">Alarm volume is low</string>
+    <string name="open_settings">Open settings</string>
     <string name="mon">Mon</string>
     <string name="tue">Tue</string>
     <string name="wed">Wed</string>

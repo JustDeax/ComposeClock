@@ -18,11 +18,9 @@ import com.justdeax.composeclock.util.toLocalizedTimerWords
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -45,23 +43,23 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
     val isStarted = _serviceInstance.flatMapLatest { service ->
         service?.isStarted ?: flowOf(false)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    }.defaultStateIn(viewModelScope, false)
 
     val isRunning = _serviceInstance.flatMapLatest { service ->
         service?.isRunning ?: flowOf(false)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    }.defaultStateIn(viewModelScope, false)
 
     val elapsedTime = _serviceInstance.flatMapLatest { service ->
         service?.elapsedTime ?: flowOf(0L)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
+    }.defaultStateIn(viewModelScope, 0L)
 
     val isEnded = _serviceInstance.flatMapLatest { service ->
         service?.isEnded ?: flowOf(false)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    }.defaultStateIn(viewModelScope, false)
 
     val totalTime = _serviceInstance.flatMapLatest { service ->
         service?.totalTime ?: flowOf(0L)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
+    }.defaultStateIn(viewModelScope, 0L)
 
     init {
         val intent = Intent(application, TimerService::class.java)

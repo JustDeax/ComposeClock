@@ -1,5 +1,9 @@
 package com.justdeax.composeclock.alarm
 
+import android.content.Context
+import android.content.Intent
+import android.media.AudioManager
+import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -13,16 +17,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -40,10 +47,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.FloatingStandardDoubleActionButton
 import com.justdeax.composeclock.ui.ScreenPreview
+import com.justdeax.composeclock.ui.SettingsRow
 import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.ui.dialog.TimePickerDialog
 import com.justdeax.composeclock.util.TimeF
@@ -53,11 +62,13 @@ fun AlarmScreen(
     isPortrait: Boolean,
     viewModel: AlarmViewModel,
 ) {
-    val alarms by viewModel.alarms.collectAsState()
+    val alarms by viewModel.alarms.collectAsStateWithLifecycle()
+    val isVolumeLow by viewModel.isVolumeLow.collectAsStateWithLifecycle()
 
     AlarmScreenContent(
         isPortrait = isPortrait,
         alarms = alarms,
+        isVolumeLow = isVolumeLow,
         is24Hour = 0,
         add = viewModel::add,
         update = viewModel::update,
@@ -70,6 +81,7 @@ fun AlarmScreen(
 fun AlarmScreenContent(
     isPortrait: Boolean,
     alarms: List<Alarm>,
+    isVolumeLow: Boolean,
     is24Hour: Int,
     add: (Int) -> Unit,
     update: (Int, Alarm) -> Unit,
@@ -94,19 +106,6 @@ fun AlarmScreenContent(
                 else MaterialTheme.colorScheme.background
             )
     ) {
-        if (alarms.isEmpty()) {
-            Text(
-                text = stringResource(R.string.no_alarms),
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(24.dp),
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center,
-                softWrap = true,
-                style = MaterialTheme.typography.headlineMedium
-            )
-        }
-
         val inactiveBackground = MaterialTheme.colorScheme.surfaceContainer
         val inactiveColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
         val activeBackground = MaterialTheme.colorScheme.secondaryContainer
@@ -151,11 +150,90 @@ fun AlarmScreenContent(
             )
         }
 
+        if (alarms.isEmpty()) {
+            Text(
+                text = stringResource(R.string.no_alarms),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(24.dp),
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+                softWrap = true,
+                style = MaterialTheme.typography.headlineMedium
+            )
+        }
+
         LazyVerticalGrid(
-            columns = GridCells.Fixed(if (isPortrait) 1 else 2),
+            columns = GridCells.Adaptive(350.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp)),
+                    shape = RoundedCornerShape(24.dp),
+                    color = activeBackground
+                ) {
+                    Column {
+                        Text(
+                            text = stringResource(getGreetingResource()),
+                            style = activeWordsTextStyle,
+                            fontSize = 32.sp,
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .fillMaxWidth(),
+                            textAlign = TextAlign.Center
+                        )
+
+                        if (isVolumeLow) {
+                            SettingsRow(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(
+                                        start = 8.dp,
+                                        bottom = 8.dp,
+                                        end = 8.dp
+                                    ),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.alarm_volume_is_low),
+                                    modifier = Modifier.weight(1f),
+                                    softWrap = true,
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+                                Spacer(Modifier.width(12.dp))
+                                Button(
+                                    onClick = {
+                                        val audioManager =
+                                            context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+
+                                        val panelShown = runCatching {
+                                            audioManager?.adjustStreamVolume(
+                                                AudioManager.STREAM_ALARM,
+                                                AudioManager.ADJUST_SAME,
+                                                AudioManager.FLAG_SHOW_UI
+                                            )
+                                            true
+                                        }.getOrDefault(false)
+
+                                        if (!panelShown || audioManager == null) {
+                                            val intent =
+                                                Intent(Settings.ACTION_SOUND_SETTINGS).apply {
+                                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                                }
+                                            context.startActivity(intent)
+                                        }
+                                    }
+                                ) {
+                                    Text(stringResource(R.string.open_settings))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             itemsIndexed(alarms, key = { _, alarm -> alarm.id }) { index, alarm ->
                 Surface(
                     modifier = animateLazyItem()
@@ -245,7 +323,7 @@ fun AlarmScreenPreview() {
     val alarms = listOf(
         Alarm(
             enabled = true,
-            name = "Go to workout gjjfjg jj fdj jfj fj fdjfgjfd jgfjdjj jfgdj fjf djfdgfdj gfjfj jfjfjjfj jf j fjf j",
+            name = "Go to workout",
             timeInMinutes = 5 * 60,
             weekdays = setOf(
                 Weekday.MONDAY,
@@ -289,6 +367,7 @@ fun AlarmScreenPreview() {
         AlarmScreenContent(
             isPortrait = true,
             alarms = alarms,
+            isVolumeLow = true,
             is24Hour = 0,
             add = { _ -> },
             update = { _, _ -> },
