@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -24,6 +25,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -37,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -49,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
+import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.FloatingStandardDoubleActionButton
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.SettingsRow
@@ -291,15 +295,22 @@ fun AlarmScreenContent(
             }
         }
 
-        FloatingStandardDoubleActionButton(
+        AnimatedButton(
+            onClick = { showTimePickerDialog = true },
             modifier = Modifier
-                .padding(8.dp)
-                .align(Alignment.BottomEnd),
-            firstSize = 68.dp,
-            secondsSize = 64.dp,
-            firstAction = { showTimePickerDialog = true },
-            secondAction = {}
-        )
+                .padding(bottom = 8.dp, end = 8.dp)
+                .align(Alignment.BottomEnd)
+                .size(68.dp),
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            roundedCornerEnd = 100,
+            roundedCornerStart = 25
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.round_add_24),
+                contentDescription = stringResource(R.string.add)
+            )
+        }
     }
 
     if (showTimePickerDialog) {
