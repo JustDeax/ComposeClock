@@ -261,7 +261,7 @@ class TimerService : Service() {
         val standardSoundUri = Uri.Builder()
             .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
             .authority(packageName)
-            .appendPath(R.raw.test.toString())
+            .appendPath(R.raw.root_and_rise.toString())
             .build()
         val defaultSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)

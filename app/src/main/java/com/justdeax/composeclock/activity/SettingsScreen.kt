@@ -240,20 +240,22 @@ fun SettingsScreenContent(
         )
     }
 
-    val paletteStyleAction = {
-        showAppThemePaletteStyleDialog = true
-    }
-    ActivitySettingsRow(
-        text = stringResource(R.string.app_palette_style),
-        onClick = paletteStyleAction
-    ) {
-        ElevatedButton(onClick = paletteStyleAction) {
-            Text(
-                text = stringResource(
-                    AppThemePaletteStyle.entries[appThemePaletteStyle].titleResource
-                ),
-                style = MaterialTheme.typography.titleMedium
-            )
+    if (appThemeColor != -1) {
+        val paletteStyleAction = {
+            showAppThemePaletteStyleDialog = true
+        }
+        ActivitySettingsRow(
+            text = stringResource(R.string.app_palette_style),
+            onClick = paletteStyleAction
+        ) {
+            ElevatedButton(onClick = paletteStyleAction) {
+                Text(
+                    text = stringResource(
+                        AppThemePaletteStyle.entries[appThemePaletteStyle].titleResource
+                    ),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
         }
     }
 

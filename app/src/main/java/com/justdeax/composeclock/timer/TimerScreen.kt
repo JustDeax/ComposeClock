@@ -571,7 +571,9 @@ fun NumberPad(
     textNextField: () -> Unit
 ) {
     val localWindowInfo = LocalWindowInfo.current
-    val windowHeight = remember(localWindowInfo) { localWindowInfo.containerDpSize.height }
+    val windowHeight = remember(localWindowInfo.containerDpSize) {
+        localWindowInfo.containerDpSize.height
+    }
 
     val maxHeight = remember(windowHeight) {
         if (isPortrait) min(windowHeight.value.toInt() - 400, 380)

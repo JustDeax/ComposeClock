@@ -5,6 +5,7 @@ import android.content.Intent
 import android.media.AudioManager
 import android.provider.Settings
 import android.text.format.DateFormat
+import android.widget.Toast
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -83,14 +84,28 @@ fun AlarmScreen(
     val alarms by alarm.alarms.collectAsStateWithLifecycle()
     val isVolumeLow by alarm.isVolumeLow.collectAsStateWithLifecycle()
 
+    val context = LocalContext.current
+    val tempToastAction = {
+        Toast.makeText(context, "Alarm currently is not working", Toast.LENGTH_LONG).show()
+    }
+
     AlarmScreenContent(
         isPortrait = isPortrait,
         alarms = alarms,
         isVolumeLow = isVolumeLow,
         is24Hour = 1,
-        add = alarm::add,
-        update = alarm::update,
-        remove = alarm::remove
+        add = {
+            alarm.add(it)
+            tempToastAction()
+        },
+        update = { a, b ->
+            alarm.update(a, b)
+            tempToastAction()
+        },
+        remove = {
+            alarm.remove(it)
+            tempToastAction()
+        }
     )
 }
 
