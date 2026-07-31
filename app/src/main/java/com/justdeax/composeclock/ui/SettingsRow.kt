@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,7 +34,7 @@ fun SettingsRow(
 }
 
 @Composable
-fun ActivitySettingsRow(
+fun ScreenSettingsRow(
     text: String,
     onClick: () -> Unit,
     content: @Composable RowScope.() -> Unit
@@ -61,7 +63,11 @@ fun ActivitySettingsRow(
 }
 
 @Composable
-fun DialogSettingsRow(title: String, text: String, content: @Composable RowScope.() -> Unit) {
+fun DialogSettingsRow(
+    title: String,
+    text: String,
+    content: @Composable RowScope.() -> Unit
+) {
     SettingsRow(
         Modifier.padding(
             start = 4.dp,
@@ -83,6 +89,40 @@ fun DialogSettingsRow(title: String, text: String, content: @Composable RowScope
                     softWrap = true
                 )
             }
+            Spacer(Modifier.width(12.dp))
+            content()
+        }
+    )
+}
+
+@Composable
+fun SheetSettingsRow(
+    text: String,
+    idResource: Int,
+    onClick: () -> Unit,
+    content: @Composable RowScope.() -> Unit
+) {
+    SettingsRow(
+        modifier = Modifier
+            .clickable(onClick = onClick)
+            .padding(
+                start = 8.dp,
+                top = 8.dp,
+                end = 8.dp,
+                bottom = 8.dp
+            ),
+        content = {
+            Spacer(Modifier.width(12.dp))
+            Icon(
+                painter = painterResource(idResource),
+                contentDescription = text
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = text,
+                maxLines = 1,
+                style = MaterialTheme.typography.titleLarge
+            )
             Spacer(Modifier.width(12.dp))
             content()
         }

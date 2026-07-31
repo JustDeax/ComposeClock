@@ -56,13 +56,13 @@ import com.justdeax.composeclock.data.AppThemePaletteStyle
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.STANDARD_COLOR_HEX
 import com.justdeax.composeclock.data.SettingsViewModel
-import com.justdeax.composeclock.ui.ActivitySettingsRow
 import com.justdeax.composeclock.ui.AppTheme
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
 import com.justdeax.composeclock.ui.FloatingDropdownMenu
 import com.justdeax.composeclock.ui.FloatingDropdownMenuItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.FloatingSpacer
+import com.justdeax.composeclock.ui.ScreenSettingsRow
 import com.justdeax.composeclock.ui.SettingsTitle
 import com.justdeax.composeclock.ui.StopwatchClickActionIcon
 import com.justdeax.composeclock.ui.Typography
@@ -195,7 +195,7 @@ fun SettingsScreenContent(
                 }
             context.startActivity(intent)
         }
-        ActivitySettingsRow(
+        ScreenSettingsRow(
             text = stringResource(R.string.language),
             onClick = languageAction
         ) {
@@ -211,7 +211,7 @@ fun SettingsScreenContent(
     val themeAction = {
         showAppThemeModeDialog = true
     }
-    ActivitySettingsRow(
+    ScreenSettingsRow(
         text = stringResource(R.string.theme),
         onClick = themeAction
     ) {
@@ -226,7 +226,7 @@ fun SettingsScreenContent(
     val colorAction = {
         showAppThemeColorDialog = true
     }
-    ActivitySettingsRow(
+    ScreenSettingsRow(
         text = stringResource(R.string.app_color),
         onClick = colorAction
     ) {
@@ -244,7 +244,7 @@ fun SettingsScreenContent(
         val paletteStyleAction = {
             showAppThemePaletteStyleDialog = true
         }
-        ActivitySettingsRow(
+        ScreenSettingsRow(
             text = stringResource(R.string.app_palette_style),
             onClick = paletteStyleAction
         ) {
@@ -262,7 +262,7 @@ fun SettingsScreenContent(
     val startPageAction = {
         showAppStartPageDialog = true
     }
-    ActivitySettingsRow(
+    ScreenSettingsRow(
         text = stringResource(R.string.start_page),
         onClick = startPageAction
     ) {
@@ -277,7 +277,7 @@ fun SettingsScreenContent(
     val screenAlwaysOnAction = {
         settings.set(settings.appScreenAlwaysOn, !appScreenAlwaysOn)
     }
-    ActivitySettingsRow(
+    ScreenSettingsRow(
         text = stringResource(R.string.screen_always_on),
         onClick = screenAlwaysOnAction
     ) {
@@ -292,7 +292,7 @@ fun SettingsScreenContent(
     val soundAction = {
         showTmSoundPickerDialog = true
     }
-    ActivitySettingsRow(
+    ScreenSettingsRow(
         text = stringResource(R.string.sound),
         onClick = soundAction
     ) {
@@ -310,7 +310,7 @@ fun SettingsScreenContent(
             !tmGraduallyIncreaseVolume
         )
     }
-    ActivitySettingsRow(
+    ScreenSettingsRow(
         text = stringResource(R.string.gradually_increase_volume),
         onClick = graduallyIncreaseVolumeAction
     ) {
@@ -326,7 +326,7 @@ fun SettingsScreenContent(
             !tmVibrate
         )
     }
-    ActivitySettingsRow(
+    ScreenSettingsRow(
         text = stringResource(R.string.vibrate),
         onClick = vibrateAction
     ) {
@@ -344,7 +344,7 @@ fun SettingsScreenContent(
             !swNotificationMode
         )
     }
-    ActivitySettingsRow(
+    ScreenSettingsRow(
         text = stringResource(R.string.notification),
         onClick = notificationAction
     ) {
@@ -357,7 +357,7 @@ fun SettingsScreenContent(
     val timeClickAction = {
         showSwTimeClickActionDialog = true
     }
-    ActivitySettingsRow(
+    ScreenSettingsRow(
         text = stringResource(R.string.time_click_action),
         onClick = timeClickAction
     ) {
@@ -586,7 +586,7 @@ fun SettingsDropdownMenu(
 
 @Preview
 @Composable
-fun SettingsActivityPreview() {
+fun SettingsScreenPreview() {
     AppTheme(
         appThemeMode = 2,
         appThemeColor = STANDARD_COLOR_HEX,
@@ -635,7 +635,7 @@ fun SettingsActivityPreview() {
 
                         SettingsTitle(stringResource(R.string.general))
 
-                        ActivitySettingsRow(
+                        ScreenSettingsRow(
                             text = stringResource(R.string.theme),
                             onClick = {}
                         ) {

@@ -36,10 +36,12 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -71,6 +73,7 @@ import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.SettingsRow
+import com.justdeax.composeclock.ui.SheetSettingsRow
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.ui.dialog.TimePickerDialog
@@ -418,7 +421,8 @@ fun EditBottomSheet(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(bottom = (46 + 12 + 12).dp)
+                    .padding(bottom = (46 + 12 + 12).dp),
+                verticalArrangement = Arrangement.spacedBy(28.dp)
             ) {
                 val editTime = {
                     updateTime()
@@ -427,7 +431,6 @@ fun EditBottomSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 24.dp)
                         .clickable { editTime() },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -449,9 +452,7 @@ fun EditBottomSheet(
                     }
                 }
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 6.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Weekday.entries.forEach { weekday ->
@@ -506,9 +507,28 @@ fun EditBottomSheet(
                         }
                     }
                 }
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                ) {
+                    SheetSettingsRow(
+                        text = "Alarm name",
+                        idResource = R.drawable.round_label_24,
+                        onClick = {}
+                    ) {
+                        OutlinedTextField(
+                            value = alarm.name,
+                            onValueChange = { alarm = alarm.copy(name = it) },
+                            placeholder = { Text("Name") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(24.dp)
+                        )
+                    }
+                }
             }
 
-            Button(
+            FilledTonalButton(
                 onClick = {
                     remove(index)
                     launchDismiss()
@@ -593,7 +613,7 @@ fun AlarmScreenPreview() {
         AlarmScreenContent(
             isPortrait = true,
             alarms = alarms,
-            isVolumeLow = true,
+            isVolumeLow = false,
             add = { _ -> },
             update = { _, _ -> },
             remove = { _ -> }
