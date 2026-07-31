@@ -58,8 +58,8 @@ enum class Page(
         R.string.stopwatch,
         R.drawable.timer_24dp_e3e3e3_fill0_wght500_grad0_opsz24
     ),
-    WorldClock(
-        R.string.world_clock,
-        R.drawable.globe_24dp_e3e3e3_fill0_wght500_grad0_opsz24
-    )
+//    WorldClock(
+//        R.string.world_clock,
+//        R.drawable.globe_24dp_e3e3e3_fill0_wght500_grad0_opsz24
+//    )
 }

@@ -55,7 +55,6 @@ import com.justdeax.composeclock.ui.dialog.PermissionHandler
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
 import com.justdeax.composeclock.ui.dialog.TimeClickActionDialog
 import com.justdeax.composeclock.util.SoundUtil
-import com.justdeax.composeclock.worldclock.WorldClockScreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -225,7 +224,7 @@ fun MainScreenContent(
             Page.Alarm -> AlarmScreen(isPortrait, alarm)
             Page.Timer -> TimerScreen(isPortrait, timer)
             Page.Stopwatch -> StopwatchScreen(isPortrait, stopwatch)
-            Page.WorldClock -> WorldClockScreen()
+//            Page.WorldClock -> WorldClockScreen()
         }
     }
 }
@@ -393,9 +392,7 @@ fun MainDropdownMenu(
                 )
             }
 
-            Page.WorldClock -> {
-
-            }
+//            Page.WorldClock -> {}
         }
     }
 

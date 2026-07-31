@@ -42,7 +42,7 @@ fun AlarmScreenPreview() {
     ScreenPreview(
         isPortrait = true,
         title = stringResource(R.string.world_clock),
-        page = Page.WorldClock
+        page = Page.Alarm
     ) {
         WorldClockScreenContent(
 
