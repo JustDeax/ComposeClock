@@ -20,22 +20,16 @@ import java.util.UUID
 enum class Weekday {
     @SerialName("MONDAY")
     MONDAY,
-
     @SerialName("TUESDAY")
     TUESDAY,
-
     @SerialName("WEDNESDAY")
     WEDNESDAY,
-
     @SerialName("THURSDAY")
     THURSDAY,
-
     @SerialName("FRIDAY")
     FRIDAY,
-
     @SerialName("SATURDAY")
     SATURDAY,
-
     @SerialName("SUNDAY")
     SUNDAY
 }

@@ -15,6 +15,7 @@ import kotlinx.serialization.json.Json
 
 class AlarmViewModel(application: Application) : AndroidViewModel(application) {
     private val dataStoreManager = (application as App).dataStoreManager
+    private val alarmScheduler = AlarmScheduler(application)
 
     val alarms = dataStoreManager.arAlarmsJson
         .flowOnIO<List<Alarm>>(default = emptyList())
@@ -39,12 +40,14 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
             weekdays = emptySet()
         )
         currentList.add(alarm)
+        alarmScheduler.schedule(alarm)
         updateAlarms(currentList)
     }
 
     fun update(index: Int, alarm: Alarm) {
         val currentList = alarms.value.toMutableList()
         currentList[index] = alarm
+        alarmScheduler.schedule(alarm)
         updateAlarms(currentList)
     }
 
@@ -52,7 +55,8 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
         val currentList = alarms.value.toMutableList()
         if (index !in currentList.indices) return
 
-        currentList.removeAt(index)
+        val removed = currentList.removeAt(index)
+        alarmScheduler.cancel(removed)
         updateAlarms(currentList)
     }
 }

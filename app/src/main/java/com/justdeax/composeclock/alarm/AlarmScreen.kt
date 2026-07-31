@@ -5,14 +5,12 @@ import android.content.Intent
 import android.media.AudioManager
 import android.provider.Settings
 import android.text.format.DateFormat
-import android.widget.Toast
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,10 +41,15 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -88,27 +91,13 @@ fun AlarmScreen(
     val alarms by alarm.alarms.collectAsStateWithLifecycle()
     val isVolumeLow by alarm.isVolumeLow.collectAsStateWithLifecycle()
 
-    val context = LocalContext.current
-    val tempToastAction = {
-        Toast.makeText(context, "Alarm currently is not working", Toast.LENGTH_LONG).show()
-    }
-
     AlarmScreenContent(
         isPortrait = isPortrait,
         alarms = alarms,
         isVolumeLow = isVolumeLow,
-        add = {
-            alarm.add(it)
-            tempToastAction()
-        },
-        update = { a, b ->
-            alarm.update(a, b)
-            tempToastAction()
-        },
-        remove = {
-            alarm.remove(it)
-            tempToastAction()
-        }
+        add = alarm::add,
+        update = alarm::update,
+        remove = alarm::remove
     )
 }
 
@@ -202,9 +191,7 @@ fun AlarmScreenContent(
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp)),
+                    modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
                     color = activeBackground
                 ) {
@@ -267,60 +254,93 @@ fun AlarmScreenContent(
                 }
             }
             itemsIndexed(alarms, key = { _, alarm -> alarm.id }) { index, alarm ->
-                Surface(
-                    modifier = animateLazyItem()
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .combinedClickable(
-                            onClick = {
+                val dismissState = rememberSwipeToDismissBoxState(
+                    SwipeToDismissBoxValue.Settled,
+                    SwipeToDismissBoxDefaults.positionalThreshold
+                )
+
+                SwipeToDismissBox(
+                    state = dismissState,
+                    modifier = animateLazyItem(),
+                    backgroundContent = {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(MaterialTheme.colorScheme.errorContainer)
+                                .padding(horizontal = 20.dp),
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.round_do_not_disturb_24),
+                                contentDescription = null,
+                                modifier = Modifier.align(Alignment.CenterStart),
+                                tint = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            Icon(
+                                painter = painterResource(R.drawable.round_do_not_disturb_24),
+                                contentDescription = null,
+                                modifier = Modifier.align(Alignment.CenterEnd),
+                                tint = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                        }
+                    },
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(24.dp))
+                            .clickable {
                                 currentAlarmIndexEdit = index
                                 showEditBottomSheet = true
                             },
-                            onLongClick = { remove(index) }
-                        ),
-                    shape = RoundedCornerShape(24.dp),
-                    color =
-                        if (alarm.enable) activeBackground
-                        else inactiveBackground
-                ) {
-                    Box(Modifier.padding(16.dp)) {
-                        Column {
-                            Text(
-                                text = alarm.toLocalizedAlarmWords(context),
-                                style =
-                                    if (alarm.enable) activeWordsTextStyle
-                                    else inactiveWordsTextStyle,
-                                overflow = TextOverflow.Ellipsis,
-                                maxLines = 1
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                text = TimeF.toLocalizedMinutes(
-                                    alarm.timeInMinutes,
-                                    is24Hour
-                                ),
-                                style =
-                                    if (alarm.enable) activeTimeInMinutesTextStyle
-                                    else inactiveTimeInMinutesTextStyle,
-                                modifier = Modifier.clickable {
-                                    currentAlarmIndexTimePicker = index
-                                    showTimePickerDialog = true
-                                }
+                        shape = RoundedCornerShape(24.dp),
+                        color =
+                            if (alarm.enable) activeBackground
+                            else inactiveBackground
+                    ) {
+                        Box(Modifier.padding(16.dp)) {
+                            Column {
+                                Text(
+                                    text = alarm.toLocalizedAlarmWords(context),
+                                    style =
+                                        if (alarm.enable) activeWordsTextStyle
+                                        else inactiveWordsTextStyle,
+                                    overflow = TextOverflow.Ellipsis,
+                                    maxLines = 1
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = TimeF.toLocalizedMinutes(
+                                        alarm.timeInMinutes,
+                                        is24Hour
+                                    ),
+                                    style =
+                                        if (alarm.enable) activeTimeInMinutesTextStyle
+                                        else inactiveTimeInMinutesTextStyle,
+                                    modifier = Modifier.clickable {
+                                        currentAlarmIndexTimePicker = index
+                                        showTimePickerDialog = true
+                                    }
+                                )
+                            }
+                            Switch(
+                                checked = alarm.enable,
+                                onCheckedChange = {
+                                    update(
+                                        index,
+                                        alarm.copy(enable = it)
+                                    )
+                                },
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .align(Alignment.CenterEnd)
                             )
                         }
-                        Switch(
-                            checked = alarm.enable,
-                            onCheckedChange = {
-                                update(
-                                    index,
-                                    alarm.copy(enable = it)
-                                )
-                            },
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .align(Alignment.CenterEnd)
-                        )
                     }
+                }
+
+                LaunchedEffect(dismissState.currentValue) {
+                    if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) remove(index)
                 }
             }
         }
@@ -353,15 +373,15 @@ fun AlarmScreenContent(
             is24Hour = is24Hour,
             onDismiss = { showTimePickerDialog = false },
         ) { hour, minute ->
-            if (currentAlarmIndexTimePicker == -1) {
-                add(hour * 60 + minute)
-            } else {
+            if (currentAlarmIndexTimePicker in alarms.indices) {
                 update(
                     currentAlarmIndexTimePicker,
                     alarms[currentAlarmIndexTimePicker].copy(
                         timeInMinutes = hour * 60 + minute
                     )
                 )
+            } else {
+                add(hour * 60 + minute)
             }
             showTimePickerDialog = false
         }
@@ -425,6 +445,7 @@ fun EditBottomSheet(
                 verticalArrangement = Arrangement.spacedBy(28.dp)
             ) {
                 val editTime = {
+                    update(index, alarm)
                     updateTime()
                     launchDismiss()
                 }

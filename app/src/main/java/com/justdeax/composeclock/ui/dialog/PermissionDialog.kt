@@ -2,6 +2,7 @@ package com.justdeax.composeclock.ui.dialog
 
 import android.Manifest
 import android.app.AlarmManager
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -10,10 +11,9 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -46,7 +46,8 @@ fun PermissionDialog(
     notificationPermissionGranted: Boolean,
     notificationShouldShowRationale: Boolean,
     notificationOnRequestPermission: () -> Unit,
-    alarmPermissionGranted: Boolean
+    alarmPermissionGranted: Boolean,
+    fullScreenIntentPermissionGranted: Boolean,
 ) {
     val scrollState = rememberScrollState()
     val context = LocalContext.current
@@ -62,47 +63,72 @@ fun PermissionDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(scrollState)
+                    .verticalScroll(scrollState),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                DialogSettingsRow(
-                    title = stringResource(R.string.permissions_notification),
-                    text = stringResource(R.string.permissions_notification_required)
-                ) {
-                    Button(
-                        onClick = {
-                            if (notificationShouldShowRationale) {
-                                val intent =
-                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                        data = Uri.fromParts("package", context.packageName, null)
-                                    }
-                                context.startActivity(intent)
-                            } else {
-                                notificationOnRequestPermission()
-                            }
-                        },
-                        enabled = !notificationPermissionGranted
+                if (!notificationPermissionGranted) {
+                    DialogSettingsRow(
+                        title = stringResource(R.string.permissions_notification),
+                        text = stringResource(R.string.permissions_notification_required)
                     ) {
-                        Text(stringResource(R.string.grant))
+                        Button(
+                            onClick = {
+                                if (notificationShouldShowRationale) {
+                                    val intent =
+                                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                            data =
+                                                Uri.fromParts("package", context.packageName, null)
+                                        }
+                                    context.startActivity(intent)
+                                } else {
+                                    notificationOnRequestPermission()
+                                }
+                            }
+                        ) {
+                            Text(stringResource(R.string.grant))
+                        }
                     }
                 }
-                Spacer(Modifier.height(8.dp))
-                DialogSettingsRow(
-                    title = stringResource(R.string.permissions_alarm),
-                    text = stringResource(R.string.permissions_alarm_required)
-                ) {
-                    Button(
-                        onClick = {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                val intent =
-                                    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-                                        data = "package:${context.packageName}".toUri()
-                                    }
-                                context.startActivity(intent)
-                            }
-                        },
-                        enabled = !alarmPermissionGranted
+
+                if (!alarmPermissionGranted) {
+                    DialogSettingsRow(
+                        title = stringResource(R.string.permissions_alarm),
+                        text = stringResource(R.string.permissions_alarm_required)
                     ) {
-                        Text(stringResource(R.string.grant))
+                        Button(
+                            onClick = {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                    val intent =
+                                        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                                            data = "package:${context.packageName}".toUri()
+                                        }
+                                    context.startActivity(intent)
+                                }
+                            }
+                        ) {
+                            Text(stringResource(R.string.grant))
+                        }
+                    }
+                }
+
+                if (!fullScreenIntentPermissionGranted) {
+                    DialogSettingsRow(
+                        title = stringResource(R.string.permissions_full_screen_intent),
+                        text = stringResource(R.string.permissions_full_screen_intent_required)
+                    ) {
+                        Button(
+                            onClick = {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                                    val intent =
+                                        Intent("android.settings.MANAGE_FULL_SCREEN_INTENT").apply {
+                                            data = "package:${context.packageName}".toUri()
+                                        }
+                                    context.startActivity(intent)
+                                }
+                            }
+                        ) {
+                            Text(stringResource(R.string.grant))
+                        }
                     }
                 }
             }
@@ -120,7 +146,10 @@ fun PermissionDialog(
 fun PermissionHandler() {
     val context = LocalContext.current
 
-    if (canPostNotifications(context) && canScheduleExactAlarms(context)) return
+    if (canPostNotifications(context) &&
+        canScheduleExactAlarms(context) &&
+        canUseFullScreenIntent(context)
+    ) return
 
     var notificationPermissionGranted by remember {
         mutableStateOf(canPostNotifications(context))
@@ -141,12 +170,17 @@ fun PermissionHandler() {
         mutableStateOf(canScheduleExactAlarms(context))
     }
 
+    var fullScreenIntentPermissionGranted by remember {
+        mutableStateOf(canUseFullScreenIntent(context))
+    }
+
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 notificationPermissionGranted = canPostNotifications(context)
                 alarmPermissionGranted = canScheduleExactAlarms(context)
+                fullScreenIntentPermissionGranted = canUseFullScreenIntent(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -155,7 +189,7 @@ fun PermissionHandler() {
         }
     }
 
-    if (!notificationPermissionGranted || !alarmPermissionGranted) {
+    if (!notificationPermissionGranted || !alarmPermissionGranted || !fullScreenIntentPermissionGranted) {
         PermissionDialog(
             notificationPermissionGranted = notificationPermissionGranted,
             notificationShouldShowRationale = notificationShouldShowRationale,
@@ -164,7 +198,8 @@ fun PermissionHandler() {
                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             },
-            alarmPermissionGranted = alarmPermissionGranted
+            alarmPermissionGranted = alarmPermissionGranted,
+            fullScreenIntentPermissionGranted = fullScreenIntentPermissionGranted
         )
     }
 }
@@ -194,6 +229,16 @@ fun canScheduleExactAlarms(context: Context): Boolean {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         alarmManager.canScheduleExactAlarms()
+    } else {
+        true
+    }
+}
+
+fun canUseFullScreenIntent(context: Context): Boolean {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        val notificationManager =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.canUseFullScreenIntent()
     } else {
         true
     }

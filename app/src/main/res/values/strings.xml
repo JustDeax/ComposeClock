@@ -34,6 +34,8 @@
     <string name="permissions_notification_required">Essential for alarms, timer, stopwatch to work correctly. Please grant this permission to continue using the app.</string>
     <string name="permissions_alarm">Alarm and reminders</string>
     <string name="permissions_alarm_required">Essential for alarms. Please grant this permission to continue using the app.</string>
+    <string name="permissions_full_screen_intent">Full screen intents</string>
+    <string name="permissions_full_screen_intent_required">Essential for showing the alarm ringing screen over the lock screen. Please grant this permission to continue using the app.</string>
     <string name="grant">Grant</string>
 
     <!-- Page -->
