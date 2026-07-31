@@ -12,9 +12,8 @@ import com.justdeax.composeclock.R
 value class TimeF(val milliseconds: Long) {
     val seconds get() = (milliseconds / 1000 % 60).toInt()
     val minutes get() = (milliseconds / (1000 * 60) % 60).toInt()
-    val hours get() = (milliseconds / (1000 * 60 * 60) % 24).toInt()
+    val hours get() = (milliseconds / (1000 * 60 * 60)).toInt()
     val hundredths get() = ((milliseconds % 1000) / 10).toInt()
-
     val Int.pad get() = if (this < 10) "0$this" else this.toString()
 
     fun cutToHundredths() = hundredths.pad
