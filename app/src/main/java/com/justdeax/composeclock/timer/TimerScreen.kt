@@ -1,11 +1,12 @@
 package com.justdeax.composeclock.timer
 
 import android.widget.Toast
-import androidx.compose.animation.core.EaseOutQuad
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -602,7 +603,10 @@ fun NumberPad(
 
     val sizeAnimation by animateIntAsState(
         targetValue = if (isStarted) 0 else if (isPortrait) maxHeight else buttonWidth * 3,
-        animationSpec = tween(durationMillis = 300, easing = EaseOutQuad),
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioLowBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
     )
 
     val columnModifier =

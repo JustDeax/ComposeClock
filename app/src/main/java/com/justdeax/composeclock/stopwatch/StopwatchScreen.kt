@@ -2,8 +2,10 @@ package com.justdeax.composeclock.stopwatch
 
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.EaseOutQuad
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -322,7 +324,10 @@ fun LapPad(
 ) {
     val sizeAnimation by animateFloatAsState(
         targetValue = if (laps.isEmpty()) 0f else 1f,
-        animationSpec = tween(durationMillis = 300, easing = EaseOutQuad)
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioLowBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        )
     )
 
     LazyColumn(
