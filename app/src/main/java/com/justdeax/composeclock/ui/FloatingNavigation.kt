@@ -1,6 +1,11 @@
 package com.justdeax.composeclock.ui
 
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
@@ -79,15 +84,9 @@ fun RowScope.FloatingNavigationBarItem(
             .fillMaxHeight(),
         selected = isSelected,
         onClick = onClick,
-    ) {
-        Icon(
-            painter = painterResource(idResource),
-            contentDescription = title,
-            tint =
-                if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
-                else MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+        idResource = idResource,
+        title = title
+    )
 }
 
 @Composable
@@ -131,15 +130,9 @@ fun ColumnScope.FloatingNavigationRailItem(
             .fillMaxWidth(),
         selected = isSelected,
         onClick = onClick,
-    ) {
-        Icon(
-            painter = painterResource(idResource),
-            contentDescription = title,
-            tint =
-                if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
-                else MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+        idResource = idResource,
+        title = title
+    )
 }
 
 @Composable
@@ -168,7 +161,8 @@ fun FloatingBaseItem(
     modifier: Modifier = Modifier,
     selected: Boolean,
     onClick: () -> Unit,
-    icon: @Composable () -> Unit
+    @DrawableRes idResource: Int,
+    title: String
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -190,18 +184,26 @@ fun FloatingBaseItem(
             ) {
                 androidx.compose.animation.AnimatedVisibility(
                     visible = selected,
-                    enter =
-                        scaleIn(
-                            initialScale = 0f,
-                            transformOrigin = TransformOrigin.Center,
-                            animationSpec = tween(150)
-                        ),
-                    exit =
-                        scaleOut(
-                            targetScale = 0f,
-                            transformOrigin = TransformOrigin.Center,
-                            animationSpec = tween(150)
+                    enter = scaleIn(
+                        initialScale = 0.4f,
+                        transformOrigin = TransformOrigin.Center,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessLow
                         )
+                    ) + fadeIn(
+                        animationSpec = tween(durationMillis = 150)
+                    ),
+                    exit = scaleOut(
+                        targetScale = 0.6f,
+                        transformOrigin = TransformOrigin.Center,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        )
+                    ) + fadeOut(
+                        animationSpec = tween(durationMillis = 100)
+                    )
                 ) {
                     Box(
                         modifier = Modifier
@@ -214,7 +216,13 @@ fun FloatingBaseItem(
                     )
                 }
 
-                icon()
+                Icon(
+                    painter = painterResource(idResource),
+                    contentDescription = title,
+                    tint =
+                        if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

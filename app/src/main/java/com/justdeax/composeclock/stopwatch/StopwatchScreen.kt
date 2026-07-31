@@ -1,12 +1,9 @@
 package com.justdeax.composeclock.stopwatch
 
 import android.view.HapticFeedbackConstants
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.EaseOutQuad
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -51,6 +47,7 @@ import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.AnimatedMainButton
 import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.ScreenPreview
+import com.justdeax.composeclock.ui.animateBlink
 import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedStopwatchHours
@@ -216,20 +213,6 @@ fun StopwatchMainContent(
     val secondsText = remember(timeF) { timeF.toStopwatchSeconds() }
     val millisecondsText = remember(timeF) { timeF.cutToHundredths() }
 
-    val textBlinkAnimation = if (isPaused) {
-        val infiniteTransition = rememberInfiniteTransition()
-        infiniteTransition.animateFloat(
-            initialValue = 1f,
-            targetValue = 0.25f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(1000),
-                repeatMode = RepeatMode.Reverse
-            )
-        ).value
-    } else {
-        1f
-    }
-
     val monospaceStyle = remember {
         TextStyle(
             fontFamily = FontFamily.Monospace,
@@ -245,7 +228,7 @@ fun StopwatchMainContent(
             color = MaterialTheme.colorScheme.outline,
             modifier = Modifier
                 .padding(top = 8.dp)
-                .graphicsLayer(alpha = textBlinkAnimation)
+                .animateBlink(isPaused)
         )
     }
 
@@ -257,7 +240,7 @@ fun StopwatchMainContent(
                 end = if (isPortrait) 8.dp else 100.dp,
                 bottom = 8.dp
             )
-            .graphicsLayer(alpha = textBlinkAnimation)
+            .animateBlink(isPaused)
     ) {
         BoxWithConstraints(Modifier.weight(1f)) {
             val density = LocalDensity.current
@@ -296,7 +279,7 @@ fun StopwatchControlPad(
 ) {
     val additionalButtonSizeAnimation by animateIntAsState(
         targetValue = if (isStarted) 100 else 0,
-        animationSpec = tween(250)
+        animationSpec = tween(durationMillis = 250, easing = EaseOutQuad)
     )
 
     AnimatedButton(
@@ -339,7 +322,7 @@ fun LapPad(
 ) {
     val sizeAnimation by animateFloatAsState(
         targetValue = if (laps.isEmpty()) 0f else 1f,
-        animationSpec = tween(300)
+        animationSpec = tween(durationMillis = 300, easing = EaseOutQuad)
     )
 
     LazyColumn(

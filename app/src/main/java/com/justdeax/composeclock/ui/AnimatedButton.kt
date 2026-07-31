@@ -1,5 +1,6 @@
 package com.justdeax.composeclock.ui
 
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.PaddingValues
@@ -39,7 +40,10 @@ fun AnimatedButton(
     var isPressed by remember { mutableStateOf(false) }
     val roundedCornerAnimation by animateIntAsState(
         targetValue = if (isPressed) roundedCornerEnd else roundedCornerStart,
-        animationSpec = tween(200),
+        animationSpec = tween(
+            durationMillis = 200,
+            easing = FastOutSlowInEasing
+        ),
     )
 
     FilledTonalButton(
@@ -78,7 +82,10 @@ fun AnimatedMainButton(
 ) {
     val roundedCornerAnimation by animateIntAsState(
         targetValue = if (cornerState) 100 else 18,
-        animationSpec = tween(200)
+        animationSpec = tween(
+            durationMillis = 200,
+            easing = FastOutSlowInEasing
+        )
     )
 
     Button(

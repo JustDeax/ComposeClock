@@ -38,6 +38,6 @@ object SoundUtil {
         val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM)
         val currentRatio = current.toFloat() / max.toFloat()
 
-        return currentRatio < 0.25f
+        return currentRatio < 0.26f
     }
 }

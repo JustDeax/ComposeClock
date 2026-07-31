@@ -6,6 +6,7 @@ import android.media.AudioManager
 import android.provider.Settings
 import android.text.format.DateFormat
 import android.widget.Toast
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -93,7 +94,6 @@ fun AlarmScreen(
         isPortrait = isPortrait,
         alarms = alarms,
         isVolumeLow = isVolumeLow,
-        is24Hour = 1,
         add = {
             alarm.add(it)
             tempToastAction()
@@ -115,19 +115,12 @@ fun AlarmScreenContent(
     isPortrait: Boolean,
     alarms: List<Alarm>,
     isVolumeLow: Boolean,
-    is24Hour: Int,
     add: (Int) -> Unit,
     update: (Int, Alarm) -> Unit,
     remove: (Int) -> Unit
 ) {
     val context = LocalContext.current
-    val is24Hour = remember {
-        when (is24Hour) {
-            1 -> false
-            2 -> true
-            else -> DateFormat.is24HourFormat(context)
-        }
-    }
+    val is24Hour = remember(context) { DateFormat.is24HourFormat(context) }
 
     var showTimePickerDialog by remember { mutableStateOf(false) }
     var currentAlarmIndexTimePicker by remember { mutableIntStateOf(-1) }
@@ -466,7 +459,10 @@ fun EditBottomSheet(
 
                         val roundedCornerAnimation by animateIntAsState(
                             targetValue = if (selected) 100 else 20,
-                            animationSpec = tween(200),
+                            animationSpec = tween(
+                                durationMillis = 200,
+                                easing = FastOutSlowInEasing
+                            ),
                         )
 
                         Button(
@@ -598,7 +594,6 @@ fun AlarmScreenPreview() {
             isPortrait = true,
             alarms = alarms,
             isVolumeLow = true,
-            is24Hour = 0,
             add = { _ -> },
             update = { _, _ -> },
             remove = { _ -> }

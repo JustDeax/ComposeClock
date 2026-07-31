@@ -1,14 +1,11 @@
 package com.justdeax.composeclock.timer
 
 import android.widget.Toast
+import androidx.compose.animation.core.EaseOutQuad
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -82,13 +79,13 @@ import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.AnimatedMainButton
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.Typography
+import com.justdeax.composeclock.ui.animateBlink
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedTimerWords
 import kotlinx.coroutines.launch
 import org.burnoutcrew.reorderable.detectReorderAfterLongPress
 import org.burnoutcrew.reorderable.rememberReorderableLazyGridState
 import org.burnoutcrew.reorderable.reorderable
-import java.math.RoundingMode
 import kotlin.math.max
 import kotlin.math.min
 
@@ -359,29 +356,19 @@ fun TimerMainContent(
     val timerTextTotalTime = remember(totalTime) {
         TimeF(totalTime).toLocalizedTimerWords(context)
     }
-    val textBlinkAnimation = if (isStarted && !isRunning) {
-        val infiniteTransition = rememberInfiniteTransition()
-        infiniteTransition.animateFloat(
-            initialValue = 1f,
-            targetValue = 0.25f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(1000),
-                repeatMode = RepeatMode.Reverse
-            )
-        ).value
-    } else {
-        1f
-    }
     val spacerPositionAnimation by animateFloatAsState(
         targetValue = charIndex.toFloat(),
-        animationSpec = tween(200)
+        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
     )
+    val targetProgress = remember(isStarted, isPortrait, elapsedTime, totalTime) {
+        if (isStarted && isPortrait && totalTime > 0) {
+            (elapsedTime.toFloat() / totalTime).coerceIn(0f, 1f)
+        } else {
+            0f
+        }
+    }
     val circularProgressAnimation by animateFloatAsState(
-        targetValue =
-            if (isStarted && isPortrait) elapsedTime.toBigDecimal()
-                .divide(totalTime.toBigDecimal(), 2, RoundingMode.HALF_UP)
-                .toFloat()
-            else 0f,
+        targetValue = targetProgress,
         animationSpec = tween(
             durationMillis = 250,
             easing = LinearEasing
@@ -389,7 +376,10 @@ fun TimerMainContent(
     )
     val circularAlphaAnimation by animateFloatAsState(
         targetValue = if (isStarted && !isEnded) 1f else 0f,
-        animationSpec = tween(500)
+        animationSpec = tween(
+            durationMillis = 500,
+            easing = FastOutSlowInEasing
+        )
     )
 
     val monospaceStyle = remember {
@@ -439,7 +429,7 @@ fun TimerMainContent(
             )
         }
 
-        Column(Modifier.graphicsLayer { alpha = textBlinkAnimation }) {
+        Column(Modifier.animateBlink(isStarted && !isRunning)) {
             Text(
                 text = timerText,
                 color =
@@ -488,7 +478,10 @@ fun TimerControlPad(
 
     val playButtonAlphaAnimation by animateFloatAsState(
         targetValue = if (isEnded) 0f else 1f,
-        animationSpec = tween(500)
+        animationSpec = tween(
+            durationMillis = 500,
+            easing = FastOutSlowInEasing
+        ),
     )
 
     if (isStarted) {
@@ -609,7 +602,7 @@ fun NumberPad(
 
     val sizeAnimation by animateIntAsState(
         targetValue = if (isStarted) 0 else if (isPortrait) maxHeight else buttonWidth * 3,
-        animationSpec = keyframes { durationMillis = 300 },
+        animationSpec = tween(durationMillis = 300, easing = EaseOutQuad),
     )
 
     val columnModifier =

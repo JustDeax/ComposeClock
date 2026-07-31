@@ -6,13 +6,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.justdeax.composeclock.R
-import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.FloatingStandardDoubleActionButton
-import com.justdeax.composeclock.ui.ScreenPreview
 
 @Composable
 fun WorldClockScreen() {
@@ -34,18 +29,18 @@ fun WorldClockScreenContent() {
     }
 }
 
-@Preview(
-    showSystemUi = true
-)
-@Composable
-fun AlarmScreenPreview() {
-    ScreenPreview(
-        isPortrait = true,
-        title = stringResource(R.string.world_clock),
-        page = Page.Alarm
-    ) {
-        WorldClockScreenContent(
-
-        )
-    }
-}
+//@Preview(
+//    showSystemUi = true
+//)
+//@Composable
+//fun AlarmScreenPreview() {
+//    ScreenPreview(
+//        isPortrait = true,
+//        title = stringResource(R.string.world_clock),
+//        page = Page.WorldClock
+//    ) {
+//        WorldClockScreenContent(
+//
+//        )
+//    }
+//}
