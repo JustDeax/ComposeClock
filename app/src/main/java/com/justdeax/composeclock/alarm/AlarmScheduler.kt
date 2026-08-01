@@ -20,8 +20,8 @@ class AlarmScheduler(private val context: Context) {
 
         val triggerTime = calculateNextTriggerTime(alarm.timeInMinutes, alarm.weekdays)
         val intent = Intent(context, AlarmReceiver::class.java).apply {
-            action = ACTION_ALARM_RINGING
-            putExtra(ALARM_ID, alarm.id)
+            action = AlarmAction.RINGING.name
+            putExtra(AlarmAction.SET_ID.name, alarm.id)
         }
         val pendingIntent = PendingIntent.getBroadcast(
             context,
@@ -74,8 +74,8 @@ class AlarmScheduler(private val context: Context) {
         val triggerTime = System.currentTimeMillis() + minutes * 60 * 1000
 
         val intent = Intent(context, AlarmReceiver::class.java).apply {
-            action = ACTION_ALARM_RINGING
-            putExtra(ALARM_ID, alarmId)
+            action = AlarmAction.RINGING.name
+            putExtra(AlarmAction.SET_ID.name, alarmId)
         }
 
         val pendingIntent = PendingIntent.getBroadcast(
@@ -90,8 +90,6 @@ class AlarmScheduler(private val context: Context) {
             triggerTime,
             pendingIntent
         )
-        
-        Log.d("AlarmScheduler", "Snoozed alarm $alarmId for $minutes minutes")
     }
 
     private fun calculateNextTriggerTime(timeInMinutes: Int, weekdays: Set<Weekday>): Long {

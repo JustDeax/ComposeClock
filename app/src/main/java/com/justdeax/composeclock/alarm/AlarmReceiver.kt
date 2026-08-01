@@ -15,7 +15,7 @@ import kotlinx.serialization.json.Json
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val alarmId = intent.getStringExtra(ALARM_ID)
+        val alarmId = intent.getStringExtra(AlarmAction.SET_ID.name)
 
         if (
             intent.action == ACTION_BOOT_COMPLETED ||
@@ -23,12 +23,12 @@ class AlarmReceiver : BroadcastReceiver() {
         ) {
             rescheduleAllAlarms(context)
         } else if (
-            intent.action == ACTION_ALARM_RINGING &&
+            intent.action == AlarmAction.RINGING.name &&
             alarmId != null
         ) {
             val intent = Intent(context, AlarmService::class.java).apply {
-                action = ACTION_ALARM_RINGING
-                putExtra(ALARM_ID, alarmId)
+                action = AlarmAction.RINGING.name
+                putExtra(AlarmAction.SET_ID.name, alarmId)
             }
             ContextCompat.startForegroundService(context, intent)
             reschedulingAlarm(context, alarmId)

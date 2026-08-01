@@ -40,28 +40,85 @@ class AlarmService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val alarmId = intent?.getStringExtra(ALARM_ID) ?: return START_NOT_STICKY
+        val alarmId = intent?.getStringExtra(AlarmAction.SET_ID.name) ?: return START_NOT_STICKY
 
         when (intent.action) {
-            ACTION_ALARM_DISMISS -> {
+            AlarmAction.DISMISS.name -> {
                 stopSelf()
                 return START_NOT_STICKY
             }
 
-            ACTION_ALARM_SNOOZE -> {
+            AlarmAction.SNOOZE.name -> {
                 val alarmScheduler = AlarmScheduler(this)
                 alarmScheduler.snooze(alarmId)
                 stopSelf()
                 return START_NOT_STICKY
             }
 
-            ACTION_ALARM_RINGING -> {
+            AlarmAction.RINGING.name -> {
                 startRinging()
                 showNotification(alarmId)
             }
         }
 
         return START_REDELIVER_INTENT
+    }
+
+    private fun createPendingIntentActivity(alarmId: String) = PendingIntent.getActivity(
+        this,
+        REQUEST_CODE,
+        Intent(this, AlarmRingingActivity::class.java).also {
+            it.putExtra(AlarmAction.SET_ID.name, alarmId)
+            it.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        },
+        flags
+    )
+
+    private fun createPendingIntentService(code: Int, action: AlarmAction, alarmId: String) =
+        PendingIntent.getService(
+            this,
+            code,
+            Intent(this, AlarmService::class.java).also {
+                it.action = action.name
+                it.putExtra(AlarmAction.SET_ID.name, alarmId)
+            },
+            flags
+        )
+
+    private fun showNotification(alarmId: String) {
+        val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+
+        val channel = NotificationChannel(
+            NOTIF_CHANNEL_ID,
+            getString(R.string.ar_channel),
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            setSound(null, null)
+            enableVibration(false)
+        }
+        notificationManager.createNotificationChannel(channel)
+
+        val fullScreenIntent = createPendingIntentActivity(alarmId)
+        val dismissIntent =
+            createPendingIntentService(REQUEST_CODE + 1, AlarmAction.DISMISS, alarmId)
+        val snoozeIntent =
+            createPendingIntentService(REQUEST_CODE + 2, AlarmAction.SNOOZE, alarmId)
+
+        @SuppressLint("FullScreenIntentPolicy")
+        val notification = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle(getString(R.string.ar_notification))
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setFullScreenIntent(fullScreenIntent, true)
+            .setColorized(true)
+            .setAutoCancel(true)
+            .setOngoing(true)
+            .addAction(R.drawable.round_stop_24, getString(R.string.dismiss), dismissIntent)
+            .addAction(R.drawable.round_snooze_24, getString(R.string.snooze), snoozeIntent)
+            .build()
+
+        startForeground(NOTIF_ID, notification)
     }
 
     private fun startRinging() {
@@ -93,69 +150,6 @@ class AlarmService : Service() {
         ringingJob?.cancel()
         ringingJob = null
         soundPlayManager.stop()
-    }
-
-    private fun showNotification(alarmId: String) {
-        val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-
-        val channel = NotificationChannel(
-            NOTIF_CHANNEL_ID,
-            getString(R.string.ar_channel),
-            NotificationManager.IMPORTANCE_HIGH
-        ).apply {
-            setSound(null, null)
-            enableVibration(false)
-        }
-        notificationManager.createNotificationChannel(channel)
-
-        val fullScreenIntent = Intent(this, AlarmRingingActivity::class.java).apply {
-            putExtra(ALARM_ID, alarmId)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
-        val fullScreenPendingIntent = PendingIntent.getActivity(
-            this,
-            REQUEST_CODE,
-            fullScreenIntent,
-            flags
-        )
-
-        val snoozeIntent = Intent(this, AlarmService::class.java).apply {
-            action = ACTION_ALARM_SNOOZE
-            putExtra(ALARM_ID, alarmId)
-        }
-        val snoozePendingIntent = PendingIntent.getService(
-            this,
-            REQUEST_CODE + 1,
-            snoozeIntent,
-            flags
-        )
-
-        val dismissIntent = Intent(this, AlarmService::class.java).apply {
-            action = ACTION_ALARM_DISMISS
-            putExtra(ALARM_ID, alarmId)
-        }
-        val dismissPendingIntent = PendingIntent.getService(
-            this,
-            REQUEST_CODE + 2,
-            dismissIntent,
-            flags
-        )
-
-        @SuppressLint("FullScreenIntentPolicy")
-        val notification = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle(getString(R.string.ar_notification))
-            .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setFullScreenIntent(fullScreenPendingIntent, true)
-            .setColorized(true)
-            .setAutoCancel(true)
-            .setOngoing(true)
-            .addAction(R.drawable.round_snooze_24, getString(R.string.snooze), snoozePendingIntent)
-            .addAction(R.drawable.round_stop_24, getString(R.string.dismiss), dismissPendingIntent)
-            .build()
-
-        startForeground(NOTIF_ID, notification)
     }
 
     override fun onDestroy() {

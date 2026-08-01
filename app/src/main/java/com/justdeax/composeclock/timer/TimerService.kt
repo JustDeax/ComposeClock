@@ -104,7 +104,7 @@ class TimerService : Service() {
 
     private fun createPendingIntentActivity() = PendingIntent.getActivity(
         this,
-        REQUEST_CODE + 1,
+        REQUEST_CODE,
         Intent(this, MainActivity::class.java).also { it.action = Page.Timer.name },
         flags
     )
@@ -142,13 +142,13 @@ class TimerService : Service() {
 
         intentApp = createPendingIntentActivity()
         intentStartResume =
-            createPendingIntentService(REQUEST_CODE + 2, TimerAction.START_RESUME)
+            createPendingIntentService(REQUEST_CODE + 1, TimerAction.START_RESUME)
         intentPause =
-            createPendingIntentService(REQUEST_CODE + 3, TimerAction.PAUSE)
+            createPendingIntentService(REQUEST_CODE + 2, TimerAction.PAUSE)
         intentReset =
-            createPendingIntentService(REQUEST_CODE + 4, TimerAction.RESET)
+            createPendingIntentService(REQUEST_CODE + 3, TimerAction.RESET)
         intentAddMinute =
-            createPendingIntentService(REQUEST_CODE + 5, TimerAction.ADD_MINUTE)
+            createPendingIntentService(REQUEST_CODE + 4, TimerAction.ADD_MINUTE)
     }
 
     private fun getNotification(timeText: String): Notification {

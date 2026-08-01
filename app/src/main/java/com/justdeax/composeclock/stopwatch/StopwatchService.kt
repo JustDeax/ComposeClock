@@ -95,7 +95,7 @@ class StopwatchService : Service() {
 
     private fun createPendingIntentActivity() = PendingIntent.getActivity(
         this,
-        REQUEST_CODE + 1,
+        REQUEST_CODE,
         Intent(this, MainActivity::class.java).also { it.action = Page.Stopwatch.name },
         flags
     )
@@ -122,13 +122,13 @@ class StopwatchService : Service() {
 
         intentApp = createPendingIntentActivity()
         intentStartResume =
-            createPendingIntentService(REQUEST_CODE + 2, StopwatchAction.START_RESUME)
+            createPendingIntentService(REQUEST_CODE + 1, StopwatchAction.START_RESUME)
         intentPause =
-            createPendingIntentService(REQUEST_CODE + 3, StopwatchAction.PAUSE)
+            createPendingIntentService(REQUEST_CODE + 2, StopwatchAction.PAUSE)
         intentReset =
-            createPendingIntentService(REQUEST_CODE + 4, StopwatchAction.RESET)
+            createPendingIntentService(REQUEST_CODE + 3, StopwatchAction.RESET)
         intentAddLap =
-            createPendingIntentService(REQUEST_CODE + 5, StopwatchAction.ADD_LAP)
+            createPendingIntentService(REQUEST_CODE + 4, StopwatchAction.ADD_LAP)
     }
 
     private fun getNotification(timeText: String): Notification {

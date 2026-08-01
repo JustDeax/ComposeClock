@@ -24,7 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.justdeax.composeclock.R
-import com.justdeax.composeclock.alarm.ALARM_ID
+import com.justdeax.composeclock.alarm.AlarmAction
 import com.justdeax.composeclock.alarm.AlarmScheduler
 import com.justdeax.composeclock.alarm.AlarmService
 import com.justdeax.composeclock.data.AppThemeMode
@@ -36,7 +36,7 @@ class AlarmRingingActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val alarmId = intent.getStringExtra(ALARM_ID) ?: ""
+        val alarmId = intent.getStringExtra(AlarmAction.SET_ID.name) ?: ""
         val alarmScheduler = AlarmScheduler(this)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
