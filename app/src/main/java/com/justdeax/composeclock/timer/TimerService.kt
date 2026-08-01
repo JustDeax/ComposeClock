@@ -1,30 +1,21 @@
 package com.justdeax.composeclock.timer
 
-import android.animation.ValueAnimator
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.media.RingtoneManager
-import android.net.Uri
 import android.os.Binder
 import android.os.Build
 import android.os.IBinder
-import android.os.VibrationEffect
-import android.os.Vibrator
 import androidx.core.app.NotificationCompat
-import androidx.core.net.toUri
 import com.justdeax.composeclock.App
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.MainActivity
 import com.justdeax.composeclock.data.Page
-import com.justdeax.composeclock.util.SoundUtil
+import com.justdeax.composeclock.util.SoundPlayManager
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedTimerWords
 import kotlinx.coroutines.CoroutineScope
@@ -56,6 +47,7 @@ class TimerService : Service() {
     private lateinit var intentPause: PendingIntent
     private lateinit var intentReset: PendingIntent
     private lateinit var intentAddMinute: PendingIntent
+    private lateinit var soundPlayManager: SoundPlayManager
 
     private val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -64,9 +56,6 @@ class TimerService : Service() {
     private var onPauseTime = 0L
     private var startTimeStamp = 0L
     private var previousSecond = 0L
-    private var mediaPlayer: MediaPlayer? = null
-    private var volumeAnimator: ValueAnimator? = null
-    private var vibrator: Vibrator? = null
     private var ringingJob: Job? = null
 
     private val _isStarted = MutableStateFlow(false)
@@ -89,6 +78,7 @@ class TimerService : Service() {
     override fun onCreate() {
         super.onCreate()
         setupNotification()
+        soundPlayManager = SoundPlayManager(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -128,6 +118,7 @@ class TimerService : Service() {
 
     private fun setupNotification() {
         notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+
         val notificationChannel = NotificationChannel(
             NOTIFICATION_CHANNEL_ID,
             getString(R.string.tm_channel),
@@ -217,17 +208,6 @@ class TimerService : Service() {
         )
     }
 
-    private fun stopRinging() {
-        ringingJob?.cancel()
-        ringingJob = null
-        volumeAnimator?.cancel()
-        volumeAnimator = null
-        mediaPlayer?.stop()
-        mediaPlayer?.release()
-        mediaPlayer = null
-        vibrator?.cancel()
-    }
-
     private fun startRinging() {
         stopRinging()
 
@@ -243,88 +223,20 @@ class TimerService : Service() {
 
                 if (!isActive) return@launch
 
-                if (soundUri != SoundUtil.SILENT) startMediaPlayer(soundUri, gradually)
-                if (vibrate) startVibration()
+                soundPlayManager.start(
+                    soundUri,
+                    gradually,
+                    vibrate,
+                    R.raw.first_daylight
+                )
             }
         }
     }
 
-    private fun startMediaPlayer(soundUri: String, gradually: Boolean) {
-        val attributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ALARM)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
-        val standardSoundUri = Uri.Builder()
-            .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
-            .authority(packageName)
-            .appendPath(R.raw.root_and_rise.toString())
-            .build()
-        val defaultSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-            ?: standardSoundUri
-        val uri = when (soundUri) {
-            SoundUtil.TIMER_EXPIRED -> standardSoundUri
-            SoundUtil.TIMER_SYSTEM_DEFAULT -> defaultSoundUri
-            else -> soundUri.toUri()
-        }
-
-        if (!playUri(uri, attributes, gradually)) {
-            playUri(standardSoundUri, attributes, gradually)
-        }
-    }
-
-    private fun playUri(
-        uri: Uri,
-        attributes: AudioAttributes,
-        gradually: Boolean
-    ): Boolean {
-        var player: MediaPlayer? = null
-        return try {
-            val initialVolume = if (gradually) 0.15f else 1f
-
-            player = MediaPlayer().apply {
-                setAudioAttributes(attributes)
-                setDataSource(this@TimerService, uri)
-                isLooping = true
-                prepare()
-                setVolume(initialVolume, initialVolume)
-                start()
-            }
-            mediaPlayer = player
-            if (gradually) startVolumeAnimation(player, initialVolume)
-            true
-        } catch (e: Exception) {
-            e.printStackTrace()
-            player?.release()
-            if (mediaPlayer == player) mediaPlayer = null
-            false
-        }
-    }
-
-    private fun startVolumeAnimation(player: MediaPlayer, initialVolume: Float) {
-        volumeAnimator?.cancel()
-        volumeAnimator = ValueAnimator.ofFloat(initialVolume, 1f).apply {
-            duration = 20000L
-            addUpdateListener { animator ->
-                val value = animator.animatedValue as Float
-                try {
-                    if (mediaPlayer == player && player.isPlaying) {
-                        player.setVolume(value, value)
-                    } else {
-                        animator.cancel()
-                    }
-                } catch (_: Exception) {
-                    animator.cancel()
-                }
-            }
-            start()
-        }
-    }
-
-    private fun startVibration() {
-        val pattern = longArrayOf(0, 500, 250, 500)
-        val effect = VibrationEffect.createWaveform(pattern, 0)
-        vibrator?.vibrate(effect)
+    private fun stopRinging() {
+        ringingJob?.cancel()
+        ringingJob = null
+        soundPlayManager.stop()
     }
 
     private fun startTimerLoop() {
