@@ -103,6 +103,8 @@
     <string name="good_night">Good night</string>
     <string name="alarm_volume_is_low">Alarm volume is low</string>
     <string name="open_settings">Open settings</string>
+    <string name="alarm_ringing">Alarm ringing</string>
+    <string name="ar_channel">Alarm Channel</string>
     <string name="mon">Mon</string>
     <string name="tue">Tue</string>
     <string name="wed">Wed</string>

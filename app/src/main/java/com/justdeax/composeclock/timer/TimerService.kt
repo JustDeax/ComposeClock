@@ -268,7 +268,9 @@ class TimerService : Service() {
             else -> soundUri.toUri()
         }
 
-        if (!playUri(uri, attributes, gradually)) playUri(standardSoundUri, attributes, gradually)
+        if (!playUri(uri, attributes, gradually)) {
+            playUri(standardSoundUri, attributes, gradually)
+        }
     }
 
     private fun playUri(

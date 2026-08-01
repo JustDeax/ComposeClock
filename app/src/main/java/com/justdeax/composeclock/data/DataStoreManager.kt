@@ -45,10 +45,16 @@ class DataStoreManager(context: Context) {
     val appScreenAlwaysOn = preference(booleanPreferencesKey("SAO"), false)
 
     //Alarm (ar)
-//    val arDismissStyle = 0
-//    val arSilenceAfter = 0
-//    val arSnoozeLength = 0
+    val arGraduallyIncreaseVolume = preference(booleanPreferencesKey("AR_GIV"), false)
+    val arPreviousSoundUri = preference(stringPreferencesKey("AR_S"), SoundUtil.ALARM_RINGING)
+    val arPreviousVibrate = preference(booleanPreferencesKey("AR_V"), true)
     val arAlarmsJson = preference(stringPreferencesKey("AR_AJ"), EMPTY_LIST)
+
+//    val arDismissStyle
+//    val arSnoozeLength
+//    val arVolumeButtonAction
+//    val arStartWeekday
+    //ADD ALARM VOLUME IN THE SETTINGS
 
     //Timer (tm)
     val tmSoundUri = preference(stringPreferencesKey("TM_S"), SoundUtil.TIMER_EXPIRED)
@@ -59,8 +65,7 @@ class DataStoreManager(context: Context) {
     //Pomodoro Timer (pt)
 //    val ptWorkMinutes = preference(intPreferencesKey("PT_WM"), 30)
 //    val ptBreakMinutes = preference(intPreferencesKey("PT_BM"), 5)
-//    val ptLongBreakPeriod = preference(intPreferencesKey("PT_LBP"), 3)
-//    val ptLongBreakMinutes = preference(intPreferencesKey("PT_LBM"), 15)
+    //WITHOUT LONG BREAK TIME
 
     //Stopwatch (sw)
     val swNotificationMode = preference(booleanPreferencesKey("SW_NM"), true)
@@ -71,11 +76,6 @@ class DataStoreManager(context: Context) {
     val swStartTimeStamp = preference(longPreferencesKey("SW_STT"), 0L)
     val swIsRunning = preference(booleanPreferencesKey("SW_IR"), false)
     val swLapsJson = preference(stringPreferencesKey("SW_L"), EMPTY_LIST)
-
-    //World Clock (wc)
-//    val wcStyle = 0
-//    val wcAutoHomeClock = 0
-//    val wcHomeTimeZone = 0
 }
 
 fun <T> Flow<T>.defaultStateIn(scope: CoroutineScope, default: T): StateFlow<T> =
