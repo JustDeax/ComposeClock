@@ -36,7 +36,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.justdeax.composeclock.R
-import com.justdeax.composeclock.data.DYNAMIC_COLOR_HEX
+import com.justdeax.composeclock.data.AppThemeColor
 import com.justdeax.composeclock.ui.StandardColor
 import com.justdeax.composeclock.ui.Typography
 
@@ -69,7 +69,7 @@ fun ColorPickerDialog(
         add(
             Triple(
                 stringResource(R.string.standard_color),
-                StandardColor.toArgb(),
+                AppThemeColor.STANDARD_HEX,
                 StandardColor
             )
         )
@@ -77,7 +77,7 @@ fun ColorPickerDialog(
             add(
                 Triple(
                     stringResource(R.string.dynamic_color),
-                    DYNAMIC_COLOR_HEX,
+                    AppThemeColor.DYNAMIC_HEX,
                     rememberAnimatedRainbowColor()
                 )
             )

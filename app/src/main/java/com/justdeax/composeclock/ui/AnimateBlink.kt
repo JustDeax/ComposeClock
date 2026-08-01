@@ -22,8 +22,7 @@ fun Modifier.animateBlink(enabled: Boolean = true): Modifier {
         animationSpec = infiniteRepeatable(
             animation = tween(1000, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
-        ),
-        label = "BlinkAlpha"
+        )
     )
 
     return this.graphicsLayer {

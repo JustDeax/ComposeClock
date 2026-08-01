@@ -51,10 +51,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.BuildConfig
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.data.AppThemeColor
 import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.AppThemePaletteStyle
 import com.justdeax.composeclock.data.Page
-import com.justdeax.composeclock.data.STANDARD_COLOR_HEX
 import com.justdeax.composeclock.data.SettingsViewModel
 import com.justdeax.composeclock.ui.AppTheme
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
@@ -588,8 +588,8 @@ fun SettingsDropdownMenu(
 @Composable
 fun SettingsScreenPreview() {
     AppTheme(
-        appThemeMode = 2,
-        appThemeColor = STANDARD_COLOR_HEX,
+        appThemeMode = AppThemeMode.Dark.ordinal,
+        appThemeColor = AppThemeColor.STANDARD_HEX,
         appThemePaletteStyle = PaletteStyle.TonalSpot.ordinal
     ) {
         Scaffold(

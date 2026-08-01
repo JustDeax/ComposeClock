@@ -17,15 +17,9 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val alarmId = intent.getStringExtra(AlarmAction.SET_ID.name)
 
-        if (
-            intent.action == ACTION_BOOT_COMPLETED ||
-            intent.action == ACTION_LOCKED_BOOT_COMPLETED
-        ) {
+        if (intent.action == ACTION_BOOT_COMPLETED || intent.action == ACTION_LOCKED_BOOT_COMPLETED) {
             rescheduleAllAlarms(context)
-        } else if (
-            intent.action == AlarmAction.RINGING.name &&
-            alarmId != null
-        ) {
+        } else if (intent.action == AlarmAction.RINGING.name && alarmId != null) {
             val intent = Intent(context, AlarmService::class.java).apply {
                 action = AlarmAction.RINGING.name
                 putExtra(AlarmAction.SET_ID.name, alarmId)

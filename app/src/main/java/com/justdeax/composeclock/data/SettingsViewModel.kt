@@ -48,7 +48,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     var initialThemeMode = mutableIntStateOf(AppThemeMode.System.ordinal)
         private set
 
-    var initialThemeColor = mutableIntStateOf(DYNAMIC_COLOR_HEX)
+    var initialThemeColor = mutableIntStateOf(AppThemeColor.STANDARD_HEX)
         private set
 
     var initialThemePaletteStyle = mutableIntStateOf(PaletteStyle.TonalSpot.ordinal)

@@ -15,13 +15,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
+import com.justdeax.composeclock.data.AppThemeColor
 import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.AppThemePaletteStyle
-import com.justdeax.composeclock.data.DYNAMIC_COLOR_HEX
-import com.justdeax.composeclock.data.STANDARD_COLOR_HEX
 import com.materialkolor.dynamicColorScheme
 
-val StandardColor = Color(STANDARD_COLOR_HEX)
+val StandardColor = Color(AppThemeColor.STANDARD_HEX)
 
 val Typography = Typography(
     bodyLarge = TextStyle(
@@ -59,7 +58,7 @@ fun AppTheme(
     val colorScheme =
         remember(appThemeMode, appThemeColor, appThemePaletteStyle, context, isDarkTheme) {
             val scheme =
-                if (appThemeColor == DYNAMIC_COLOR_HEX && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (appThemeColor == AppThemeColor.DYNAMIC_HEX && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     if (isDarkTheme) dynamicDarkColorScheme(context)
                     else dynamicLightColorScheme(context)
                 } else {

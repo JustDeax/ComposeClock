@@ -39,20 +39,21 @@ class DataStoreManager(context: Context) {
     val preferences: Flow<Preferences> = dataStore.data
 
     val appThemeMode = preference(intPreferencesKey("TM"), AppThemeMode.System.ordinal)
-    val appThemeColor = preference(intPreferencesKey("ATC"), STANDARD_COLOR_HEX)
+    val appThemeColor = preference(intPreferencesKey("ATC"), AppThemeColor.STANDARD_HEX)
     val appThemePaletteStyle = preference(intPreferencesKey("ATPS"), PaletteStyle.TonalSpot.ordinal)
     val appStartPage = preference(intPreferencesKey("FP"), DEFAULT_PAGE.ordinal)
     val appScreenAlwaysOn = preference(booleanPreferencesKey("SAO"), false)
 
     //Alarm (ar)
     val arGraduallyIncreaseVolume = preference(booleanPreferencesKey("AR_GIV"), false)
-    val arSnoozeLength = preference(intPreferencesKey("AR_SL"), 10)
-    val arPreviousSoundUri = preference(stringPreferencesKey("AR_S"), SoundUtil.ALARM_RINGING)
-    val arPreviousVibrate = preference(booleanPreferencesKey("AR_V"), true)
-    val arAlarmsJson = preference(stringPreferencesKey("AR_AJ"), EMPTY_LIST)
+
+    //    val arSnoozeLength = preference(intPreferencesKey("AR_SL"), 10)
 //    val arDismissStyle
 //    val arVolumeButtonAction
 //    val arStartWeekday
+    val arPreviousSoundUri = preference(stringPreferencesKey("AR_S"), SoundUtil.ALARM_RINGING)
+    val arPreviousVibrate = preference(booleanPreferencesKey("AR_V"), true)
+    val arAlarmsJson = preference(stringPreferencesKey("AR_AJ"), EMPTY_LIST)
     //ADD ALARM VOLUME IN THE SETTINGS
 
     //Timer (tm)

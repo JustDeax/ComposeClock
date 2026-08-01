@@ -27,18 +27,35 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.alarm.AlarmAction
 import com.justdeax.composeclock.alarm.AlarmScheduler
 import com.justdeax.composeclock.alarm.AlarmService
+import com.justdeax.composeclock.data.AppThemeColor
 import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.AppThemePaletteStyle
-import com.justdeax.composeclock.data.DYNAMIC_COLOR_HEX
 import com.justdeax.composeclock.ui.AppTheme
 
 class AlarmRingingActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         val alarmId = intent.getStringExtra(AlarmAction.SET_ID.name) ?: ""
         val alarmScheduler = AlarmScheduler(this)
 
+        turnScreenOn()
+        enableEdgeToEdge()
+        setContent {
+            AlarmRingingScreen(
+                onDismiss = {
+                    stopService(Intent(this, AlarmService::class.java))
+                    finish()
+                },
+                onSnooze = {
+                    if (alarmId.isNotEmpty()) alarmScheduler.snooze(alarmId)
+                    stopService(Intent(this, AlarmService::class.java))
+                    finish()
+                }
+            )
+        }
+    }
+
+    fun turnScreenOn() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
@@ -50,33 +67,27 @@ class AlarmRingingActivity : ComponentActivity() {
                         WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
             )
         }
+    }
+}
 
-        enableEdgeToEdge()
-        setContent {
-            AppTheme(
-                appThemeMode = AppThemeMode.System.ordinal,
-                appThemeColor = DYNAMIC_COLOR_HEX,
-                appThemePaletteStyle = AppThemePaletteStyle.TonalSpot.ordinal
-            ) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    AlarmRingingContent(
-                        onDismiss = {
-                            stopService(Intent(this, AlarmService::class.java))
-                            finish()
-                        },
-                        onSnooze = {
-                            if (alarmId.isNotEmpty()) {
-                                alarmScheduler.snooze(alarmId)
-                            }
-                            stopService(Intent(this, AlarmService::class.java))
-                            finish()
-                        }
-                    )
-                }
-            }
+@Composable
+fun AlarmRingingScreen(
+    onDismiss: () -> Unit,
+    onSnooze: () -> Unit
+) {
+    AppTheme(
+        appThemeMode = AppThemeMode.System.ordinal,
+        appThemeColor = AppThemeColor.DYNAMIC_HEX,
+        appThemePaletteStyle = AppThemePaletteStyle.TonalSpot.ordinal
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            AlarmRingingContent(
+                onDismiss = onDismiss,
+                onSnooze = onSnooze
+            )
         }
     }
 }
