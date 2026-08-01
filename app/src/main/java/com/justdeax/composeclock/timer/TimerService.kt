@@ -15,6 +15,7 @@ import com.justdeax.composeclock.App
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.MainActivity
 import com.justdeax.composeclock.data.Page
+import com.justdeax.composeclock.util.ServiceId
 import com.justdeax.composeclock.util.SoundPlayManager
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedTimerWords
@@ -103,7 +104,7 @@ class TimerService : Service() {
 
     private fun createPendingIntentActivity() = PendingIntent.getActivity(
         this,
-        NOTIFICATION_REQUEST_CODE + 1,
+        REQUEST_CODE + 1,
         Intent(this, MainActivity::class.java).also { it.action = Page.Timer.name },
         flags
     )
@@ -120,7 +121,7 @@ class TimerService : Service() {
         notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
 
         val notificationChannel = NotificationChannel(
-            NOTIFICATION_CHANNEL_ID,
+            NOTIF_CHANNEL_ID,
             getString(R.string.tm_channel),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
@@ -130,7 +131,7 @@ class TimerService : Service() {
         notificationManager.createNotificationChannel(notificationChannel)
 
         val notificationEndedChannel = NotificationChannel(
-            NOTIFICATION_FINISH_CHANNEL_ID,
+            NOTIF_FINISH_CHANNEL_ID,
             getString(R.string.tm_finish_channel),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
@@ -141,17 +142,17 @@ class TimerService : Service() {
 
         intentApp = createPendingIntentActivity()
         intentStartResume =
-            createPendingIntentService(NOTIFICATION_REQUEST_CODE + 2, TimerAction.START_RESUME)
+            createPendingIntentService(REQUEST_CODE + 2, TimerAction.START_RESUME)
         intentPause =
-            createPendingIntentService(NOTIFICATION_REQUEST_CODE + 3, TimerAction.PAUSE)
+            createPendingIntentService(REQUEST_CODE + 3, TimerAction.PAUSE)
         intentReset =
-            createPendingIntentService(NOTIFICATION_REQUEST_CODE + 4, TimerAction.RESET)
+            createPendingIntentService(REQUEST_CODE + 4, TimerAction.RESET)
         intentAddMinute =
-            createPendingIntentService(NOTIFICATION_REQUEST_CODE + 5, TimerAction.ADD_MINUTE)
+            createPendingIntentService(REQUEST_CODE + 5, TimerAction.ADD_MINUTE)
     }
 
     private fun getNotification(timeText: String): Notification {
-        val builder = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
             .setAutoCancel(false)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentIntent(intentApp)
@@ -181,7 +182,7 @@ class TimerService : Service() {
     }
 
     private fun getEndedNotification(timeText: String): Notification {
-        val builder = NotificationCompat.Builder(this, NOTIFICATION_FINISH_CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, NOTIF_FINISH_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(
                 getString(
@@ -202,7 +203,7 @@ class TimerService : Service() {
 
     private fun updateNotification(timeText: String) {
         notificationManager.notify(
-            NOTIFICATION_ID,
+            NOTIF_ID,
             if (_isEnded.value) getEndedNotification(timeText)
             else getNotification(timeText)
         )
@@ -279,12 +280,12 @@ class TimerService : Service() {
         val notification = getNotification(timeText)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
-                NOTIFICATION_ID,
+                NOTIF_ID,
                 notification,
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             )
         } else {
-            startForeground(NOTIFICATION_ID, notification)
+            startForeground(NOTIF_ID, notification)
         }
     }
 
@@ -329,9 +330,9 @@ class TimerService : Service() {
     }
 
     companion object {
-        private const val NOTIFICATION_CHANNEL_ID = "timer_service_channel"
-        private const val NOTIFICATION_FINISH_CHANNEL_ID = "timer_finish_channel"
-        private const val NOTIFICATION_ID = 67
-        private const val NOTIFICATION_REQUEST_CODE = 764
+        private const val NOTIF_CHANNEL_ID = ServiceId.TIMER_NOTIF_CHANNEL_ID
+        private const val NOTIF_FINISH_CHANNEL_ID = ServiceId.TIMER_FINISH_CHANNEL_ID
+        private const val NOTIF_ID = ServiceId.TIMER_NOTIF_ID
+        private const val REQUEST_CODE = ServiceId.TIMER_REQUEST_CODE
     }
 }

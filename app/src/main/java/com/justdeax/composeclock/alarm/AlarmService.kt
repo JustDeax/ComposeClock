@@ -11,6 +11,7 @@ import androidx.core.app.NotificationCompat
 import com.justdeax.composeclock.App
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.AlarmRingingActivity
+import com.justdeax.composeclock.util.ServiceId
 import com.justdeax.composeclock.util.SoundPlayManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +25,7 @@ import kotlinx.coroutines.launch
 class AlarmService : Service() {
     private lateinit var soundPlayManager: SoundPlayManager
 
+    private val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     private var ringingJob: Job? = null
@@ -81,7 +83,7 @@ class AlarmService : Service() {
         val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
 
         val channel = NotificationChannel(
-            NOTIFICATION_CHANNEL_ID,
+            NOTIF_CHANNEL_ID,
             getString(R.string.ar_channel),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
@@ -92,28 +94,26 @@ class AlarmService : Service() {
 
         val fullScreenIntent = Intent(this, AlarmRingingActivity::class.java).apply {
             putExtra(ALARM_ID, alarmId)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            flags
         }
-
         val fullScreenPendingIntent = PendingIntent.getActivity(
             this,
-            NOTIFICATION_REQUEST_CODE,
+            REQUEST_CODE,
             fullScreenIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            flags
         )
 
         @SuppressLint("FullScreenIntentPolicy")
-        val notification = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
+        val notification = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("Alarm")
-            .setContentText("Wake up!")
+            .setContentTitle(getString(R.string.ar_notification))
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setFullScreenIntent(fullScreenPendingIntent, true)
             .setOngoing(true)
             .build()
 
-        startForeground(NOTIFICATION_ID, notification)
+        startForeground(NOTIF_ID, notification)
     }
 
     override fun onDestroy() {
@@ -123,8 +123,8 @@ class AlarmService : Service() {
     }
 
     companion object {
-        private const val NOTIFICATION_CHANNEL_ID = "alarm_service_channel"
-        private const val NOTIFICATION_ID = 4267
-        private const val NOTIFICATION_REQUEST_CODE = 879
+        private const val NOTIF_CHANNEL_ID = ServiceId.ALARM_NOTIF_CHANNEL_ID
+        private const val NOTIF_ID = ServiceId.ALARM_NOTIF_ID
+        private const val REQUEST_CODE = ServiceId.ALARM_REQUEST_CODE
     }
 }

@@ -6,6 +6,10 @@
     <string name="apply">Apply</string>
     <string name="cancel">Cancel</string>
 
+    <!-- Sound -->
+    <string name="sound">Sound</string>
+    <string name="sound_value">Sound: %s</string>
+
     <string name="silent">Silent</string>
     <string name="system_default">System default</string>
     <string name="custom">Add custom…</string>
@@ -96,6 +100,10 @@
 
     <string name="screen_always_on">Screen Always On</string>
 
+    <string name="gradually_increase_volume">Gradually increase volume</string>
+
+    <string name="vibrate">Vibrate</string>
+
     <!-- Alarm Screen -->
     <string name="good_morning">Good morning</string>
     <string name="good_afternoon">Good afternoon</string>
@@ -103,8 +111,8 @@
     <string name="good_night">Good night</string>
     <string name="alarm_volume_is_low">Alarm volume is low</string>
     <string name="open_settings">Open settings</string>
-    <string name="alarm_ringing">Alarm ringing</string>
-    <string name="ar_channel">Alarm Channel</string>
+
+    <string name="no_alarms">No alarms\n\nPress the add button to create new alarm</string>
     <string name="mon">Mon</string>
     <string name="tue">Tue</string>
     <string name="wed">Wed</string>
@@ -112,9 +120,13 @@
     <string name="fri">Fri</string>
     <string name="sat">Sat</string>
     <string name="sun">Sun</string>
-    <string name="select_time">Select time</string>
     <string name="not_scheduled">Not scheduled</string>
-    <string name="no_alarms">No alarms\n\nPress the add button to create new alarm</string>
+
+    <string name="ar_channel">Alarm Channel</string>
+    <string name="ar_notification">Alarm is ringing</string>
+
+    <!-- Alarm settings -->
+    <string name="select_time">Select time</string>
     <string name="d1">M</string>
     <string name="d2">T</string>
     <string name="d3">W</string>
@@ -122,6 +134,9 @@
     <string name="d5">F</string>
     <string name="d6">S</string>
     <string name="d7">S</string>
+
+    <string name="choose_alarm_sound">Select alarm ringing sound</string>
+    <string name="alarm_ringing">Alarm ringing</string>
 
     <!-- Timer Screen -->
     <string name="add_minute">Add minute</string>
@@ -143,14 +158,8 @@
     <string name="tm_notification_expired">%s timer expired</string>
 
     <!-- Timer Settings -->
-    <string name="sound">Sound</string>
-    <string name="sound_value">Sound: %s</string>
     <string name="choose_timer_sound">Select timer expired sound</string>
     <string name="timer_expired">Timer expired</string>
-
-    <string name="gradually_increase_volume">Gradually increase volume</string>
-
-    <string name="vibrate">Vibrate</string>
 
     <!-- Stopwatch Screen -->
     <string name="add_lap">Add lap</string>

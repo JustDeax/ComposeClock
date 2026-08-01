@@ -79,7 +79,8 @@ class AlarmReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_BOOT_COMPLETED = "android.intent.action.BOOT_COMPLETED"
-        const val ACTION_LOCKED_BOOT_COMPLETED = "android.intent.action.LOCKED_BOOT_COMPLETED"
+        private const val ACTION_BOOT_COMPLETED = "android.intent.action.BOOT_COMPLETED"
+        private const val ACTION_LOCKED_BOOT_COMPLETED =
+            "android.intent.action.LOCKED_BOOT_COMPLETED"
     }
 }

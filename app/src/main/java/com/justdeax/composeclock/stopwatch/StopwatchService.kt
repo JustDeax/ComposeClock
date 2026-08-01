@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.MainActivity
 import com.justdeax.composeclock.data.Page
+import com.justdeax.composeclock.util.ServiceId
 import com.justdeax.composeclock.util.TimeF
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -94,7 +95,7 @@ class StopwatchService : Service() {
 
     private fun createPendingIntentActivity() = PendingIntent.getActivity(
         this,
-        NOTIFICATION_REQUEST_CODE + 1,
+        REQUEST_CODE + 1,
         Intent(this, MainActivity::class.java).also { it.action = Page.Stopwatch.name },
         flags
     )
@@ -110,7 +111,7 @@ class StopwatchService : Service() {
     private fun setupNotification() {
         notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         val notificationChannel = NotificationChannel(
-            NOTIFICATION_CHANNEL_ID,
+            NOTIF_CHANNEL_ID,
             getString(R.string.sw_channel),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
@@ -121,17 +122,17 @@ class StopwatchService : Service() {
 
         intentApp = createPendingIntentActivity()
         intentStartResume =
-            createPendingIntentService(NOTIFICATION_REQUEST_CODE + 2, StopwatchAction.START_RESUME)
+            createPendingIntentService(REQUEST_CODE + 2, StopwatchAction.START_RESUME)
         intentPause =
-            createPendingIntentService(NOTIFICATION_REQUEST_CODE + 3, StopwatchAction.PAUSE)
+            createPendingIntentService(REQUEST_CODE + 3, StopwatchAction.PAUSE)
         intentReset =
-            createPendingIntentService(NOTIFICATION_REQUEST_CODE + 4, StopwatchAction.RESET)
+            createPendingIntentService(REQUEST_CODE + 4, StopwatchAction.RESET)
         intentAddLap =
-            createPendingIntentService(NOTIFICATION_REQUEST_CODE + 5, StopwatchAction.ADD_LAP)
+            createPendingIntentService(REQUEST_CODE + 5, StopwatchAction.ADD_LAP)
     }
 
     private fun getNotification(timeText: String): Notification {
-        val builder = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
             .setAutoCancel(false)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentIntent(intentApp)
@@ -166,7 +167,7 @@ class StopwatchService : Service() {
     }
 
     private fun updateNotification(timeText: String) {
-        notificationManager.notify(NOTIFICATION_ID, getNotification(timeText))
+        notificationManager.notify(NOTIF_ID, getNotification(timeText))
     }
 
     private fun startStopwatchLoop() {
@@ -229,12 +230,12 @@ class StopwatchService : Service() {
             val notification = getNotification(timeText)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 startForeground(
-                    NOTIFICATION_ID,
+                    NOTIF_ID,
                     notification,
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
                 )
             } else {
-                startForeground(NOTIFICATION_ID, notification)
+                startForeground(NOTIF_ID, notification)
             }
         }
     }
@@ -285,8 +286,8 @@ class StopwatchService : Service() {
     }
 
     companion object {
-        private const val NOTIFICATION_CHANNEL_ID = "stopwatch_service_channel"
-        private const val NOTIFICATION_ID = 42
-        private const val NOTIFICATION_REQUEST_CODE = 312
+        private const val NOTIF_CHANNEL_ID = ServiceId.STOPWATCH_NOTIF_CHANNEL_ID
+        private const val NOTIF_ID = ServiceId.STOPWATCH_NOTIF_ID
+        private const val REQUEST_CODE = ServiceId.STOPWATCH_REQUEST_CODE
     }
 }

@@ -74,7 +74,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun setupActivityData(intent: Intent?) {
-        val defaultIntentExtra = -1488
+        val defaultIntentExtra = Int.MIN_VALUE
 
         val intentThemeMode = intent?.getIntExtra(INTENT_THEME_MODE, defaultIntentExtra)
             ?: defaultIntentExtra
