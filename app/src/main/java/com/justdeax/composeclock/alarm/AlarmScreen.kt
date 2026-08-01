@@ -51,7 +51,6 @@ import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -74,6 +73,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
+import com.justdeax.composeclock.ui.AnimatedToast
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.SettingsRow
 import com.justdeax.composeclock.ui.SheetSettingsRow
@@ -81,6 +81,7 @@ import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.ui.dialog.TimePickerDialog
 import com.justdeax.composeclock.util.TimeF
+import com.justdeax.composeclock.util.toLocalizedAlarmMinutes
 import kotlinx.coroutines.launch
 
 @Composable
@@ -114,10 +115,9 @@ fun AlarmScreenContent(
     val context = LocalContext.current
     val is24Hour = remember(context) { DateFormat.is24HourFormat(context) }
 
-    var showTimePickerDialog by remember { mutableStateOf(false) }
-    var currentAlarmIndexTimePicker by remember { mutableIntStateOf(-1) }
-    var showEditBottomSheet by remember { mutableStateOf(false) }
-    var currentAlarmIndexEdit by remember { mutableIntStateOf(-1) }
+    var timePickerAlarmIndex by remember { mutableStateOf<Int?>(null) }
+    var editBottomSheetAlarmIndex by remember { mutableStateOf<Int?>(null) }
+    var toastMessage by remember { mutableStateOf<String?>(null) }
 
     Box(
         Modifier
@@ -290,8 +290,7 @@ fun AlarmScreenContent(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(24.dp))
                             .clickable {
-                                currentAlarmIndexEdit = index
-                                showEditBottomSheet = true
+                                editBottomSheetAlarmIndex = index
                             },
                         shape = RoundedCornerShape(24.dp),
                         color =
@@ -300,6 +299,19 @@ fun AlarmScreenContent(
                     ) {
                         val localizedWords = remember(alarm, context) {
                             alarm.toLocalizedAlarmWords(context)
+                        }
+                        val localizedMessage = remember(alarm.enable) {
+                            if (alarm.enable) {
+                                AlarmScheduler.calculateElapsedTime(
+                                    context,
+                                    alarm.timeInMinutes,
+                                    alarm.weekdays
+                                )
+                            } else null
+                        }
+                        val localizedTime = remember(alarm) {
+                            TimeF(alarm.timeInMinutes.toLong() * 60 * 1000)
+                                .toLocalizedAlarmMinutes(is24Hour)
                         }
 
                         Box(Modifier.padding(16.dp)) {
@@ -314,23 +326,22 @@ fun AlarmScreenContent(
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    text = TimeF.toLocalizedMinutes(
-                                        alarm.timeInMinutes,
-                                        is24Hour
-                                    ),
+                                    text = localizedTime,
                                     style =
                                         if (alarm.enable) activeTimeInMinutesTextStyle
                                         else inactiveTimeInMinutesTextStyle,
                                     modifier = Modifier.clickable {
-                                        currentAlarmIndexTimePicker = index
-                                        showTimePickerDialog = true
+                                        timePickerAlarmIndex = index
                                     }
                                 )
                             }
                             Switch(
                                 checked = alarm.enable,
-                                onCheckedChange = {
-                                    update(alarm.copy(enable = it))
+                                onCheckedChange = { enable ->
+                                    update(alarm.copy(enable = enable))
+                                    if (enable) {
+                                        toastMessage = localizedMessage
+                                    }
                                 },
                                 modifier = Modifier
                                     .fillMaxHeight()
@@ -348,8 +359,7 @@ fun AlarmScreenContent(
 
         AnimatedButton(
             onClick = {
-                currentAlarmIndexTimePicker = -1
-                showTimePickerDialog = true
+                timePickerAlarmIndex = -1
             },
             modifier = Modifier
                 .padding(bottom = 8.dp, end = 8.dp)
@@ -366,36 +376,39 @@ fun AlarmScreenContent(
                 contentDescription = stringResource(R.string.add)
             )
         }
+
+        AnimatedToast(
+            message = toastMessage,
+            onDismiss = { toastMessage = null },
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 
-    if (showTimePickerDialog) {
-        val alarm = remember(currentAlarmIndexTimePicker) {
-            alarms.getOrNull(currentAlarmIndexTimePicker)
+    if (timePickerAlarmIndex != null) {
+        val alarm = remember(timePickerAlarmIndex) {
+            alarms.getOrNull(timePickerAlarmIndex ?: -1)
         }
         TimePickerDialog(
             isPortrait = isPortrait,
             timeInMinutes = alarm?.timeInMinutes ?: 0,
             is24Hour = is24Hour,
-            onDismiss = { showTimePickerDialog = false },
+            onDismiss = { timePickerAlarmIndex = null },
         ) { hour, minute ->
             val timeInMinutes = hour * 60 + minute
             if (alarm != null) update(alarm.copy(timeInMinutes = timeInMinutes))
             else add(timeInMinutes)
-            showTimePickerDialog = false
+            timePickerAlarmIndex = null
         }
     }
 
-    if (showEditBottomSheet) {
+    if (editBottomSheetAlarmIndex != null) {
         EditBottomSheet(
             is24Hour = is24Hour,
-            currentAlarm = alarms.getOrNull(currentAlarmIndexEdit),
+            currentAlarm = alarms.getOrNull(editBottomSheetAlarmIndex ?: -1),
             update = update,
-            updateTime = {
-                currentAlarmIndexTimePicker = currentAlarmIndexEdit
-                showTimePickerDialog = true
-            },
+            updateTime = { timePickerAlarmIndex = editBottomSheetAlarmIndex },
             remove = remove,
-            onDismissRequest = { showEditBottomSheet = false }
+            onDismissRequest = { editBottomSheetAlarmIndex = null }
         )
     }
 }
@@ -430,6 +443,12 @@ fun EditBottomSheet(
                 }
         }
 
+        val localizedTime = remember(alarm) {
+            TimeF(
+                alarm.timeInMinutes.toLong() * 60 * 1000
+            ).toLocalizedAlarmMinutes(is24Hour)
+        }
+
         Box(
             Modifier
                 .fillMaxWidth()
@@ -448,7 +467,7 @@ fun EditBottomSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = TimeF.toLocalizedMinutes(alarm.timeInMinutes, is24Hour),
+                        text = localizedTime,
                         style = TextStyle(
                             fontFamily = FontFamily.Default,
                             fontWeight = FontWeight.Bold,

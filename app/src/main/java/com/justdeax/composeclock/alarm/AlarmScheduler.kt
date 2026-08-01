@@ -8,6 +8,8 @@ import android.icu.util.Calendar
 import android.os.Build
 import android.util.Log
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.util.TimeF
+import com.justdeax.composeclock.util.toLocalizedAlarmElapsedTime
 
 class AlarmScheduler(private val context: Context) {
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -91,6 +93,17 @@ class AlarmScheduler(private val context: Context) {
     }
 
     companion object {
+        fun calculateElapsedTime(
+            context: Context,
+            timeInMinutes: Int,
+            weekdays: Set<Weekday>
+        ): String {
+            val calendar = calculateCalendar(timeInMinutes, weekdays)
+            val now = Calendar.getInstance().timeInMillis
+            val next = calendar.timeInMillis
+            return TimeF(next - now).toLocalizedAlarmElapsedTime(context)
+        }
+
         fun calculateNextDayRes(timeInMinutes: Int, weekdays: Set<Weekday>): Int {
             val calendar = calculateCalendar(timeInMinutes, weekdays)
             val next = calendar.get(Calendar.DAY_OF_YEAR)
