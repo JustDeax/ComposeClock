@@ -48,7 +48,7 @@ fun ScreenPreview(
                                 currentPage = page.ordinal,
                                 pageOrdinal = i.ordinal,
                                 title = stringResource(i.titleResource),
-                                idResource = i.idResource,
+                                drawRes = i.idResource,
                             ) {}
                         }
                     }
@@ -65,7 +65,7 @@ fun ScreenPreview(
                                 currentPage = page.ordinal,
                                 pageOrdinal = i.ordinal,
                                 title = stringResource(i.titleResource),
-                                idResource = i.idResource,
+                                drawRes = i.idResource,
                             ) {}
                         }
 

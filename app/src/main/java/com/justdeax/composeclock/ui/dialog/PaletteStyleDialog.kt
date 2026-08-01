@@ -16,7 +16,7 @@ fun PaletteStyleDialog(
         isPortrait = isPortrait,
         title = stringResource(R.string.choose_app_palette_style),
         currentIndex = currentIndex,
-        options = AppThemePaletteStyle.entries.map { stringResource(it.titleResource) }
+        options = AppThemePaletteStyle.entries.map { stringResource(it.titleRes) }
             .toTypedArray(),
         onDismiss = onDismiss,
         onConfirm = onConfirm

@@ -17,7 +17,7 @@ fun TimeClickActionDialog(
         title = stringResource(R.string.change_time_click_action),
         text = stringResource(R.string.change_time_click_action_desc),
         currentIndex = currentIndex,
-        options = StopwatchClickAction.entries.map { stringResource(it.titleResource) }
+        options = StopwatchClickAction.entries.map { stringResource(it.titleRes) }
             .toTypedArray(),
         onDismiss = onDismiss,
         onConfirm = { i -> onConfirm(i) }

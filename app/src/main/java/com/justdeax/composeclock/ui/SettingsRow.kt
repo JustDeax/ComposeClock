@@ -98,7 +98,7 @@ fun DialogSettingsRow(
 @Composable
 fun SheetSettingsRow(
     text: String,
-    idResource: Int,
+    drawRes: Int,
     onClick: () -> Unit,
     content: @Composable RowScope.() -> Unit
 ) {
@@ -114,7 +114,7 @@ fun SheetSettingsRow(
         content = {
             Spacer(Modifier.width(12.dp))
             Icon(
-                painter = painterResource(idResource),
+                painter = painterResource(drawRes),
                 contentDescription = text
             )
             Spacer(Modifier.width(12.dp))

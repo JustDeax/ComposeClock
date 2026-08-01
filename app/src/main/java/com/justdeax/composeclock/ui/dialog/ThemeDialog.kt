@@ -16,7 +16,7 @@ fun ThemeDialog(
         isPortrait = isPortrait,
         title = stringResource(R.string.choose_app_theme),
         currentIndex = currentIndex,
-        options = AppThemeMode.entries.map { stringResource(it.titleResource) }.toTypedArray(),
+        options = AppThemeMode.entries.map { stringResource(it.titleRes) }.toTypedArray(),
         onDismiss = onDismiss,
         onConfirm = { i -> onConfirm(i) }
     )

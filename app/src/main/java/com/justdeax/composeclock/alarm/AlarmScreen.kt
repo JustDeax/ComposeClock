@@ -507,7 +507,7 @@ fun EditBottomSheet(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = stringResource(weekday.shortTitleResource),
+                                    text = stringResource(weekday.shortTitleRes),
                                     autoSize = TextAutoSize.StepBased(
                                         minFontSize = 10.sp,
                                         maxFontSize = 100.sp,
@@ -526,7 +526,7 @@ fun EditBottomSheet(
                 ) {
                     SheetSettingsRow(
                         text = "Alarm name",
-                        idResource = R.drawable.round_label_24,
+                        drawRes = R.drawable.round_label_24,
                         onClick = {}
                     ) {
                         OutlinedTextField(

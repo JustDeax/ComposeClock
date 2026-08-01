@@ -1,5 +1,6 @@
 package com.justdeax.composeclock.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -42,7 +43,7 @@ fun FloatingDropdownMenu(
 fun FloatingDropdownMenuItem(
     text: String,
     content: @Composable RowScope.() -> Unit = {},
-    idResource: Int,
+    @DrawableRes drawRes: Int,
     onClick: () -> Unit
 ) {
     DropdownMenuItem(
@@ -59,7 +60,7 @@ fun FloatingDropdownMenuItem(
         },
         leadingIcon = {
             Icon(
-                painter = painterResource(idResource),
+                painter = painterResource(drawRes),
                 contentDescription = null
             )
         },

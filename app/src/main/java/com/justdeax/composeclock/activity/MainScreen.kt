@@ -117,15 +117,15 @@ fun MainScreen(
                 },
                 bottomBar = {
                     FloatingNavigationBar {
-                        Page.entries.forEach { i ->
+                        Page.entries.forEach { page ->
                             FloatingNavigationBarItem(
                                 currentPage = pagerState.currentPage,
-                                pageOrdinal = i.ordinal,
-                                title = stringResource(i.titleResource),
-                                idResource = i.idResource,
+                                pageOrdinal = page.ordinal,
+                                title = stringResource(page.titleResource),
+                                drawRes = page.idResource,
                             ) {
                                 scope.launch {
-                                    pagerState.animateScrollToPage(i.ordinal)
+                                    pagerState.animateScrollToPage(page.ordinal)
                                 }
                             }
                         }
@@ -153,15 +153,15 @@ fun MainScreen(
             Scaffold(Modifier.fillMaxSize()) { innerPadding ->
                 Row(Modifier.padding(innerPadding)) {
                     FloatingNavigationRail {
-                        Page.entries.forEach { i ->
+                        Page.entries.forEach { page ->
                             FloatingNavigationRailItem(
                                 currentPage = pagerState.currentPage,
-                                pageOrdinal = i.ordinal,
-                                title = stringResource(i.titleResource),
-                                idResource = i.idResource,
+                                pageOrdinal = page.ordinal,
+                                title = stringResource(page.titleResource),
+                                drawRes = page.idResource,
                             ) {
                                 scope.launch {
-                                    pagerState.animateScrollToPage(i.ordinal)
+                                    pagerState.animateScrollToPage(page.ordinal)
                                 }
                             }
                         }
@@ -268,7 +268,7 @@ fun MainDropdownMenu(
     ) {
         FloatingDropdownMenuItem(
             text = stringResource(R.string.settings),
-            idResource = R.drawable.round_settings_24
+            drawRes = R.drawable.round_settings_24
         ) {
             showTopAppBarMenu = false
             val intent = Intent(context, SettingsActivity::class.java).apply {
@@ -294,7 +294,7 @@ fun MainDropdownMenu(
                         R.string.sound_value,
                         SoundUtil.getSoundName(context, tmSoundUri)
                     ),
-                    idResource =
+                    drawRes =
                         if (tmSoundUri != SoundUtil.SILENT) R.drawable.round_volume_up_24
                         else R.drawable.round_volume_off_24,
                     onClick = soundAction
@@ -316,7 +316,7 @@ fun MainDropdownMenu(
                             }
                         )
                     },
-                    idResource = R.drawable.round_gradient_24,
+                    drawRes = R.drawable.round_gradient_24,
                     onClick = graduallyIncreaseVolumeAction
                 )
 
@@ -336,7 +336,7 @@ fun MainDropdownMenu(
                             }
                         )
                     },
-                    idResource = R.drawable.round_vibration_24,
+                    drawRes = R.drawable.round_vibration_24,
                     onClick = vibrateAction
                 )
             }
@@ -348,7 +348,7 @@ fun MainDropdownMenu(
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(R.string.autostart),
-                    idResource = R.drawable.round_play_arrow_24,
+                    drawRes = R.drawable.round_play_arrow_24,
                     onClick = autostartAction
                 )
 
@@ -374,7 +374,7 @@ fun MainDropdownMenu(
                             }
                         )
                     },
-                    idResource = R.drawable.round_notifications_24,
+                    drawRes = R.drawable.round_notifications_24,
                     onClick = notificationAction
                 )
 
@@ -387,7 +387,7 @@ fun MainDropdownMenu(
                     content = {
                         StopwatchClickActionIcon(swTimeClickAction)
                     },
-                    idResource = R.drawable.round_radio_button_checked_24,
+                    drawRes = R.drawable.round_radio_button_checked_24,
                     onClick = timeClickAction
                 )
             }

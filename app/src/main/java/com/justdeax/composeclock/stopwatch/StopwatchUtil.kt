@@ -1,5 +1,6 @@
 package com.justdeax.composeclock.stopwatch
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.justdeax.composeclock.R
@@ -17,8 +18,8 @@ enum class StopwatchAction {
 }
 
 enum class StopwatchClickAction(
-    @StringRes val titleResource: Int,
-    val idResource: Int
+    @StringRes val titleRes: Int,
+    @DrawableRes val drawRes: Int
 ) {
     NONE(
         R.string.none,

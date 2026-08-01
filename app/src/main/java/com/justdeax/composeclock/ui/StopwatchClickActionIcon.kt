@@ -16,7 +16,7 @@ fun StopwatchClickActionIcon(timeClickAction: Int) {
     }
     Icon(
         painter = painterResource(
-            StopwatchClickAction.entries[timeClickAction].idResource
+            StopwatchClickAction.entries[timeClickAction].drawRes
         ),
         contentDescription = null
     )

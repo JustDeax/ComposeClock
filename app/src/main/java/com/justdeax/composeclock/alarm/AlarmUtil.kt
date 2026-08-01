@@ -13,49 +13,49 @@ const val ALARM_ID = "ALARM_ID"
 
 @Serializable
 enum class Weekday(
-    @StringRes val titleResource: Int,
-    @StringRes val shortTitleResource: Int
+    @StringRes val titleRes: Int,
+    @StringRes val shortTitleRes: Int
 ) {
     @SerialName("MONDAY")
     MONDAY(
-        titleResource = R.string.mon,
-        shortTitleResource = R.string.d1
+        titleRes = R.string.mon,
+        shortTitleRes = R.string.d1
     ),
 
     @SerialName("TUESDAY")
     TUESDAY(
-        titleResource = R.string.tue,
-        shortTitleResource = R.string.d2
+        titleRes = R.string.tue,
+        shortTitleRes = R.string.d2
     ),
 
     @SerialName("WEDNESDAY")
     WEDNESDAY(
-        titleResource = R.string.wed,
-        shortTitleResource = R.string.d3
+        titleRes = R.string.wed,
+        shortTitleRes = R.string.d3
     ),
 
     @SerialName("THURSDAY")
     THURSDAY(
-        titleResource = R.string.thu,
-        shortTitleResource = R.string.d4
+        titleRes = R.string.thu,
+        shortTitleRes = R.string.d4
     ),
 
     @SerialName("FRIDAY")
     FRIDAY(
-        titleResource = R.string.fri,
-        shortTitleResource = R.string.d5
+        titleRes = R.string.fri,
+        shortTitleRes = R.string.d5
     ),
 
     @SerialName("SATURDAY")
     SATURDAY(
-        titleResource = R.string.sat,
-        shortTitleResource = R.string.d6
+        titleRes = R.string.sat,
+        shortTitleRes = R.string.d6
     ),
 
     @SerialName("SUNDAY")
     SUNDAY(
-        titleResource = R.string.sun,
-        shortTitleResource = R.string.d7
+        titleRes = R.string.sun,
+        shortTitleRes = R.string.d7
     )
 }
 
@@ -82,11 +82,11 @@ fun Alarm.toLocalizedAlarmWords(context: Context): String {
         b.ordinal == a.ordinal + 1
     }
     val words = if (isContinuousSequence) {
-        val start = context.getString(sortedDays.first().titleResource)
-        val end = context.getString(sortedDays.last().titleResource)
+        val start = context.getString(sortedDays.first().titleRes)
+        val end = context.getString(sortedDays.last().titleRes)
         "$start-$end"
     } else {
-        sortedDays.joinToString(" ") { context.getString(it.titleResource) }
+        sortedDays.joinToString(" ") { context.getString(it.titleRes) }
     }
     return "$words  ${this.name}"
 }

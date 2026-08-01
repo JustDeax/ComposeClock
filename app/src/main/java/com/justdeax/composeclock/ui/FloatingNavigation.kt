@@ -74,7 +74,7 @@ fun RowScope.FloatingNavigationBarItem(
     currentPage: Int,
     pageOrdinal: Int,
     title: String,
-    idResource: Int,
+    drawRes: Int,
     onClick: () -> Unit
 ) {
     val isSelected = currentPage == pageOrdinal
@@ -84,7 +84,7 @@ fun RowScope.FloatingNavigationBarItem(
             .fillMaxHeight(),
         selected = isSelected,
         onClick = onClick,
-        idResource = idResource,
+        drawRes = drawRes,
         title = title
     )
 }
@@ -120,7 +120,7 @@ fun ColumnScope.FloatingNavigationRailItem(
     currentPage: Int,
     pageOrdinal: Int,
     title: String,
-    idResource: Int,
+    drawRes: Int,
     onClick: () -> Unit
 ) {
     val isSelected = currentPage == pageOrdinal
@@ -130,7 +130,7 @@ fun ColumnScope.FloatingNavigationRailItem(
             .fillMaxWidth(),
         selected = isSelected,
         onClick = onClick,
-        idResource = idResource,
+        drawRes = drawRes,
         title = title
     )
 }
@@ -161,7 +161,7 @@ fun FloatingBaseItem(
     modifier: Modifier = Modifier,
     selected: Boolean,
     onClick: () -> Unit,
-    @DrawableRes idResource: Int,
+    @DrawableRes drawRes: Int,
     title: String
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -217,7 +217,7 @@ fun FloatingBaseItem(
                 }
 
                 Icon(
-                    painter = painterResource(idResource),
+                    painter = painterResource(drawRes),
                     contentDescription = title,
                     tint =
                         if (selected) MaterialTheme.colorScheme.onSecondaryContainer

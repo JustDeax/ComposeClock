@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import androidx.annotation.RawRes
 import androidx.core.net.toUri
 
 class SoundPlayManager(private val context: Context) {
@@ -22,7 +23,7 @@ class SoundPlayManager(private val context: Context) {
         soundUri: String,
         gradually: Boolean,
         vibrate: Boolean,
-        standardSoundResource: Int
+        @RawRes standardSoundRawRes: Int
     ) {
         val attributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
@@ -31,7 +32,7 @@ class SoundPlayManager(private val context: Context) {
         val standardSoundUri = Uri.Builder()
             .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
             .authority(context.packageName)
-            .appendPath(standardSoundResource.toString())
+            .appendPath(standardSoundRawRes.toString())
             .build()
         val defaultSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)

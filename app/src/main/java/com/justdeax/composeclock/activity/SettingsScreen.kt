@@ -217,7 +217,7 @@ fun SettingsScreenContent(
     ) {
         ElevatedButton(onClick = themeAction) {
             Text(
-                text = stringResource(AppThemeMode.entries[appThemeMode].titleResource),
+                text = stringResource(AppThemeMode.entries[appThemeMode].titleRes),
                 style = MaterialTheme.typography.titleMedium
             )
         }
@@ -251,7 +251,7 @@ fun SettingsScreenContent(
             ElevatedButton(onClick = paletteStyleAction) {
                 Text(
                     text = stringResource(
-                        AppThemePaletteStyle.entries[appThemePaletteStyle].titleResource
+                        AppThemePaletteStyle.entries[appThemePaletteStyle].titleRes
                     ),
                     style = MaterialTheme.typography.titleMedium
                 )
@@ -550,7 +550,7 @@ fun SettingsDropdownMenu(
     ) {
         FloatingDropdownMenuItem(
             text = stringResource(R.string.reset),
-            idResource = R.drawable.round_refresh_24
+            drawRes = R.drawable.round_refresh_24
         ) {
             showResetSettingsDialog = true
             showTopAppBarMenu = false

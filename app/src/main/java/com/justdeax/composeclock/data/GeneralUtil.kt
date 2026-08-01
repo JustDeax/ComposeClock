@@ -11,7 +11,7 @@ const val STANDARD_COLOR_HEX = 0xFF00857A.toInt()
 const val DYNAMIC_COLOR_HEX = -1
 const val EMPTY_LIST = ""
 
-enum class AppThemeMode(@StringRes val titleResource: Int) {
+enum class AppThemeMode(@StringRes val titleRes: Int) {
     System(R.string.system),
     Amoled(R.string.amoled),
     Dark(R.string.dark),
@@ -19,24 +19,24 @@ enum class AppThemeMode(@StringRes val titleResource: Int) {
 }
 
 enum class AppThemePaletteStyle(
-    @StringRes val titleResource: Int,
+    @StringRes val titleRes: Int,
     val paletteStyle: PaletteStyle
 ) {
     TonalSpot(
-        R.string.tonal_spot,
-        PaletteStyle.TonalSpot
+        titleRes = R.string.tonal_spot,
+        paletteStyle = PaletteStyle.TonalSpot
     ),
     Expressive(
-        R.string.expressive,
-        PaletteStyle.Expressive
+        titleRes = R.string.expressive,
+        paletteStyle = PaletteStyle.Expressive
     ),
     Vibrant(
-        R.string.vibrant,
-        PaletteStyle.Vibrant
+        titleRes = R.string.vibrant,
+        paletteStyle = PaletteStyle.Vibrant
     ),
     Monochrome(
-        R.string.monochrome,
-        PaletteStyle.Monochrome
+        titleRes = R.string.monochrome,
+        paletteStyle = PaletteStyle.Monochrome
     )
 }
 
