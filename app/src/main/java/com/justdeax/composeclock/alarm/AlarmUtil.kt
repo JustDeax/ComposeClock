@@ -75,21 +75,26 @@ data class Alarm(
 )
 
 fun Alarm.toLocalizedAlarmWords(context: Context): String {
-    val days = this.weekdays
-    if (days.isEmpty()) return "${context.getString(R.string.not_scheduled)}  ${this.name}"
-
-    val sortedDays = days.sorted()
-    val isContinuousSequence = sortedDays.size >= 3 && sortedDays.zipWithNext().all { (a, b) ->
-        b.ordinal == a.ordinal + 1
-    }
-    val words = if (isContinuousSequence) {
-        val start = context.getString(sortedDays.first().titleRes)
-        val end = context.getString(sortedDays.last().titleRes)
-        "$start-$end"
+    if (weekdays.isEmpty()) {
+        val word = context.getString(
+            if (enable) AlarmScheduler.calculateNextDayRes(timeInMinutes, weekdays)
+            else R.string.not_scheduled
+        )
+        return "$word  $name"
     } else {
-        sortedDays.joinToString(" ") { context.getString(it.titleRes) }
+        val sortedDays = weekdays.sorted()
+        val isContinuousSequence = sortedDays.size >= 3 && sortedDays.zipWithNext().all { (a, b) ->
+            b.ordinal == a.ordinal + 1
+        }
+        val words = if (isContinuousSequence) {
+            val start = context.getString(sortedDays.first().titleRes)
+            val end = context.getString(sortedDays.last().titleRes)
+            "$start-$end"
+        } else {
+            sortedDays.joinToString(" ") { context.getString(it.titleRes) }
+        }
+        return "$words  $name"
     }
-    return "$words  ${this.name}"
 }
 
 @StringRes

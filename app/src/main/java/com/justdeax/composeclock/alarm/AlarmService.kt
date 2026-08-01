@@ -43,22 +43,9 @@ class AlarmService : Service() {
         val alarmId = intent?.getStringExtra(AlarmAction.SET_ID.name) ?: return START_NOT_STICKY
 
         when (intent.action) {
-            AlarmAction.DISMISS.name -> {
-                stopSelf()
-                return START_NOT_STICKY
-            }
-
-            AlarmAction.SNOOZE.name -> {
-                val alarmScheduler = AlarmScheduler(this)
-                alarmScheduler.snooze(alarmId)
-                stopSelf()
-                return START_NOT_STICKY
-            }
-
-            AlarmAction.RINGING.name -> {
-                startRinging()
-                showNotification(alarmId)
-            }
+            AlarmAction.RINGING.name -> ringing(alarmId)
+            AlarmAction.SNOOZE.name -> return snooze(alarmId)
+            AlarmAction.DISMISS.name -> return dismiss()
         }
 
         return START_REDELIVER_INTENT
@@ -99,10 +86,10 @@ class AlarmService : Service() {
         notificationManager.createNotificationChannel(channel)
 
         val fullScreenIntent = createPendingIntentActivity(alarmId)
-        val dismissIntent =
-            createPendingIntentService(REQUEST_CODE + 1, AlarmAction.DISMISS, alarmId)
         val snoozeIntent =
             createPendingIntentService(REQUEST_CODE + 2, AlarmAction.SNOOZE, alarmId)
+        val dismissIntent =
+            createPendingIntentService(REQUEST_CODE + 1, AlarmAction.DISMISS, alarmId)
 
         @SuppressLint("FullScreenIntentPolicy")
         val notification = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
@@ -114,8 +101,8 @@ class AlarmService : Service() {
             .setColorized(true)
             .setAutoCancel(true)
             .setOngoing(true)
-            .addAction(R.drawable.round_stop_24, getString(R.string.dismiss), dismissIntent)
             .addAction(R.drawable.round_snooze_24, getString(R.string.snooze), snoozeIntent)
+            .addAction(R.drawable.round_stop_24, getString(R.string.dismiss), dismissIntent)
             .build()
 
         startForeground(NOTIF_ID, notification)
@@ -150,6 +137,23 @@ class AlarmService : Service() {
         ringingJob?.cancel()
         ringingJob = null
         soundPlayManager.stop()
+    }
+
+    private fun ringing(alarmId: String) {
+        startRinging()
+        showNotification(alarmId)
+    }
+
+    private fun snooze(alarmId: String): Int {
+        val alarmScheduler = AlarmScheduler(this)
+        alarmScheduler.snooze(alarmId)
+        stopSelf()
+        return START_NOT_STICKY
+    }
+
+    private fun dismiss(): Int {
+        stopSelf()
+        return START_NOT_STICKY
     }
 
     override fun onDestroy() {

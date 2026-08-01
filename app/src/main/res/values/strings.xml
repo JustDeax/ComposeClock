@@ -120,6 +120,8 @@
     <string name="fri">Fri</string>
     <string name="sat">Sat</string>
     <string name="sun">Sun</string>
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
     <string name="not_scheduled">Not scheduled</string>
 
     <string name="ar_channel">Alarm Channel</string>

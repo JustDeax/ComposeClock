@@ -21,11 +21,14 @@ import com.justdeax.composeclock.ui.Typography
 @Composable
 fun TimePickerDialog(
     isPortrait: Boolean,
+    timeInMinutes: Int,
     is24Hour: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (Int, Int) -> Unit
 ) {
-    val state = rememberTimePickerState(is24Hour = is24Hour)
+    val initialHour = (timeInMinutes / 60) % 24
+    val initialMinute = timeInMinutes % 60
+    val state = rememberTimePickerState(initialHour, initialMinute, is24Hour)
 
     FloatingDialog(
         isPortrait = isPortrait,

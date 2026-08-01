@@ -298,10 +298,14 @@ fun AlarmScreenContent(
                             if (alarm.enable) activeBackground
                             else inactiveBackground
                     ) {
+                        val localizedWords = remember(alarm, context) {
+                            alarm.toLocalizedAlarmWords(context)
+                        }
+
                         Box(Modifier.padding(16.dp)) {
                             Column {
                                 Text(
-                                    text = alarm.toLocalizedAlarmWords(context),
+                                    text = localizedWords,
                                     style =
                                         if (alarm.enable) activeWordsTextStyle
                                         else inactiveWordsTextStyle,
@@ -365,17 +369,18 @@ fun AlarmScreenContent(
     }
 
     if (showTimePickerDialog) {
+        val alarm = remember(currentAlarmIndexTimePicker) {
+            alarms.getOrNull(currentAlarmIndexTimePicker)
+        }
         TimePickerDialog(
             isPortrait = isPortrait,
+            timeInMinutes = alarm?.timeInMinutes ?: 0,
             is24Hour = is24Hour,
             onDismiss = { showTimePickerDialog = false },
         ) { hour, minute ->
-            if (currentAlarmIndexTimePicker in alarms.indices) {
-                val alarm = alarms[currentAlarmIndexTimePicker]
-                update(alarm.copy(timeInMinutes = hour * 60 + minute))
-            } else {
-                add(hour * 60 + minute)
-            }
+            val timeInMinutes = hour * 60 + minute
+            if (alarm != null) update(alarm.copy(timeInMinutes = timeInMinutes))
+            else add(timeInMinutes)
             showTimePickerDialog = false
         }
     }
@@ -409,7 +414,8 @@ fun EditBottomSheet(
 
     val bottomSheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
-    var alarm by remember { mutableStateOf(currentAlarm.copy()) }
+
+    var alarm by remember { mutableStateOf(currentAlarm) }
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -435,15 +441,10 @@ fun EditBottomSheet(
                     .padding(bottom = (46 + 12 + 12).dp),
                 verticalArrangement = Arrangement.spacedBy(28.dp)
             ) {
-                val editTime = {
-                    update(alarm)
-                    updateTime()
-                    launchDismiss()
-                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { editTime() },
+                        .clickable { updateTime() },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -458,7 +459,7 @@ fun EditBottomSheet(
                     )
                     Spacer(Modifier.width(12.dp))
                     OutlinedButton(
-                        onClick = { editTime() }
+                        onClick = { updateTime() }
                     ) {
                         Text("Edit")
                     }
@@ -570,6 +571,10 @@ fun EditBottomSheet(
                 )
             }
         }
+    }
+
+    LaunchedEffect(currentAlarm) {
+        alarm = currentAlarm
     }
 }
 
