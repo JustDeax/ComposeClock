@@ -9,8 +9,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -19,8 +21,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.justdeax.composeclock.R
+import com.justdeax.composeclock.alarm.ALARM_ID
+import com.justdeax.composeclock.alarm.AlarmScheduler
 import com.justdeax.composeclock.alarm.AlarmService
 import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.AppThemePaletteStyle
@@ -30,6 +35,9 @@ import com.justdeax.composeclock.ui.AppTheme
 class AlarmRingingActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val alarmId = intent.getStringExtra(ALARM_ID) ?: ""
+        val alarmScheduler = AlarmScheduler(this)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
@@ -58,6 +66,13 @@ class AlarmRingingActivity : ComponentActivity() {
                         onDismiss = {
                             stopService(Intent(this, AlarmService::class.java))
                             finish()
+                        },
+                        onSnooze = {
+                            if (alarmId.isNotEmpty()) {
+                                alarmScheduler.snooze(alarmId)
+                            }
+                            stopService(Intent(this, AlarmService::class.java))
+                            finish()
                         }
                     )
                 }
@@ -67,16 +82,30 @@ class AlarmRingingActivity : ComponentActivity() {
 }
 
 @Composable
-fun AlarmRingingContent(onDismiss: () -> Unit) {
+fun AlarmRingingContent(
+    onDismiss: () -> Unit,
+    onSnooze: () -> Unit
+) {
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = "Alarm is Ringing!", fontSize = 32.sp)
+        Text(
+            text = stringResource(R.string.ar_notification),
+            style = MaterialTheme.typography.headlineLarge
+        )
         Spacer(modifier = Modifier.height(32.dp))
-        Button(onClick = onDismiss) {
-            Text(text = "Dismiss")
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            Button(onClick = onSnooze) {
+                Text(text = stringResource(R.string.snooze))
+            }
+            Button(onClick = onDismiss) {
+                Text(text = stringResource(R.string.dismiss))
+            }
         }
     }
 }

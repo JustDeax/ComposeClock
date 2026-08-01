@@ -42,8 +42,22 @@ class AlarmService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val alarmId = intent?.getStringExtra(ALARM_ID) ?: return START_NOT_STICKY
 
-        startRinging()
-        showNotification(alarmId)
+        when (intent.action) {
+            ACTION_ALARM_DISMISS -> {
+                stopSelf()
+            }
+
+            ACTION_ALARM_SNOOZE -> {
+                val alarmScheduler = AlarmScheduler(this)
+                alarmScheduler.snooze(alarmId)
+                stopSelf()
+            }
+
+            else -> {
+                startRinging()
+                showNotification(alarmId)
+            }
+        }
 
         return START_STICKY
     }
@@ -94,12 +108,34 @@ class AlarmService : Service() {
 
         val fullScreenIntent = Intent(this, AlarmRingingActivity::class.java).apply {
             putExtra(ALARM_ID, alarmId)
-            flags
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val fullScreenPendingIntent = PendingIntent.getActivity(
             this,
             REQUEST_CODE,
             fullScreenIntent,
+            flags
+        )
+
+        val snoozeIntent = Intent(this, AlarmService::class.java).apply {
+            action = ACTION_ALARM_SNOOZE
+            putExtra(ALARM_ID, alarmId)
+        }
+        val snoozePendingIntent = PendingIntent.getService(
+            this,
+            REQUEST_CODE + 1,
+            snoozeIntent,
+            flags
+        )
+
+        val dismissIntent = Intent(this, AlarmService::class.java).apply {
+            action = ACTION_ALARM_DISMISS
+            putExtra(ALARM_ID, alarmId)
+        }
+        val dismissPendingIntent = PendingIntent.getService(
+            this,
+            REQUEST_CODE + 2,
+            dismissIntent,
             flags
         )
 
@@ -110,7 +146,11 @@ class AlarmService : Service() {
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setFullScreenIntent(fullScreenPendingIntent, true)
+            .setColorized(true)
+            .setAutoCancel(true)
             .setOngoing(true)
+            .addAction(R.drawable.round_refresh_24, getString(R.string.snooze), snoozePendingIntent)
+            .addAction(R.drawable.round_stop_24, getString(R.string.dismiss), dismissPendingIntent)
             .build()
 
         startForeground(NOTIF_ID, notification)

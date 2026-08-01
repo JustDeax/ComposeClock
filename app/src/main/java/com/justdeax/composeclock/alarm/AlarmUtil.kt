@@ -9,6 +9,8 @@ import kotlinx.serialization.Serializable
 import java.util.UUID
 
 const val ACTION_ALARM_RINGING = "ACTION_ALARM_RING"
+const val ACTION_ALARM_DISMISS = "ACTION_ALARM_DISMISS"
+const val ACTION_ALARM_SNOOZE = "ACTION_ALARM_SNOOZE"
 const val ALARM_ID = "ALARM_ID"
 
 @Serializable

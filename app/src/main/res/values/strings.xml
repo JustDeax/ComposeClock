@@ -124,6 +124,8 @@
 
     <string name="ar_channel">Alarm Channel</string>
     <string name="ar_notification">Alarm is ringing</string>
+    <string name="snooze">Snooze (10 min)</string>
+    <string name="dismiss">Dismiss</string>
 
     <!-- Alarm settings -->
     <string name="select_time">Select time</string>

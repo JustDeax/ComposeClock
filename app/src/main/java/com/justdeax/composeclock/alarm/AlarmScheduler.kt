@@ -70,6 +70,30 @@ class AlarmScheduler(private val context: Context) {
         alarmManager.cancel(pendingIntent)
     }
 
+    fun snooze(alarmId: String, minutes: Int = 10) {
+        val triggerTime = System.currentTimeMillis() + minutes * 60 * 1000
+
+        val intent = Intent(context, AlarmReceiver::class.java).apply {
+            action = ACTION_ALARM_RINGING
+            putExtra(ALARM_ID, alarmId)
+        }
+
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            alarmId.hashCode(),
+            intent,
+            flags
+        )
+
+        alarmManager.setExactAndAllowWhileIdle(
+            AlarmManager.RTC_WAKEUP,
+            triggerTime,
+            pendingIntent
+        )
+        
+        Log.d("AlarmScheduler", "Snoozed alarm $alarmId for $minutes minutes")
+    }
+
     private fun calculateNextTriggerTime(timeInMinutes: Int, weekdays: Set<Weekday>): Long {
         val calendar = Calendar.getInstance()
         val now = calendar.timeInMillis
