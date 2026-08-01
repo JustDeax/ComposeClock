@@ -1,7 +1,6 @@
 package com.justdeax.composeclock.util
 
 object ServiceId {
-
     const val ALARM_NOTIF_CHANNEL_ID = "alarm_service_channel"
     const val ALARM_NOTIF_ID = 1000
     const val ALARM_REQUEST_CODE = 1500

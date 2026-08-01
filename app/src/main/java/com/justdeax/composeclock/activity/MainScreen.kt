@@ -357,7 +357,7 @@ fun MainDropdownMenu(
                         Toast.makeText(
                             context,
                             R.string.restart_stopwatch_to_apply,
-                            Toast.LENGTH_LONG
+                            Toast.LENGTH_SHORT
                         ).show()
                     settings.set(
                         settings.swNotificationMode,

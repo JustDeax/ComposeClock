@@ -14,6 +14,7 @@ import com.justdeax.composeclock.App
 import com.justdeax.composeclock.data.defaultStateIn
 import com.justdeax.composeclock.data.flowOnIO
 import com.justdeax.composeclock.util.TimeF
+import com.justdeax.composeclock.util.fromCharsToMilliseconds
 import com.justdeax.composeclock.util.toLocalizedTimerWords
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -88,14 +89,15 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         updateSavedTimers(currentList)
     }
 
-    fun addSavedTimer() {
-        if (_timerChars.value.concatToString() == DEFAULT_TIMER_CHARS) return
+    fun addSavedTimer(): Boolean {
+        if (_timerChars.value.concatToString() == DEFAULT_TIMER_CHARS) return false
 
         val currentList = savedTimers.value.toMutableList()
         val chars = _timerChars.value
         val words = TimeF(TimeF.fromCharsToMilliseconds(chars)).toLocalizedTimerWords(application)
         currentList.add(SavedTimer(words, chars))
         updateSavedTimers(currentList)
+        return true
     }
 
     fun removeSavedTimer(index: Int) {

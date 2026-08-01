@@ -121,13 +121,11 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
     }
     val addSaved = remember(timer, context, timerChars) {
         {
-            if (timerChars.concatToString() != TimerViewModel.DEFAULT_TIMER_CHARS) {
-                timer.addSavedTimer()
-                true
-            } else {
-                Toast.makeText(context, R.string.enter_time, Toast.LENGTH_LONG).show()
-                false
+            val state = timer.addSavedTimer()
+            if (!state) {
+                Toast.makeText(context, R.string.enter_time, Toast.LENGTH_SHORT).show()
             }
+            state
         }
     }
     val removeSaved = remember(timer) {

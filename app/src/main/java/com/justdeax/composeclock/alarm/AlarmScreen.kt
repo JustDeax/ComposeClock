@@ -5,6 +5,7 @@ import android.content.Intent
 import android.media.AudioManager
 import android.provider.Settings
 import android.text.format.DateFormat
+import android.widget.Toast
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
@@ -73,7 +74,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
-import com.justdeax.composeclock.ui.AnimatedToast
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.SettingsRow
 import com.justdeax.composeclock.ui.SheetSettingsRow
@@ -117,7 +117,6 @@ fun AlarmScreenContent(
 
     var timePickerAlarmIndex by remember { mutableStateOf<Int?>(null) }
     var editBottomSheetAlarmIndex by remember { mutableStateOf<Int?>(null) }
-    var toastMessage by remember { mutableStateOf<String?>(null) }
 
     Box(
         Modifier
@@ -300,18 +299,8 @@ fun AlarmScreenContent(
                         val localizedWords = remember(alarm, context) {
                             alarm.toLocalizedAlarmWords(context)
                         }
-                        val localizedMessage = remember(alarm.enable) {
-                            if (alarm.enable) {
-                                AlarmScheduler.calculateElapsedTime(
-                                    context,
-                                    alarm.timeInMinutes,
-                                    alarm.weekdays
-                                )
-                            } else null
-                        }
                         val localizedTime = remember(alarm) {
-                            TimeF(alarm.timeInMinutes.toLong() * 60 * 1000)
-                                .toLocalizedAlarmMinutes(is24Hour)
+                            TimeF.toLocalizedAlarmMinutes(alarm.timeInMinutes, is24Hour)
                         }
 
                         Box(Modifier.padding(16.dp)) {
@@ -340,7 +329,15 @@ fun AlarmScreenContent(
                                 onCheckedChange = { enable ->
                                     update(alarm.copy(enable = enable))
                                     if (enable) {
-                                        toastMessage = localizedMessage
+                                        Toast.makeText(
+                                            context,
+                                            AlarmScheduler.calculateElapsedTime(
+                                                context,
+                                                alarm.timeInMinutes,
+                                                alarm.weekdays
+                                            ),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
                                     }
                                 },
                                 modifier = Modifier
@@ -376,12 +373,6 @@ fun AlarmScreenContent(
                 contentDescription = stringResource(R.string.add)
             )
         }
-
-        AnimatedToast(
-            message = toastMessage,
-            onDismiss = { toastMessage = null },
-            modifier = Modifier.align(Alignment.BottomCenter)
-        )
     }
 
     if (timePickerAlarmIndex != null) {
@@ -444,9 +435,7 @@ fun EditBottomSheet(
         }
 
         val localizedTime = remember(alarm) {
-            TimeF(
-                alarm.timeInMinutes.toLong() * 60 * 1000
-            ).toLocalizedAlarmMinutes(is24Hour)
+            TimeF.toLocalizedAlarmMinutes(alarm.timeInMinutes, is24Hour)
         }
 
         Box(

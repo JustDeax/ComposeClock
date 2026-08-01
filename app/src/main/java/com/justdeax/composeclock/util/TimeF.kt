@@ -14,7 +14,6 @@ value class TimeF(val milliseconds: Long) {
     val minutes get() = (milliseconds / (1000 * 60) % 60).toInt()
     val hours get() = (milliseconds / (1000 * 60 * 60)).toInt()
     val hundredths get() = ((milliseconds % 1000) / 10).toInt()
-    val Int.pad get() = if (this < 10) "0$this" else this.toString()
 
     fun cutToHundredths() = hundredths.pad
 
@@ -36,24 +35,17 @@ value class TimeF(val milliseconds: Long) {
     }
 
     companion object {
-        fun fromCharsToMilliseconds(charArray: CharArray): Long {
-            val chars = charArray
-                .filter { it != ':' }
-                .map { it.digitToInt() }
-
-            val hours = chars[0] * 10 + chars[1]
-            val minutes = chars[2] * 10 + chars[3]
-            val seconds = chars[4] * 10 + chars[5]
-
-            val totalSeconds = (hours * 3600) + (minutes * 60) + seconds
-            return totalSeconds * 1000L
-        }
+        val Int.pad get() = if (this < 10) "0$this" else this.toString()
     }
 }
 
-fun TimeF.toLocalizedAlarmMinutes(
+fun TimeF.Companion.toLocalizedAlarmMinutes(
+    timeInMinutes: Int,
     is24Hour: Boolean
 ): AnnotatedString {
+    val hours = (timeInMinutes / 60) % 24
+    val minutes = timeInMinutes % 60
+
     return buildAnnotatedString {
         if (is24Hour) {
             append("${hours.pad}:${minutes.pad}")
@@ -72,27 +64,25 @@ fun TimeF.toLocalizedAlarmElapsedTime(context: Context): String {
     val res = context.resources
     val stringBuilder = StringBuilder()
     val days = (milliseconds / (1000 * 60 * 60 * 24)).toInt()
+    val hours24 = hours % 24
 
     if (days > 0) {
         stringBuilder.append(res.getQuantityString(R.plurals.days, days, days))
+        stringBuilder.append(" ")
     }
-    if (hours > 0) {
-        stringBuilder.append(res.getQuantityString(R.plurals.hours, hours, hours))
+    if (hours24 > 0) {
+        stringBuilder.append(res.getQuantityString(R.plurals.hours, hours24, hours24))
+        stringBuilder.append(" ")
     }
     if (minutes > 0) {
         stringBuilder.append(res.getQuantityString(R.plurals.minutes, minutes, minutes))
+        stringBuilder.append(" ")
     }
     if (seconds > 0) {
         stringBuilder.append(res.getQuantityString(R.plurals.seconds, seconds, seconds))
+        stringBuilder.append(" ")
     }
     return stringBuilder.toString().trimEnd()
-
-//    return if (hours < 24) "$hours:${minutes.pad}"
-//    else {
-//        val hours24 = hours % 24
-//
-//        "$days$hours:${minutes.pad}"
-//    }
 }
 
 fun TimeF.toLocalizedTimerWords(context: Context): String {
@@ -117,6 +107,19 @@ fun TimeF.toLocalizedTimerWords(context: Context): String {
             else -> ""
         }
     }
+}
+
+fun TimeF.Companion.fromCharsToMilliseconds(charArray: CharArray): Long {
+    val chars = charArray
+        .filter { it != ':' }
+        .map { it.digitToInt() }
+
+    val hours = chars[0] * 10 + chars[1]
+    val minutes = chars[2] * 10 + chars[3]
+    val seconds = chars[4] * 10 + chars[5]
+
+    val totalSeconds = (hours * 3600) + (minutes * 60) + seconds
+    return totalSeconds * 1000L
 }
 
 fun TimeF.toLocalizedStopwatchHours(context: Context): String? {
