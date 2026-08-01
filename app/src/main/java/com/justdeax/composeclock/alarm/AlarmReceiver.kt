@@ -27,6 +27,7 @@ class AlarmReceiver : BroadcastReceiver() {
             alarmId != null
         ) {
             val intent = Intent(context, AlarmService::class.java).apply {
+                action = ACTION_ALARM_RINGING
                 putExtra(ALARM_ID, alarmId)
             }
             ContextCompat.startForegroundService(context, intent)

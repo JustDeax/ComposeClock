@@ -183,7 +183,7 @@ class TimerService : Service() {
 
     private fun getEndedNotification(timeText: String): Notification {
         val builder = NotificationCompat.Builder(this, NOTIF_FINISH_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(
                 getString(
                     R.string.tm_notification_expired,
@@ -191,7 +191,7 @@ class TimerService : Service() {
                 )
             )
             .setContentText(timeText)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setContentIntent(intentApp)
             .setColorized(true)
@@ -228,7 +228,7 @@ class TimerService : Service() {
                     soundUri,
                     gradually,
                     vibrate,
-                    R.raw.first_daylight
+                    R.raw.root_and_rise
                 )
             }
         }

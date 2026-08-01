@@ -45,21 +45,23 @@ class AlarmService : Service() {
         when (intent.action) {
             ACTION_ALARM_DISMISS -> {
                 stopSelf()
+                return START_NOT_STICKY
             }
 
             ACTION_ALARM_SNOOZE -> {
                 val alarmScheduler = AlarmScheduler(this)
                 alarmScheduler.snooze(alarmId)
                 stopSelf()
+                return START_NOT_STICKY
             }
 
-            else -> {
+            ACTION_ALARM_RINGING -> {
                 startRinging()
                 showNotification(alarmId)
             }
         }
 
-        return START_STICKY
+        return START_REDELIVER_INTENT
     }
 
     private fun startRinging() {
@@ -149,7 +151,7 @@ class AlarmService : Service() {
             .setColorized(true)
             .setAutoCancel(true)
             .setOngoing(true)
-            .addAction(R.drawable.round_refresh_24, getString(R.string.snooze), snoozePendingIntent)
+            .addAction(R.drawable.round_snooze_24, getString(R.string.snooze), snoozePendingIntent)
             .addAction(R.drawable.round_stop_24, getString(R.string.dismiss), dismissPendingIntent)
             .build()
 
