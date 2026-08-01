@@ -108,8 +108,8 @@ fun AlarmScreenContent(
     alarms: List<Alarm>,
     isVolumeLow: Boolean,
     add: (Int) -> Unit,
-    update: (Int, Alarm) -> Unit,
-    remove: (Int) -> Unit
+    update: (Alarm) -> Unit,
+    remove: (Alarm) -> Unit
 ) {
     val context = LocalContext.current
     val is24Hour = remember(context) { DateFormat.is24HourFormat(context) }
@@ -326,10 +326,7 @@ fun AlarmScreenContent(
                             Switch(
                                 checked = alarm.enable,
                                 onCheckedChange = {
-                                    update(
-                                        index,
-                                        alarm.copy(enable = it)
-                                    )
+                                    update(alarm.copy(enable = it))
                                 },
                                 modifier = Modifier
                                     .fillMaxHeight()
@@ -340,7 +337,7 @@ fun AlarmScreenContent(
                 }
 
                 LaunchedEffect(dismissState.currentValue) {
-                    if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) remove(index)
+                    if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) remove(alarm)
                 }
             }
         }
@@ -374,12 +371,8 @@ fun AlarmScreenContent(
             onDismiss = { showTimePickerDialog = false },
         ) { hour, minute ->
             if (currentAlarmIndexTimePicker in alarms.indices) {
-                update(
-                    currentAlarmIndexTimePicker,
-                    alarms[currentAlarmIndexTimePicker].copy(
-                        timeInMinutes = hour * 60 + minute
-                    )
-                )
+                val alarm = alarms[currentAlarmIndexTimePicker]
+                update(alarm.copy(timeInMinutes = hour * 60 + minute))
             } else {
                 add(hour * 60 + minute)
             }
@@ -390,7 +383,6 @@ fun AlarmScreenContent(
     if (showEditBottomSheet) {
         EditBottomSheet(
             is24Hour = is24Hour,
-            index = currentAlarmIndexEdit,
             currentAlarm = alarms.getOrNull(currentAlarmIndexEdit),
             update = update,
             updateTime = {
@@ -407,11 +399,10 @@ fun AlarmScreenContent(
 @OptIn(ExperimentalMaterial3Api::class)
 fun EditBottomSheet(
     is24Hour: Boolean,
-    index: Int,
     currentAlarm: Alarm?,
-    update: (Int, Alarm) -> Unit,
+    update: (Alarm) -> Unit,
     updateTime: () -> Unit,
-    remove: (Int) -> Unit,
+    remove: (Alarm) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
     if (currentAlarm == null) return
@@ -445,7 +436,7 @@ fun EditBottomSheet(
                 verticalArrangement = Arrangement.spacedBy(28.dp)
             ) {
                 val editTime = {
-                    update(index, alarm)
+                    update(alarm)
                     updateTime()
                     launchDismiss()
                 }
@@ -551,7 +542,7 @@ fun EditBottomSheet(
 
             FilledTonalButton(
                 onClick = {
-                    remove(index)
+                    remove(alarm)
                     launchDismiss()
                 },
                 modifier = Modifier
@@ -566,7 +557,7 @@ fun EditBottomSheet(
 
             Button(
                 onClick = {
-                    update(index, alarm)
+                    update(alarm)
                     launchDismiss()
                 },
                 modifier = Modifier
@@ -636,7 +627,7 @@ fun AlarmScreenPreview() {
             alarms = alarms,
             isVolumeLow = false,
             add = { _ -> },
-            update = { _, _ -> },
+            update = { _ -> },
             remove = { _ -> }
         )
     }

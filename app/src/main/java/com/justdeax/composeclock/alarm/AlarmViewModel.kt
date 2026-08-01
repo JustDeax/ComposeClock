@@ -44,19 +44,21 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
         updateAlarms(currentList)
     }
 
-    fun update(index: Int, alarm: Alarm) {
+    fun update(alarm: Alarm) {
         val currentList = alarms.value.toMutableList()
-        currentList[index] = alarm
-        alarmScheduler.schedule(alarm)
-        updateAlarms(currentList)
+        val index = currentList.indexOfFirst { it.id == alarm.id }
+        if (index != -1) {
+            currentList[index] = alarm
+            alarmScheduler.schedule(alarm)
+            updateAlarms(currentList)
+        }
     }
 
-    fun remove(index: Int) {
+    fun remove(alarm: Alarm) {
         val currentList = alarms.value.toMutableList()
-        if (index !in currentList.indices) return
-
-        val removed = currentList.removeAt(index)
-        alarmScheduler.cancel(removed)
-        updateAlarms(currentList)
+        if (currentList.removeIf { it.id == alarm.id }) {
+            alarmScheduler.cancel(alarm)
+            updateAlarms(currentList)
+        }
     }
 }
