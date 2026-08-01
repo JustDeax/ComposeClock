@@ -1,37 +1,62 @@
 package com.justdeax.composeclock.alarm
 
 import android.content.Context
-import android.database.ContentObserver
 import android.icu.util.Calendar
-import android.os.Handler
-import android.os.Looper
-import android.provider.Settings
 import androidx.annotation.StringRes
 import com.justdeax.composeclock.R
-import com.justdeax.composeclock.util.SoundUtil
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
+const val ACTION_ALARM_RINGING = "ACTION_ALARM_RING"
+const val ALARM_ID = "ALARM_ID"
+
 @Serializable
-enum class Weekday {
+enum class Weekday(
+    @StringRes val titleResource: Int,
+    @StringRes val shortTitleResource: Int
+) {
     @SerialName("MONDAY")
-    MONDAY,
+    MONDAY(
+        titleResource = R.string.mon,
+        shortTitleResource = R.string.d1
+    ),
+
     @SerialName("TUESDAY")
-    TUESDAY,
+    TUESDAY(
+        titleResource = R.string.tue,
+        shortTitleResource = R.string.d2
+    ),
+
     @SerialName("WEDNESDAY")
-    WEDNESDAY,
+    WEDNESDAY(
+        titleResource = R.string.wed,
+        shortTitleResource = R.string.d3
+    ),
+
     @SerialName("THURSDAY")
-    THURSDAY,
+    THURSDAY(
+        titleResource = R.string.thu,
+        shortTitleResource = R.string.d4
+    ),
+
     @SerialName("FRIDAY")
-    FRIDAY,
+    FRIDAY(
+        titleResource = R.string.fri,
+        shortTitleResource = R.string.d5
+    ),
+
     @SerialName("SATURDAY")
-    SATURDAY,
+    SATURDAY(
+        titleResource = R.string.sat,
+        shortTitleResource = R.string.d6
+    ),
+
     @SerialName("SUNDAY")
-    SUNDAY
+    SUNDAY(
+        titleResource = R.string.sun,
+        shortTitleResource = R.string.d7
+    )
 }
 
 @Serializable
@@ -57,35 +82,13 @@ fun Alarm.toLocalizedAlarmWords(context: Context): String {
         b.ordinal == a.ordinal + 1
     }
     val words = if (isContinuousSequence) {
-        val start = context.getString(sortedDays.first().toStringRes())
-        val end = context.getString(sortedDays.last().toStringRes())
+        val start = context.getString(sortedDays.first().titleResource)
+        val end = context.getString(sortedDays.last().titleResource)
         "$start-$end"
     } else {
-        sortedDays.joinToString(" ") { context.getString(it.toStringRes()) }
+        sortedDays.joinToString(" ") { context.getString(it.titleResource) }
     }
     return "$words  ${this.name}"
-}
-
-@StringRes
-fun Weekday.toStringRes(): Int = when (this) {
-    Weekday.MONDAY -> R.string.mon
-    Weekday.TUESDAY -> R.string.tue
-    Weekday.WEDNESDAY -> R.string.wed
-    Weekday.THURSDAY -> R.string.thu
-    Weekday.FRIDAY -> R.string.fri
-    Weekday.SATURDAY -> R.string.sat
-    Weekday.SUNDAY -> R.string.sun
-}
-
-@StringRes
-fun Weekday.toShortStringRes(): Int = when (this) {
-    Weekday.MONDAY -> R.string.d1
-    Weekday.TUESDAY -> R.string.d2
-    Weekday.WEDNESDAY -> R.string.d3
-    Weekday.THURSDAY -> R.string.d4
-    Weekday.FRIDAY -> R.string.d5
-    Weekday.SATURDAY -> R.string.d6
-    Weekday.SUNDAY -> R.string.d7
 }
 
 @StringRes
@@ -96,22 +99,5 @@ fun getGreetingResource(): Int {
         in 12..16 -> R.string.good_afternoon
         in 17..22 -> R.string.good_evening
         else -> R.string.good_night
-    }
-}
-
-fun Context.observeAlarmVolumeIsLow(): Flow<Boolean> = callbackFlow {
-    val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-        override fun onChange(selfChange: Boolean) {
-            trySend(SoundUtil.checkAlarmVolumeIsLow(this@observeAlarmVolumeIsLow))
-        }
-    }
-    contentResolver.registerContentObserver(
-        Settings.System.CONTENT_URI,
-        true,
-        observer
-    )
-    trySend(SoundUtil.checkAlarmVolumeIsLow(this@observeAlarmVolumeIsLow))
-    awaitClose {
-        contentResolver.unregisterContentObserver(observer)
     }
 }

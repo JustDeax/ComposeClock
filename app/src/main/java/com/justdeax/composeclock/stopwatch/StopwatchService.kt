@@ -43,8 +43,7 @@ class StopwatchService : Service() {
     private lateinit var intentReset: PendingIntent
     private lateinit var intentAddLap: PendingIntent
 
-    private val flag = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-
+    private val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var job: Job? = null
 
@@ -97,7 +96,7 @@ class StopwatchService : Service() {
         this,
         NOTIFICATION_REQUEST_CODE + 1,
         Intent(this, MainActivity::class.java).also { it.action = Page.Stopwatch.name },
-        flag
+        flags
     )
 
     private fun createPendingIntentService(code: Int, action: StopwatchAction) =
@@ -105,7 +104,7 @@ class StopwatchService : Service() {
             this,
             code,
             Intent(this, StopwatchService::class.java).also { it.action = action.name },
-            flag
+            flags
         )
 
     private fun setupNotification() {

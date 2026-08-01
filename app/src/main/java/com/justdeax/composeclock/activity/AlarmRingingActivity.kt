@@ -1,4 +1,4 @@
-package com.justdeax.composeclock.alarm
+package com.justdeax.composeclock.activity
 
 import android.content.Intent
 import android.os.Build
@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.justdeax.composeclock.alarm.AlarmService
 import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.AppThemePaletteStyle
 import com.justdeax.composeclock.data.DYNAMIC_COLOR_HEX

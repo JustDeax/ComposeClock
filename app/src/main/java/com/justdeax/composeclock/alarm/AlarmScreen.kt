@@ -507,7 +507,7 @@ fun EditBottomSheet(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = stringResource(weekday.toShortStringRes()),
+                                    text = stringResource(weekday.shortTitleResource),
                                     autoSize = TextAutoSize.StepBased(
                                         minFontSize = 10.sp,
                                         maxFontSize = 100.sp,

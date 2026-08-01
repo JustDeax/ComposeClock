@@ -42,7 +42,7 @@
             android:theme="@style/Theme.ComposeClock" />
 
         <activity
-            android:name=".alarm.AlarmRingingActivity"
+            android:name=".activity.AlarmRingingActivity"
             android:exported="false"
             android:launchMode="singleInstance"
             android:showWhenLocked="true"

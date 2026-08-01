@@ -10,6 +10,7 @@ import android.util.Log
 
 class AlarmScheduler(private val context: Context) {
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    private val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
     fun schedule(alarm: Alarm) {
         if (!alarm.enable) {
@@ -18,19 +19,16 @@ class AlarmScheduler(private val context: Context) {
         }
 
         val triggerTime = calculateNextTriggerTime(alarm.timeInMinutes, alarm.weekdays)
-
         val intent = Intent(context, AlarmReceiver::class.java).apply {
-            action = "ACTION_ALARM_RING"
-            putExtra("ALARM_ID", alarm.id)
+            action = ACTION_ALARM_RINGING
+            putExtra(ALARM_ID, alarm.id)
         }
-
         val pendingIntent = PendingIntent.getBroadcast(
             context,
             alarm.id.hashCode(),
             intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            flags
         )
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (alarmManager.canScheduleExactAlarms()) {
                 alarmManager.setExactAndAllowWhileIdle(
@@ -63,11 +61,6 @@ class AlarmScheduler(private val context: Context) {
 
     fun cancel(alarm: Alarm) {
         val intent = Intent(context, AlarmReceiver::class.java)
-        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        } else {
-            PendingIntent.FLAG_UPDATE_CURRENT
-        }
         val pendingIntent = PendingIntent.getBroadcast(
             context,
             alarm.id.hashCode(),

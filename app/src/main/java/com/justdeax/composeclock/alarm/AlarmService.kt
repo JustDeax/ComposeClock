@@ -16,6 +16,7 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.activity.AlarmRingingActivity
 
 class AlarmService : Service() {
     private var mediaPlayer: MediaPlayer? = null
@@ -24,7 +25,7 @@ class AlarmService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val alarmId = intent?.getStringExtra("ALARM_ID") ?: return START_NOT_STICKY
+        val alarmId = intent?.getStringExtra(ALARM_ID) ?: return START_NOT_STICKY
 
         startRinging()
         showNotification(alarmId)
@@ -63,10 +64,8 @@ class AlarmService : Service() {
 
     private fun showNotification(alarmId: String) {
         val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        val channelId = "alarm_service_channel"
-
         val channel = NotificationChannel(
-            channelId,
+            NOTIFICATION_CHANNEL_ID,
             "Alarm Channel",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
@@ -76,19 +75,19 @@ class AlarmService : Service() {
         notificationManager.createNotificationChannel(channel)
 
         val fullScreenIntent = Intent(this, AlarmRingingActivity::class.java).apply {
-            putExtra("ALARM_ID", alarmId)
+            putExtra(ALARM_ID, alarmId)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
 
         val fullScreenPendingIntent = PendingIntent.getActivity(
             this,
-            0,
+            NOTIFICATION_REQUEST_CODE,
             fullScreenIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         @SuppressLint("FullScreenIntentPolicy")
-        val notification = NotificationCompat.Builder(this, channelId)
+        val notification = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle("Alarm")
             .setContentText("Wake up!")
@@ -98,7 +97,7 @@ class AlarmService : Service() {
             .setOngoing(true)
             .build()
 
-        startForeground(101, notification)
+        startForeground(NOTIFICATION_ID, notification)
     }
 
     override fun onDestroy() {
@@ -106,5 +105,11 @@ class AlarmService : Service() {
         mediaPlayer?.stop()
         mediaPlayer?.release()
         vibrator?.cancel()
+    }
+
+    companion object {
+        private const val NOTIFICATION_CHANNEL_ID = "stopwatch_service_channel"
+        private const val NOTIFICATION_ID = 4267
+        private const val NOTIFICATION_REQUEST_CODE = 879
     }
 }

@@ -57,8 +57,7 @@ class TimerService : Service() {
     private lateinit var intentReset: PendingIntent
     private lateinit var intentAddMinute: PendingIntent
 
-    private val flag = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-
+    private val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var job: Job? = null
 
@@ -116,7 +115,7 @@ class TimerService : Service() {
         this,
         NOTIFICATION_REQUEST_CODE + 1,
         Intent(this, MainActivity::class.java).also { it.action = Page.Timer.name },
-        flag
+        flags
     )
 
     private fun createPendingIntentService(code: Int, action: TimerAction) =
@@ -124,7 +123,7 @@ class TimerService : Service() {
             this,
             code,
             Intent(this, TimerService::class.java).also { it.action = action.name },
-            flag
+            flags
         )
 
     private fun setupNotification() {
