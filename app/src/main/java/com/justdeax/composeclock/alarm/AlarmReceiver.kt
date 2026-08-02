@@ -34,13 +34,19 @@ class AlarmReceiver : BroadcastReceiver() {
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     val dataStoreManager = (context.applicationContext as App).dataStoreManager
+                    val alarm = getAlarmsFromDataStore(dataStoreManager).find { it.id == alarmId }
                     val snoozeLength = dataStoreManager.arSnoozeLength.flow.first()
+
                     val serviceIntent = Intent(context, AlarmService::class.java).apply {
                         this.action = AlarmAction.RINGING.name
                         putExtra(AlarmAction.SET_ID.name, alarmId)
+                        putExtra(AlarmAction.SET_NAME.name, alarm?.name)
                         putExtra(AlarmAction.SET_SNOOZE_LENGTH.name, snoozeLength)
                     }
                     ContextCompat.startForegroundService(context, serviceIntent)
+
+                    if (alarm == null) return@launch
+
                     rescheduleAlarm(dataStoreManager, context, alarmId)
                 } finally {
                     pendingResult.finish()
@@ -90,6 +96,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
     companion object {
         private const val ACTION_BOOT_COMPLETED = Intent.ACTION_BOOT_COMPLETED
-        private const val ACTION_LOCKED_BOOT_COMPLETED = "android.intent.action.LOCKED_BOOT_COMPLETED"
+        private const val ACTION_LOCKED_BOOT_COMPLETED =
+            "android.intent.action.LOCKED_BOOT_COMPLETED"
     }
 }

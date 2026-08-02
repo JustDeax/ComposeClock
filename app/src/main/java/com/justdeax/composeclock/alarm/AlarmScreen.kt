@@ -522,7 +522,8 @@ fun EditBottomSheet(
                                         maxFontSize = 100.sp,
                                         stepSize = 2.sp
                                     ),
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1
                                 )
                             }
                         }

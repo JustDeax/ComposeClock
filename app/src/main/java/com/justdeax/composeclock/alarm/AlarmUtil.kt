@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
 import java.util.UUID
 
 enum class AlarmAction {
-    RINGING, DISMISS, SNOOZE, SET_ID, SET_SNOOZE_LENGTH
+    RINGING, DISMISS, SNOOZE, SET_ID, SET_NAME, SET_SNOOZE_LENGTH
 }
 
 @Serializable

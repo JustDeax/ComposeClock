@@ -43,13 +43,14 @@ class AlarmService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent == null) return START_NOT_STICKY
         val alarmId = intent.getStringExtra(AlarmAction.SET_ID.name) ?: ""
+        val alarmName = intent.getStringExtra(AlarmAction.SET_NAME.name) ?: ""
         val snoozeLength = intent.getIntExtra(
                 AlarmAction.SET_SNOOZE_LENGTH.name,
                 DataStoreManager(this).arSnoozeLength.default
             )
 
         when (intent.action) {
-            AlarmAction.RINGING.name -> ringing(alarmId, snoozeLength)
+            AlarmAction.RINGING.name -> ringing(alarmId, alarmName, snoozeLength)
             AlarmAction.SNOOZE.name -> return snooze(alarmId, snoozeLength)
             AlarmAction.DISMISS.name -> return dismiss()
         }
@@ -57,13 +58,14 @@ class AlarmService : Service() {
         return START_REDELIVER_INTENT
     }
 
-    private fun createPendingIntentActivity(alarmId: String, snoozeLength: Int) =
+    private fun createPendingIntentActivity(alarmId: String, alarmName: String, snoozeLength: Int) =
         PendingIntent.getActivity(
             this,
             REQUEST_CODE,
             Intent(this, AlarmRingingActivity::class.java).also {
                 it.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 it.putExtra(AlarmAction.SET_ID.name, alarmId)
+                it.putExtra(AlarmAction.SET_NAME.name, alarmName)
                 it.putExtra(AlarmAction.SET_SNOOZE_LENGTH.name, snoozeLength)
             },
             flags
@@ -80,7 +82,7 @@ class AlarmService : Service() {
             flags
         )
 
-    private fun showNotification(alarmId: String, snoozeLength: Int) {
+    private fun showNotification(alarmId: String, alarmName: String, snoozeLength: Int) {
         val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
 
         val channel = NotificationChannel(
@@ -93,7 +95,7 @@ class AlarmService : Service() {
         }
         notificationManager.createNotificationChannel(channel)
 
-        val fullScreenIntent = createPendingIntentActivity(alarmId, snoozeLength)
+        val fullScreenIntent = createPendingIntentActivity(alarmId, alarmName, snoozeLength)
         val snoozeIntent =
             createPendingIntentService(REQUEST_CODE + 1, AlarmAction.SNOOZE, alarmId)
         val dismissIntent =
@@ -103,6 +105,7 @@ class AlarmService : Service() {
         val notification = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(getString(R.string.ar_notification))
+            .setContentText(alarmName)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setFullScreenIntent(fullScreenIntent, true)
@@ -147,9 +150,9 @@ class AlarmService : Service() {
         soundPlayManager.stop()
     }
 
-    private fun ringing(alarmId: String, snoozeLength: Int) {
+    private fun ringing(alarmId: String, alarmName: String, snoozeLength: Int) {
         startRinging()
-        showNotification(alarmId, snoozeLength)
+        showNotification(alarmId, alarmName, snoozeLength)
     }
 
     private fun snooze(alarmId: String, snoozeLength: Int): Int {
