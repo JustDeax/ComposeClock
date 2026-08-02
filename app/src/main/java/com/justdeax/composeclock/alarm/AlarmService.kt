@@ -11,6 +11,7 @@ import androidx.core.app.NotificationCompat
 import com.justdeax.composeclock.App
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.AlarmRingingActivity
+import com.justdeax.composeclock.data.DataStoreManager
 import com.justdeax.composeclock.util.ServiceId
 import com.justdeax.composeclock.util.SoundPlayManager
 import kotlinx.coroutines.CoroutineScope
@@ -40,26 +41,33 @@ class AlarmService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val alarmId = intent?.getStringExtra(AlarmAction.SET_ID.name) ?: return START_NOT_STICKY
+        if (intent == null) return START_NOT_STICKY
+        val alarmId = intent.getStringExtra(AlarmAction.SET_ID.name) ?: ""
+        val snoozeLength = intent.getIntExtra(
+                AlarmAction.SET_SNOOZE_LENGTH.name,
+                DataStoreManager(this).arSnoozeLength.default
+            )
 
         when (intent.action) {
-            AlarmAction.RINGING.name -> ringing(alarmId)
-            AlarmAction.SNOOZE.name -> return snooze(alarmId)
+            AlarmAction.RINGING.name -> ringing(alarmId, snoozeLength)
+            AlarmAction.SNOOZE.name -> return snooze(alarmId, snoozeLength)
             AlarmAction.DISMISS.name -> return dismiss()
         }
 
         return START_REDELIVER_INTENT
     }
 
-    private fun createPendingIntentActivity(alarmId: String) = PendingIntent.getActivity(
-        this,
-        REQUEST_CODE,
-        Intent(this, AlarmRingingActivity::class.java).also {
-            it.putExtra(AlarmAction.SET_ID.name, alarmId)
-            it.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        },
-        flags
-    )
+    private fun createPendingIntentActivity(alarmId: String, snoozeLength: Int) =
+        PendingIntent.getActivity(
+            this,
+            REQUEST_CODE,
+            Intent(this, AlarmRingingActivity::class.java).also {
+                it.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                it.putExtra(AlarmAction.SET_ID.name, alarmId)
+                it.putExtra(AlarmAction.SET_SNOOZE_LENGTH.name, snoozeLength)
+            },
+            flags
+        )
 
     private fun createPendingIntentService(code: Int, action: AlarmAction, alarmId: String) =
         PendingIntent.getService(
@@ -72,7 +80,7 @@ class AlarmService : Service() {
             flags
         )
 
-    private fun showNotification(alarmId: String) {
+    private fun showNotification(alarmId: String, snoozeLength: Int) {
         val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
 
         val channel = NotificationChannel(
@@ -85,11 +93,11 @@ class AlarmService : Service() {
         }
         notificationManager.createNotificationChannel(channel)
 
-        val fullScreenIntent = createPendingIntentActivity(alarmId)
+        val fullScreenIntent = createPendingIntentActivity(alarmId, snoozeLength)
         val snoozeIntent =
-            createPendingIntentService(REQUEST_CODE + 2, AlarmAction.SNOOZE, alarmId)
+            createPendingIntentService(REQUEST_CODE + 1, AlarmAction.SNOOZE, alarmId)
         val dismissIntent =
-            createPendingIntentService(REQUEST_CODE + 1, AlarmAction.DISMISS, alarmId)
+            createPendingIntentService(REQUEST_CODE + 2, AlarmAction.DISMISS, alarmId)
 
         @SuppressLint("FullScreenIntentPolicy")
         val notification = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
@@ -99,9 +107,9 @@ class AlarmService : Service() {
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setFullScreenIntent(fullScreenIntent, true)
             .setColorized(true)
-            .setAutoCancel(true)
+            .setAutoCancel(false)
             .setOngoing(true)
-            .addAction(R.drawable.round_snooze_24, getString(R.string.snooze), snoozeIntent)
+            .addAction(R.drawable.round_snooze_24, getString(R.string.snooze_value, snoozeLength), snoozeIntent)
             .addAction(R.drawable.round_stop_24, getString(R.string.dismiss), dismissIntent)
             .build()
 
@@ -139,19 +147,21 @@ class AlarmService : Service() {
         soundPlayManager.stop()
     }
 
-    private fun ringing(alarmId: String) {
+    private fun ringing(alarmId: String, snoozeLength: Int) {
         startRinging()
-        showNotification(alarmId)
+        showNotification(alarmId, snoozeLength)
     }
 
-    private fun snooze(alarmId: String): Int {
+    private fun snooze(alarmId: String, snoozeLength: Int): Int {
+        stopRinging()
         val alarmScheduler = AlarmScheduler(this)
-        alarmScheduler.snooze(alarmId)
+        alarmScheduler.snooze(alarmId, snoozeLength)
         stopSelf()
         return START_NOT_STICKY
     }
 
     private fun dismiss(): Int {
+        stopRinging()
         stopSelf()
         return START_NOT_STICKY
     }

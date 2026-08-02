@@ -73,7 +73,7 @@ class AlarmScheduler(private val context: Context) {
         alarmManager.cancel(pendingIntent)
     }
 
-    fun snooze(alarmId: String, minutes: Int = 2) {
+    fun snooze(alarmId: String, minutes: Int) {
         val triggerTime = System.currentTimeMillis() + minutes * 60 * 1000
         val intent = Intent(context, AlarmReceiver::class.java).apply {
             action = AlarmAction.RINGING.name

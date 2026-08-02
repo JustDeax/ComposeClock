@@ -94,6 +94,7 @@ fun SettingsScreen(
 
     AppTheme(appThemeMode, appThemeColor, appThemePaletteStyle) {
         Scaffold(
+            modifier = Modifier.fillMaxSize(),
             topBar = {
                 @OptIn(ExperimentalMaterial3Api::class)
                 TopAppBar(
@@ -121,7 +122,7 @@ fun SettingsScreen(
                         }
                     }
                 )
-            },
+            }
         ) { innerPadding ->
             Box(
                 Modifier
@@ -584,7 +585,9 @@ fun SettingsDropdownMenu(
     }
 }
 
-@Preview
+@Preview(
+    showSystemUi = true
+)
 @Composable
 fun SettingsScreenPreview() {
     AppTheme(

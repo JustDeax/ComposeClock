@@ -46,8 +46,7 @@ class DataStoreManager(context: Context) {
 
     //Alarm (ar)
     val arGraduallyIncreaseVolume = preference(booleanPreferencesKey("AR_GIV"), false)
-
-    //    val arSnoozeLength = preference(intPreferencesKey("AR_SL"), 10)
+    val arSnoozeLength = preference(intPreferencesKey("AR_SL"), 2)
 //    val arDismissStyle
 //    val arVolumeButtonAction
 //    val arStartWeekday

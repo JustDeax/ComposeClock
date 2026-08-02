@@ -195,7 +195,7 @@ class TimerService : Service() {
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setContentIntent(intentApp)
             .setColorized(true)
-            .setAutoCancel(true)
+            .setAutoCancel(false)
             .setOngoing(true)
             .addAction(R.drawable.round_stop_24, getString(R.string.stop), intentReset)
         return builder.build()

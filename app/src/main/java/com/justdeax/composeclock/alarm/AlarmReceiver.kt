@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.justdeax.composeclock.App
+import com.justdeax.composeclock.data.DataStoreManager
 import com.justdeax.composeclock.data.EMPTY_LIST
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,68 +15,81 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class AlarmReceiver : BroadcastReceiver() {
+
     override fun onReceive(context: Context, intent: Intent) {
+        val action = intent.action
         val alarmId = intent.getStringExtra(AlarmAction.SET_ID.name)
 
-        if (intent.action == ACTION_BOOT_COMPLETED || intent.action == ACTION_LOCKED_BOOT_COMPLETED) {
-            rescheduleAllAlarms(context)
-        } else if (intent.action == AlarmAction.RINGING.name && alarmId != null) {
-            val intent = Intent(context, AlarmService::class.java).apply {
-                action = AlarmAction.RINGING.name
-                putExtra(AlarmAction.SET_ID.name, alarmId)
-            }
-            ContextCompat.startForegroundService(context, intent)
-            reschedulingAlarm(context, alarmId)
-        }
-    }
-
-    private fun rescheduleAllAlarms(context: Context) {
-        val dataStoreManager = (context.applicationContext as App).dataStoreManager
-        val alarmScheduler = AlarmScheduler(context)
-
-        CoroutineScope(Dispatchers.IO).launch {
-            val json = dataStoreManager.arAlarmsJson.flow.first()
-            if (json != EMPTY_LIST) {
+        if (action == ACTION_BOOT_COMPLETED || action == ACTION_LOCKED_BOOT_COMPLETED) {
+            val pendingResult = goAsync()
+            CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    val alarms = Json.decodeFromString<List<Alarm>>(json)
-                    alarms.filter { it.enable }.forEach { alarmScheduler.schedule(it) }
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                    rescheduleAllAlarms(context)
+                } finally {
+                    pendingResult.finish()
                 }
             }
-        }
-    }
-
-    private fun reschedulingAlarm(context: Context, alarmId: String) {
-        val dataStoreManager = (context.applicationContext as App).dataStoreManager
-        val alarmScheduler = AlarmScheduler(context)
-
-        CoroutineScope(Dispatchers.IO).launch {
-            val json = dataStoreManager.arAlarmsJson.flow.first()
-            if (json != EMPTY_LIST) {
+        } else if (action == AlarmAction.RINGING.name && alarmId != null) {
+            val pendingResult = goAsync()
+            CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    val alarms = Json.decodeFromString<List<Alarm>>(json).toMutableList()
-                    val index = alarms.indexOfFirst { it.id == alarmId }
-                    if (index != -1) {
-                        val alarm = alarms[index]
-                        if (alarm.weekdays.isEmpty()) {
-                            alarms[index] = alarm.copy(enable = false)
-                            val newJson = Json.encodeToString(alarms)
-                            dataStoreManager.arAlarmsJson.set(newJson)
-                        } else {
-                            alarmScheduler.schedule(alarm)
-                        }
+                    val dataStoreManager = (context.applicationContext as App).dataStoreManager
+                    val snoozeLength = dataStoreManager.arSnoozeLength.flow.first()
+                    val serviceIntent = Intent(context, AlarmService::class.java).apply {
+                        this.action = AlarmAction.RINGING.name
+                        putExtra(AlarmAction.SET_ID.name, alarmId)
+                        putExtra(AlarmAction.SET_SNOOZE_LENGTH.name, snoozeLength)
                     }
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                    ContextCompat.startForegroundService(context, serviceIntent)
+                    rescheduleAlarm(dataStoreManager, context, alarmId)
+                } finally {
+                    pendingResult.finish()
                 }
             }
+        }
+    }
+
+    private suspend fun rescheduleAllAlarms(context: Context) {
+        val dataStoreManager = (context.applicationContext as App).dataStoreManager
+        val alarmScheduler = AlarmScheduler(context)
+
+        val alarms = getAlarmsFromDataStore(dataStoreManager)
+        alarms.filter { it.enable }.forEach { alarmScheduler.schedule(it) }
+    }
+
+    private suspend fun rescheduleAlarm(
+        dataStoreManager: DataStoreManager,
+        context: Context,
+        alarmId: String
+    ) {
+        val alarmScheduler = AlarmScheduler(context)
+        val alarms = getAlarmsFromDataStore(dataStoreManager).toMutableList()
+
+        val index = alarms.indexOfFirst { it.id == alarmId }
+        if (index != -1) {
+            val alarm = alarms[index]
+            if (alarm.weekdays.isEmpty()) {
+                alarms[index] = alarm.copy(enable = false)
+                val newJson = Json.encodeToString(alarms)
+                dataStoreManager.arAlarmsJson.set(newJson)
+            } else {
+                alarmScheduler.schedule(alarm)
+            }
+        }
+    }
+
+    private suspend fun getAlarmsFromDataStore(dataStoreManager: DataStoreManager): List<Alarm> {
+        return try {
+            val json = dataStoreManager.arAlarmsJson.flow.first()
+            if (json != EMPTY_LIST) Json.decodeFromString<List<Alarm>>(json) else emptyList()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            emptyList()
         }
     }
 
     companion object {
-        private const val ACTION_BOOT_COMPLETED = "android.intent.action.BOOT_COMPLETED"
-        private const val ACTION_LOCKED_BOOT_COMPLETED =
-            "android.intent.action.LOCKED_BOOT_COMPLETED"
+        private const val ACTION_BOOT_COMPLETED = Intent.ACTION_BOOT_COMPLETED
+        private const val ACTION_LOCKED_BOOT_COMPLETED = "android.intent.action.LOCKED_BOOT_COMPLETED"
     }
 }
