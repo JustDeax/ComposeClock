@@ -4,11 +4,13 @@ import androidx.annotation.StringRes
 import com.justdeax.composeclock.R
 import com.materialkolor.PaletteStyle
 
-const val INTENT_THEME_MODE = "theme_mode"
-const val INTENT_THEME_COLOR = "theme color"
-const val INTENT_THEME_PALETTE_STYLE = "theme palette style"
-
 const val EMPTY_LIST = ""
+
+data class AppThemeData(
+    val mode: Int = AppThemeMode.System.ordinal,
+    val color: Int = AppThemeColor.STANDARD_HEX,
+    val paletteStyle: Int = PaletteStyle.TonalSpot.ordinal
+)
 
 enum class AppThemeMode(@StringRes val titleRes: Int) {
     System(R.string.system),

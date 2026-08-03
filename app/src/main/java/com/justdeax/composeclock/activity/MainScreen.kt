@@ -1,6 +1,5 @@
 package com.justdeax.composeclock.activity
 
-import android.content.Intent
 import android.content.res.Configuration
 import android.widget.Toast
 import androidx.compose.foundation.layout.Row
@@ -30,9 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.alarm.AlarmScreen
 import com.justdeax.composeclock.alarm.AlarmViewModel
-import com.justdeax.composeclock.data.INTENT_THEME_COLOR
-import com.justdeax.composeclock.data.INTENT_THEME_MODE
-import com.justdeax.composeclock.data.INTENT_THEME_PALETTE_STYLE
+import com.justdeax.composeclock.data.AppThemeData
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.SettingsViewModel
 import com.justdeax.composeclock.stopwatch.StopwatchScreen
@@ -271,11 +268,15 @@ fun MainDropdownMenu(
             drawRes = R.drawable.round_settings_24
         ) {
             showTopAppBarMenu = false
-            val intent = Intent(context, SettingsActivity::class.java).apply {
-                putExtra(INTENT_THEME_MODE, appThemeMode)
-                putExtra(INTENT_THEME_COLOR, appThemeColor)
-                putExtra(INTENT_THEME_PALETTE_STYLE, appThemePaletteStyle)
-            }
+            val intent = SettingsViewModel.setThemeDataIntent(
+                context,
+                SettingsActivity::class.java,
+                AppThemeData(
+                    appThemeMode,
+                    appThemeColor,
+                    appThemePaletteStyle
+                )
+            )
             context.startActivity(intent)
         }
 

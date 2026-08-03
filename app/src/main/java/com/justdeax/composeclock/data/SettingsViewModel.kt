@@ -1,13 +1,13 @@
 package com.justdeax.composeclock.data
 
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
-import com.materialkolor.PaletteStyle
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -45,13 +45,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     var initialPage = mutableStateOf(DEFAULT_PAGE)
         private set
 
-    var initialThemeMode = mutableIntStateOf(AppThemeMode.System.ordinal)
+    var initialThemeMode = mutableIntStateOf(AppThemeData().mode)
         private set
 
-    var initialThemeColor = mutableIntStateOf(AppThemeColor.STANDARD_HEX)
+    var initialThemeColor = mutableIntStateOf(AppThemeData().color)
         private set
 
-    var initialThemePaletteStyle = mutableIntStateOf(PaletteStyle.TonalSpot.ordinal)
+    var initialThemePaletteStyle = mutableIntStateOf(AppThemeData().paletteStyle)
         private set
 
     fun setupInitialData(intent: Intent?) {
@@ -74,19 +74,49 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun setupActivityData(intent: Intent?) {
-        val defaultIntentExtra = Int.MIN_VALUE
+        val appThemeData = getThemeDataIntent(intent)
+        initialThemeMode.intValue = appThemeData.mode
+        initialThemeColor.intValue = appThemeData.color
+        initialThemePaletteStyle.intValue = appThemeData.paletteStyle
+    }
 
-        val intentThemeMode = intent?.getIntExtra(INTENT_THEME_MODE, defaultIntentExtra)
-            ?: defaultIntentExtra
-        val intentThemeColor = intent?.getIntExtra(INTENT_THEME_COLOR, defaultIntentExtra)
-            ?: defaultIntentExtra
-        val intentThemePaletteStyle =
-            intent?.getIntExtra(INTENT_THEME_PALETTE_STYLE, defaultIntentExtra)
-                ?: defaultIntentExtra
+    companion object {
+        private const val INTENT_THEME_MODE = "theme_mode"
+        private const val INTENT_THEME_COLOR = "theme color"
+        private const val INTENT_THEME_PALETTE_STYLE = "theme palette style"
 
-        if (intentThemeMode != defaultIntentExtra) initialThemeMode.intValue = intentThemeMode
-        if (intentThemeColor != defaultIntentExtra) initialThemeColor.intValue = intentThemeColor
-        if (intentThemePaletteStyle != defaultIntentExtra) initialThemePaletteStyle.intValue =
-            intentThemePaletteStyle
+        fun getThemeDataIntent(intent: Intent?): AppThemeData {
+            return if (intent == null) {
+                AppThemeData()
+            } else {
+                AppThemeData(
+                    intent.getIntExtra(
+                        INTENT_THEME_MODE,
+                        AppThemeData().mode
+                    ),
+                    intent.getIntExtra(
+                        INTENT_THEME_COLOR,
+                        AppThemeData().color
+                    ),
+                    intent.getIntExtra(
+                        INTENT_THEME_PALETTE_STYLE,
+                        AppThemeData().paletteStyle
+                    )
+                )
+            }
+        }
+
+        fun setThemeDataIntent(
+            packageContext: Context,
+            cls: Class<out Any>,
+            appThemeData: AppThemeData
+        ): Intent {
+            val intent = Intent(packageContext, cls).apply {
+                putExtra(INTENT_THEME_MODE, appThemeData.mode)
+                putExtra(INTENT_THEME_COLOR, appThemeData.color)
+                putExtra(INTENT_THEME_PALETTE_STYLE, appThemeData.paletteStyle)
+            }
+            return intent
+        }
     }
 }
