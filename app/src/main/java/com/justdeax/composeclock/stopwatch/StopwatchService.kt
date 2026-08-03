@@ -160,7 +160,7 @@ class StopwatchService : Service() {
                     getString(R.string.resume),
                     startResumeIntent
                 )
-                .addAction(R.drawable.round_stop_24, getString(R.string.stop), resetIntent)
+                .addAction(R.drawable.round_refresh_24, getString(R.string.reset), resetIntent)
         }
         return builder.build()
     }

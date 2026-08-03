@@ -292,8 +292,8 @@ fun StopwatchControlPad(
             .padding(8.dp)
     ) {
         Icon(
-            painter = painterResource(R.drawable.round_stop_24),
-            contentDescription = stringResource(R.string.stop)
+            painter = painterResource(R.drawable.round_refresh_24),
+            contentDescription = stringResource(R.string.reset)
         )
     }
     AnimatedMainButton(
