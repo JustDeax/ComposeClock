@@ -38,11 +38,11 @@ class StopwatchService : Service() {
     override fun onBind(intent: Intent?): IBinder = binder
 
     private lateinit var notificationManager: NotificationManager
-    private lateinit var intentApp: PendingIntent
-    private lateinit var intentStartResume: PendingIntent
-    private lateinit var intentPause: PendingIntent
-    private lateinit var intentReset: PendingIntent
-    private lateinit var intentAddLap: PendingIntent
+    private lateinit var appIntent: PendingIntent
+    private lateinit var startResumeIntent: PendingIntent
+    private lateinit var pauseIntent: PendingIntent
+    private lateinit var resetIntent: PendingIntent
+    private lateinit var addLapIntent: PendingIntent
 
     private val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -120,22 +120,22 @@ class StopwatchService : Service() {
         }
         notificationManager.createNotificationChannel(notificationChannel)
 
-        intentApp = createPendingIntentActivity()
-        intentStartResume =
+        appIntent = createPendingIntentActivity()
+        startResumeIntent =
             createPendingIntentService(REQUEST_CODE + 1, StopwatchAction.START_RESUME)
-        intentPause =
+        pauseIntent =
             createPendingIntentService(REQUEST_CODE + 2, StopwatchAction.PAUSE)
-        intentReset =
+        resetIntent =
             createPendingIntentService(REQUEST_CODE + 3, StopwatchAction.RESET)
-        intentAddLap =
+        addLapIntent =
             createPendingIntentService(REQUEST_CODE + 4, StopwatchAction.ADD_LAP)
     }
 
     private fun getNotification(timeText: String): Notification {
         val builder = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
-            .setAutoCancel(false)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentIntent(intentApp)
+            .setContentIntent(appIntent)
+            .setAutoCancel(false)
             .setOngoing(true)
             .setSilent(true)
 
@@ -150,8 +150,8 @@ class StopwatchService : Service() {
             builder
                 .setContentTitle(getString(R.string.sw_notification, timeText))
                 .setContentText(lapItem)
-                .addAction(R.drawable.round_pause_24, getString(R.string.pause), intentPause)
-                .addAction(R.drawable.round_flag_24, getString(R.string.add_lap), intentAddLap)
+                .addAction(R.drawable.round_pause_24, getString(R.string.pause), pauseIntent)
+                .addAction(R.drawable.round_flag_24, getString(R.string.add_lap), addLapIntent)
         } else {
             builder
                 .setContentTitle(getString(R.string.sw_notification_paused, timeText))
@@ -159,9 +159,9 @@ class StopwatchService : Service() {
                 .addAction(
                     R.drawable.round_play_arrow_24,
                     getString(R.string.resume),
-                    intentStartResume
+                    startResumeIntent
                 )
-                .addAction(R.drawable.round_stop_24, getString(R.string.stop), intentReset)
+                .addAction(R.drawable.round_stop_24, getString(R.string.stop), resetIntent)
         }
         return builder.build()
     }

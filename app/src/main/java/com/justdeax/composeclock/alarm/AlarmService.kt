@@ -12,6 +12,7 @@ import com.justdeax.composeclock.App
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.AlarmRingingActivity
 import com.justdeax.composeclock.data.DataStoreManager
+import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.util.ServiceId
 import com.justdeax.composeclock.util.SoundPlayManager
 import kotlinx.coroutines.CoroutineScope
@@ -45,9 +46,9 @@ class AlarmService : Service() {
         val alarmId = intent.getStringExtra(AlarmAction.SET_ID.name) ?: ""
         val alarmName = intent.getStringExtra(AlarmAction.SET_NAME.name) ?: ""
         val snoozeLength = intent.getIntExtra(
-                AlarmAction.SET_SNOOZE_LENGTH.name,
-                DataStoreManager(this).arSnoozeLength.default
-            )
+            AlarmAction.SET_SNOOZE_LENGTH.name,
+            DataStoreManager(this).arSnoozeLength.default
+        )
 
         when (intent.action) {
             AlarmAction.RINGING.name -> ringing(alarmId, alarmName, snoozeLength)
@@ -63,6 +64,7 @@ class AlarmService : Service() {
             this,
             REQUEST_CODE,
             Intent(this, AlarmRingingActivity::class.java).also {
+                it.action = Page.Alarm.name
                 it.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 it.putExtra(AlarmAction.SET_ID.name, alarmId)
                 it.putExtra(AlarmAction.SET_NAME.name, alarmName)
@@ -109,10 +111,15 @@ class AlarmService : Service() {
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setFullScreenIntent(fullScreenIntent, true)
+            .setContentIntent(fullScreenIntent)
             .setColorized(true)
             .setAutoCancel(false)
             .setOngoing(true)
-            .addAction(R.drawable.round_snooze_24, getString(R.string.snooze_value, snoozeLength), snoozeIntent)
+            .addAction(
+                R.drawable.round_snooze_24,
+                getString(R.string.snooze_value, snoozeLength),
+                snoozeIntent
+            )
             .addAction(R.drawable.round_stop_24, getString(R.string.dismiss), dismissIntent)
             .build()
 

@@ -1,5 +1,6 @@
 package com.justdeax.composeclock.timer
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -13,6 +14,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.justdeax.composeclock.App
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.activity.AlarmRingingActivity
 import com.justdeax.composeclock.activity.MainActivity
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.util.ServiceId
@@ -43,11 +45,11 @@ class TimerService : Service() {
     override fun onBind(intent: Intent?): IBinder = binder
 
     private lateinit var notificationManager: NotificationManager
-    private lateinit var intentApp: PendingIntent
-    private lateinit var intentStartResume: PendingIntent
-    private lateinit var intentPause: PendingIntent
-    private lateinit var intentReset: PendingIntent
-    private lateinit var intentAddMinute: PendingIntent
+    private lateinit var appIntent: PendingIntent
+    private lateinit var startResumeIntent: PendingIntent
+    private lateinit var pauseIntent: PendingIntent
+    private lateinit var resetIntent: PendingIntent
+    private lateinit var addMinuteIntent: PendingIntent
     private lateinit var soundPlayManager: SoundPlayManager
 
     private val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -102,10 +104,10 @@ class TimerService : Service() {
         scope.cancel()
     }
 
-    private fun createPendingIntentActivity() = PendingIntent.getActivity(
+    private fun createPendingIntentActivity(cls: Class<out Any>) = PendingIntent.getActivity(
         this,
         REQUEST_CODE,
-        Intent(this, MainActivity::class.java).also { it.action = Page.Timer.name },
+        Intent(this, cls).also { it.action = Page.Timer.name },
         flags
     )
 
@@ -140,33 +142,33 @@ class TimerService : Service() {
         }
         notificationManager.createNotificationChannel(notificationEndedChannel)
 
-        intentApp = createPendingIntentActivity()
-        intentStartResume =
+        appIntent = createPendingIntentActivity(MainActivity::class.java)
+        startResumeIntent =
             createPendingIntentService(REQUEST_CODE + 1, TimerAction.START_RESUME)
-        intentPause =
+        pauseIntent =
             createPendingIntentService(REQUEST_CODE + 2, TimerAction.PAUSE)
-        intentReset =
+        resetIntent =
             createPendingIntentService(REQUEST_CODE + 3, TimerAction.RESET)
-        intentAddMinute =
+        addMinuteIntent =
             createPendingIntentService(REQUEST_CODE + 4, TimerAction.ADD_MINUTE)
     }
 
     private fun getNotification(timeText: String): Notification {
         val builder = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
-            .setAutoCancel(false)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentIntent(intentApp)
+            .setContentIntent(appIntent)
+            .setAutoCancel(false)
             .setOngoing(true)
             .setSilent(true)
 
         if (_isRunning.value) {
             builder
                 .setContentTitle(getString(R.string.tm_notification, timeText))
-                .addAction(R.drawable.round_pause_24, getString(R.string.pause), intentPause)
+                .addAction(R.drawable.round_pause_24, getString(R.string.pause), pauseIntent)
                 .addAction(
                     R.drawable.round_exposure_plus_1_24,
                     getString(R.string.add_minute),
-                    intentAddMinute
+                    addMinuteIntent
                 )
         } else {
             builder
@@ -174,14 +176,17 @@ class TimerService : Service() {
                 .addAction(
                     R.drawable.round_play_arrow_24,
                     getString(R.string.resume),
-                    intentStartResume
+                    startResumeIntent
                 )
-                .addAction(R.drawable.round_stop_24, getString(R.string.stop), intentReset)
+                .addAction(R.drawable.round_stop_24, getString(R.string.stop), resetIntent)
         }
         return builder.build()
     }
 
     private fun getEndedNotification(timeText: String): Notification {
+        val fullScreenIntent = createPendingIntentActivity(AlarmRingingActivity::class.java)
+
+        @SuppressLint("FullScreenIntentPolicy")
         val builder = NotificationCompat.Builder(this, NOTIF_FINISH_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(
@@ -193,11 +198,12 @@ class TimerService : Service() {
             .setContentText(timeText)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setContentIntent(intentApp)
+            .setFullScreenIntent(fullScreenIntent, true)
+            .setContentIntent(appIntent)
             .setColorized(true)
             .setAutoCancel(false)
             .setOngoing(true)
-            .addAction(R.drawable.round_stop_24, getString(R.string.stop), intentReset)
+            .addAction(R.drawable.round_stop_24, getString(R.string.stop), resetIntent)
         return builder.build()
     }
 

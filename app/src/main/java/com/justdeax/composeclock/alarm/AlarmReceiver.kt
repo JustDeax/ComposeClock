@@ -5,10 +5,8 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.justdeax.composeclock.App
-import com.justdeax.composeclock.data.AppThemeData
 import com.justdeax.composeclock.data.DataStoreManager
 import com.justdeax.composeclock.data.EMPTY_LIST
-import com.justdeax.composeclock.data.SettingsViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -37,35 +35,20 @@ class AlarmReceiver : BroadcastReceiver() {
                     val dataStoreManager = (context.applicationContext as App).dataStoreManager
                     dataStoreManager.apply {
                         val data = preferences.first()
-                        val appThemeMode = data[appThemeMode.key]
-                            ?: appThemeMode.default
-                        val appThemeColor = data[appThemeColor.key]
-                            ?: appThemeColor.default
-                        val appThemePaletteStyle = data[appThemePaletteStyle.key]
-                            ?: appThemePaletteStyle.default
-
                         val alarm = getAlarmsFromDataStore {
                             data[arAlarmsJson.key] ?: arAlarmsJson.default
                         }.find { it.id == alarmId }
                         val snoozeLength = data[arSnoozeLength.key] ?: arSnoozeLength.default
 
-                        val serviceIntent = SettingsViewModel.setThemeDataIntent(
-                            context,
-                            AlarmService::class.java,
-                            AppThemeData(
-                                appThemeMode,
-                                appThemeColor,
-                                appThemePaletteStyle
-                            )
-                        ).apply {
+                        if (alarm == null) return@launch
+
+                        val serviceIntent = Intent(context, AlarmService::class.java).apply {
                             this.action = AlarmAction.RINGING.name
                             putExtra(AlarmAction.SET_ID.name, alarmId)
-                            putExtra(AlarmAction.SET_NAME.name, alarm?.name)
+                            putExtra(AlarmAction.SET_NAME.name, alarm.name)
                             putExtra(AlarmAction.SET_SNOOZE_LENGTH.name, snoozeLength)
                         }
                         ContextCompat.startForegroundService(context, serviceIntent)
-
-                        if (alarm == null) return@launch
 
                         rescheduleAlarm(this, context, alarmId)
                     }

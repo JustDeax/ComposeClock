@@ -15,7 +15,7 @@ import com.justdeax.composeclock.data.SettingsViewModel
 class AlarmRingingActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val appThemeData = SettingsViewModel.getThemeDataIntent(intent)
+        val appThemeData = SettingsViewModel.getThemeDataFromPreferences(application)
         val alarmId = intent.getStringExtra(AlarmAction.SET_ID.name) ?: ""
         val alarmName = intent.getStringExtra(AlarmAction.SET_NAME.name) ?: ""
         val snoozeLength = intent.getIntExtra(AlarmAction.SET_SNOOZE_LENGTH.name, 10)

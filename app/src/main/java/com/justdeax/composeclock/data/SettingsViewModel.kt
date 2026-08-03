@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val dataStoreManager = (application as App).dataStoreManager
@@ -117,6 +118,23 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 putExtra(INTENT_THEME_PALETTE_STYLE, appThemeData.paletteStyle)
             }
             return intent
+        }
+
+        fun getThemeDataFromPreferences(application: Application): AppThemeData {
+            return runBlocking {
+                val dataStoreManager = (application as App).dataStoreManager
+                with(dataStoreManager) {
+                    val data = preferences.first()
+                    AppThemeData(
+                        data[appThemeMode.key]
+                            ?: appThemeMode.default,
+                        data[appThemeColor.key]
+                            ?: appThemeColor.default,
+                        data[appThemePaletteStyle.key]
+                            ?: appThemePaletteStyle.default
+                    )
+                }
+            }
         }
     }
 }
