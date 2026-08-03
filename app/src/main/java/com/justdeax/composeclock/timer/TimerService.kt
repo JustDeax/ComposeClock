@@ -85,16 +85,15 @@ class TimerService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        intent?.action?.let { actionName ->
-            when (actionName) {
-                TimerAction.START_RESUME.name -> startResume(
-                    intent.getLongExtra(TimerAction.SET_TOTAL_TIME.name, 0L)
-                )
+        val action = intent?.action ?: return START_NOT_STICKY
+        when (action) {
+            TimerAction.START_RESUME.name -> startResume(
+                intent.getLongExtra(TimerAction.SET_TOTAL_TIME.name, 0L)
+            )
 
-                TimerAction.PAUSE.name -> pause()
-                TimerAction.RESET.name -> reset(true)
-                TimerAction.ADD_MINUTE.name -> addMinute()
-            }
+            TimerAction.PAUSE.name -> pause()
+            TimerAction.RESET.name -> reset(false)
+            TimerAction.ADD_MINUTE.name -> addMinute()
         }
         return START_NOT_STICKY
     }
@@ -178,7 +177,7 @@ class TimerService : Service() {
                     getString(R.string.resume),
                     startResumeIntent
                 )
-                .addAction(R.drawable.round_stop_24, getString(R.string.stop), resetIntent)
+                .addAction(R.drawable.round_refresh_24, getString(R.string.reset), resetIntent)
         }
         return builder.build()
     }
@@ -203,7 +202,8 @@ class TimerService : Service() {
             .setColorized(true)
             .setAutoCancel(false)
             .setOngoing(true)
-            .addAction(R.drawable.round_stop_24, getString(R.string.stop), resetIntent)
+            .addAction(R.drawable.round_refresh_24, getString(R.string.reset), resetIntent)
+            .addAction(R.drawable.round_add_24, getString(R.string.add_minute), addMinuteIntent)
         return builder.build()
     }
 
@@ -327,9 +327,17 @@ class TimerService : Service() {
         if (!_isStarted.value) return
 
         val minute = 60000L
-        _totalTime.value += minute
-        onPauseTime += minute
-        _elapsedTime.value += minute
+        if (_isEnded.value) {
+            _totalTime.value = minute
+            onPauseTime = minute
+            _elapsedTime.value = minute
+            _isEnded.value = false
+            stopRinging()
+        } else {
+            _totalTime.value += minute
+            onPauseTime += minute
+            _elapsedTime.value += minute
+        }
 
         val timeText = TimeF(_elapsedTime.value).toTimerSeconds()
         updateNotification(timeText)

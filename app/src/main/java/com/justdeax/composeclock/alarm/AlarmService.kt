@@ -42,7 +42,7 @@ class AlarmService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent == null) return START_NOT_STICKY
+        val action = intent?.action ?: return START_NOT_STICKY
         val alarmId = intent.getStringExtra(AlarmAction.SET_ID.name) ?: ""
         val alarmName = intent.getStringExtra(AlarmAction.SET_NAME.name) ?: ""
         val snoozeLength = intent.getIntExtra(
@@ -50,7 +50,7 @@ class AlarmService : Service() {
             DataStoreManager(this).arSnoozeLength.default
         )
 
-        when (intent.action) {
+        when (action) {
             AlarmAction.RINGING.name -> ringing(alarmId, alarmName, snoozeLength)
             AlarmAction.SNOOZE.name -> return snooze(alarmId, snoozeLength)
             AlarmAction.DISMISS.name -> return dismiss()

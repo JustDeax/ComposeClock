@@ -222,7 +222,9 @@ fun TimerScreenContent(
                 else startResume()
             },
             onLongClick = {
-                textChange(TimerViewModel.DEFAULT_TIMER_CHARS.toCharArray())
+                if (isEnded) reset(true)
+                else if (isRunning) reset(false)
+                else textChange(TimerViewModel.DEFAULT_TIMER_CHARS.toCharArray())
             }
         )
 
@@ -526,18 +528,12 @@ fun TimerControlPad(
 
     if (isStarted) {
         AnimatedButton(
-            onClick = { if (isEnded) reset(true) else addMinute() },
+            onClick = { addMinute() },
             modifier = buttonModifier
         ) {
             Icon(
-                painter = painterResource(
-                    if (isEnded) R.drawable.round_stop_24
-                    else R.drawable.round_exposure_plus_1_24
-                ),
-                contentDescription = stringResource(
-                    if (isEnded) R.string.stop
-                    else R.string.add_minute
-                )
+                painter = painterResource(R.drawable.round_exposure_plus_1_24),
+                contentDescription = stringResource(R.string.add_minute)
             )
         }
     } else {

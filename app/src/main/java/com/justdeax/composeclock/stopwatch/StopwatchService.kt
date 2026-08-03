@@ -77,13 +77,12 @@ class StopwatchService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        intent?.action?.let { actionName ->
-            when (actionName) {
-                StopwatchAction.START_RESUME.name -> startResume()
-                StopwatchAction.PAUSE.name -> pause()
-                StopwatchAction.RESET.name -> reset()
-                StopwatchAction.ADD_LAP.name -> addLap()
-            }
+        val action = intent?.action ?: return START_NOT_STICKY
+        when (action) {
+            StopwatchAction.START_RESUME.name -> startResume()
+            StopwatchAction.PAUSE.name -> pause()
+            StopwatchAction.RESET.name -> reset()
+            StopwatchAction.ADD_LAP.name -> addLap()
         }
         return START_NOT_STICKY
     }
