@@ -29,7 +29,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.ScreenPreview
@@ -115,8 +116,8 @@ fun AlarmScreenContent(
     val context = LocalContext.current
     val is24Hour = remember(context) { DateFormat.is24HourFormat(context) }
 
-    var timePickerAlarmIndex by remember { mutableStateOf<Int?>(null) }
-    var editBottomSheetAlarmIndex by remember { mutableStateOf<Int?>(null) }
+    var timePickerAlarmId by remember { mutableStateOf<String?>(null) }
+    var editBottomSheetAlarmId by remember { mutableStateOf<String?>(null) }
 
     Box(
         Modifier
@@ -129,7 +130,7 @@ fun AlarmScreenContent(
         val inactiveBackground = MaterialTheme.colorScheme.surfaceContainer
         val inactiveColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
         val activeBackground = MaterialTheme.colorScheme.secondaryContainer
-        val activeColor = MaterialTheme.colorScheme.primaryFixed
+        val activeColor = MaterialTheme.colorScheme.onSecondaryContainer
 
         val inactiveWordsTextStyle = remember {
             TextStyle(
@@ -252,7 +253,7 @@ fun AlarmScreenContent(
                     }
                 }
             }
-            itemsIndexed(alarms, key = { _, alarm -> alarm.id }) { index, alarm ->
+            items(alarms, key = { it.id }) { alarm ->
                 val dismissState = rememberSwipeToDismissBoxState(
                     SwipeToDismissBoxValue.Settled,
                     SwipeToDismissBoxDefaults.positionalThreshold
@@ -289,7 +290,7 @@ fun AlarmScreenContent(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(24.dp))
                             .clickable {
-                                editBottomSheetAlarmIndex = index
+                                editBottomSheetAlarmId = alarm.id
                             },
                         shape = RoundedCornerShape(24.dp),
                         color =
@@ -320,7 +321,7 @@ fun AlarmScreenContent(
                                         if (alarm.enable) activeTimeInMinutesTextStyle
                                         else inactiveTimeInMinutesTextStyle,
                                     modifier = Modifier.clickable {
-                                        timePickerAlarmIndex = index
+                                        timePickerAlarmId = alarm.id
                                     }
                                 )
                             }
@@ -355,9 +356,7 @@ fun AlarmScreenContent(
         }
 
         AnimatedButton(
-            onClick = {
-                timePickerAlarmIndex = -1
-            },
+            onClick = { timePickerAlarmId = "" },
             modifier = Modifier
                 .padding(bottom = 8.dp, end = 8.dp)
                 .padding(8.dp)
@@ -375,31 +374,37 @@ fun AlarmScreenContent(
         }
     }
 
-    if (timePickerAlarmIndex != null) {
-        val alarm = remember(timePickerAlarmIndex) {
-            alarms.getOrNull(timePickerAlarmIndex ?: -1)
+    if (timePickerAlarmId != null) {
+        val alarm = remember(timePickerAlarmId) {
+            alarms.find { it.id == timePickerAlarmId }
         }
         TimePickerDialog(
             isPortrait = isPortrait,
             timeInMinutes = alarm?.timeInMinutes ?: 0,
             is24Hour = is24Hour,
-            onDismiss = { timePickerAlarmIndex = null },
+            onDismiss = { timePickerAlarmId = null },
         ) { hour, minute ->
             val timeInMinutes = hour * 60 + minute
-            if (alarm != null) update(alarm.copy(timeInMinutes = timeInMinutes))
-            else add(timeInMinutes)
-            timePickerAlarmIndex = null
+            if (alarm == null) add(timeInMinutes)
+            else update(alarm.copy(timeInMinutes = timeInMinutes))
+            timePickerAlarmId = null
         }
     }
 
-    if (editBottomSheetAlarmIndex != null) {
+    if (editBottomSheetAlarmId != null) {
+        val alarm = remember(editBottomSheetAlarmId, alarms) {
+            alarms.find { it.id == editBottomSheetAlarmId }
+        }
+
+        if (alarm == null) return
+
         EditBottomSheet(
             is24Hour = is24Hour,
-            currentAlarm = alarms.getOrNull(editBottomSheetAlarmIndex ?: -1),
+            currentAlarm = alarm,
             update = update,
-            updateTime = { timePickerAlarmIndex = editBottomSheetAlarmIndex },
+            updateTime = { timePickerAlarmId = editBottomSheetAlarmId },
             remove = remove,
-            onDismissRequest = { editBottomSheetAlarmIndex = null }
+            onDismissRequest = { editBottomSheetAlarmId = null }
         )
     }
 }
@@ -408,18 +413,20 @@ fun AlarmScreenContent(
 @OptIn(ExperimentalMaterial3Api::class)
 fun EditBottomSheet(
     is24Hour: Boolean,
-    currentAlarm: Alarm?,
+    currentAlarm: Alarm,
     update: (Alarm) -> Unit,
     updateTime: () -> Unit,
     remove: (Alarm) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
-    if (currentAlarm == null) return
-
     val bottomSheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
 
     var alarm by remember { mutableStateOf(currentAlarm) }
+
+    LaunchedEffect(currentAlarm) {
+        alarm = currentAlarm
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -449,10 +456,14 @@ fun EditBottomSheet(
                     .padding(bottom = (46 + 12 + 12).dp),
                 verticalArrangement = Arrangement.spacedBy(28.dp)
             ) {
+                val saveAndUpdateTime = {
+                    //update(alarm)
+                    updateTime
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { updateTime() },
+                        .clickable { saveAndUpdateTime() },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -467,7 +478,7 @@ fun EditBottomSheet(
                     )
                     Spacer(Modifier.width(12.dp))
                     OutlinedButton(
-                        onClick = { updateTime() }
+                        onClick = saveAndUpdateTime()
                     ) {
                         Text("Edit")
                     }
@@ -502,7 +513,7 @@ fun EditBottomSheet(
                                     if (selected) MaterialTheme.colorScheme.secondaryContainer
                                     else MaterialTheme.colorScheme.background,
                                 contentColor =
-                                    if (selected) MaterialTheme.colorScheme.primaryFixed
+                                    if (selected) MaterialTheme.colorScheme.onSecondaryContainer
                                     else MaterialTheme.colorScheme.onBackground
                             ),
                             modifier = Modifier
@@ -581,10 +592,6 @@ fun EditBottomSheet(
             }
         }
     }
-
-    LaunchedEffect(currentAlarm) {
-        alarm = currentAlarm
-    }
 }
 
 @Preview(
@@ -634,7 +641,9 @@ fun AlarmScreenPreview() {
     ScreenPreview(
         isPortrait = true,
         title = stringResource(R.string.alarm),
-        page = Page.Alarm
+        page = Page.Alarm,
+        appThemeMode = AppThemeMode.Dark,
+        appThemeColor = 0xFFFF3244.toInt()
     ) {
         AlarmScreenContent(
             isPortrait = true,

@@ -21,12 +21,12 @@ fun ScreenPreview(
     isPortrait: Boolean,
     title: String,
     page: Page,
-    appThemeMode: Int = AppThemeMode.Dark.ordinal,
+    appThemeMode: AppThemeMode = AppThemeMode.Dark,
     appThemeColor: Int = AppThemeColor.STANDARD_HEX,
     appThemePalette: AppThemePaletteStyle = AppThemePaletteStyle.TonalSpot,
     content: @Composable () -> Unit
 ) {
-    AppTheme(appThemeMode, appThemeColor, appThemePalette.ordinal) {
+    AppTheme(appThemeMode.ordinal, appThemeColor, appThemePalette.ordinal) {
         if (isPortrait) {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
