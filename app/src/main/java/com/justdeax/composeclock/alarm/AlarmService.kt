@@ -27,7 +27,6 @@ import kotlinx.coroutines.launch
 class AlarmService : Service() {
     private lateinit var soundPlayManager: SoundPlayManager
 
-    private val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     private var ringingJob: Job? = null
@@ -70,7 +69,7 @@ class AlarmService : Service() {
                 it.putExtra(AlarmAction.SET_NAME.name, alarmName)
                 it.putExtra(AlarmAction.SET_SNOOZE_LENGTH.name, snoozeLength)
             },
-            flags
+            FLAGS
         )
 
     private fun createPendingIntentService(code: Int, action: AlarmAction, alarmId: String) =
@@ -81,7 +80,7 @@ class AlarmService : Service() {
                 it.action = action.name
                 it.putExtra(AlarmAction.SET_ID.name, alarmId)
             },
-            flags
+            FLAGS
         )
 
     private fun showNotification(alarmId: String, alarmName: String, snoozeLength: Int) {
@@ -183,6 +182,7 @@ class AlarmService : Service() {
     }
 
     companion object {
+        private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         private const val NOTIF_CHANNEL_ID = ServiceId.ALARM_NOTIF_CHANNEL_ID
         private const val NOTIF_ID = ServiceId.ALARM_NOTIF_ID
         private const val REQUEST_CODE = ServiceId.ALARM_REQUEST_CODE

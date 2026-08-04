@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +40,7 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.AppThemeColor
 import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.AppThemePaletteStyle
+import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.AppTheme
 import com.justdeax.composeclock.ui.FloatingPage
@@ -52,10 +56,13 @@ fun AlarmRingingScreen(
     appThemeMode: Int,
     appThemeColor: Int,
     appThemePaletteStyle: Int,
-    alarmName: String,
-    snoozeLength: Int,
-    onDismiss: () -> Unit,
-    onSnooze: () -> Unit
+    page: Page,
+    title: String,
+    name: String,
+    firstText: String,
+    secondText: String,
+    firstAction: () -> Unit,
+    secondAction: () -> Unit
 ) {
     AppTheme(
         appThemeMode = appThemeMode,
@@ -69,7 +76,7 @@ fun AlarmRingingScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            text = stringResource(R.string.ar_notification),
+                            text = title,
                             style = Typography.headlineMedium,
                             modifier = Modifier.fillMaxWidth(),
                             textAlign = TextAlign.Center
@@ -84,7 +91,14 @@ fun AlarmRingingScreen(
                     .padding(innerPadding)
             ) {
                 FloatingPage {
-                    AlarmRingingContent(alarmName, snoozeLength, onDismiss, onSnooze)
+                    AlarmRingingContent(
+                        name,
+                        page,
+                        firstText,
+                        secondText,
+                        firstAction,
+                        secondAction
+                    )
                 }
             }
         }
@@ -93,24 +107,38 @@ fun AlarmRingingScreen(
 
 @Composable
 fun AlarmRingingContent(
-    alarmName: String,
-    snoozeLength: Int,
-    onDismiss: () -> Unit,
-    onSnooze: () -> Unit
+    name: String,
+    page: Page,
+    firstText: String,
+    secondText: String,
+    firstAction: () -> Unit,
+    secondAction: () -> Unit
 ) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
-    var formattedTime by remember { mutableStateOf(AnnotatedString("")) }
+
+    var timeText by remember { mutableStateOf(AnnotatedString("")) }
 
     LaunchedEffect(context) {
-        while (true) {
-            val now = LocalTime.now()
-            val is24Hour = DateFormat.is24HourFormat(context)
-            formattedTime = TimeF.toLocalizedAlarmMinutes(
-                timeInMinutes = now.hour * 60 + now.minute,
-                is24Hour = is24Hour
-            )
-            delay(10000L.milliseconds)
+        if (page == Page.Alarm) {
+            while (true) {
+                val now = LocalTime.now()
+                val is24Hour = DateFormat.is24HourFormat(context)
+                timeText = TimeF.toLocalizedAlarmMinutes(
+                    timeInMinutes = now.hour * 60 + now.minute,
+                    is24Hour = is24Hour
+                )
+                delay(5000L.milliseconds)
+            }
+        } else {
+            val expiredTime = System.currentTimeMillis()
+            while (true) {
+                val now = System.currentTimeMillis()
+                timeText = AnnotatedString(
+                    TimeF((expiredTime) - now).toTimerSeconds()
+                )
+                delay(250.milliseconds)
+            }
         }
     }
 
@@ -122,7 +150,7 @@ fun AlarmRingingContent(
     ) {
         Spacer(Modifier.weight(1f))
         Text(
-            text = formattedTime,
+            text = timeText,
             modifier = Modifier.padding(horizontal = 4.dp),
             autoSize = TextAutoSize.StepBased(
                 minFontSize = 10.sp,
@@ -134,7 +162,7 @@ fun AlarmRingingContent(
         )
         Spacer(Modifier.weight(1f))
         Text(
-            text = alarmName,
+            text = name,
             modifier = Modifier.padding(horizontal = 8.dp),
             style = MaterialTheme.typography.headlineLarge,
             textAlign = TextAlign.Center
@@ -145,24 +173,43 @@ fun AlarmRingingContent(
                 .fillMaxWidth()
                 .padding(bottom = 8.dp)
         ) {
+            val (containerColor, contentColor) = if (page == Page.Alarm) {
+                MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
+            } else {
+                MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+            }
+            val (firstDrawRes, secondDrawRes) = remember {
+                if (page == Page.Alarm) R.drawable.round_snooze_24 to R.drawable.round_stop_24
+                else R.drawable.round_refresh_24 to R.drawable.round_exposure_plus_1_24
+            }
             val buttonModifier = Modifier
                 .weight(1f)
                 .height(100.dp)
                 .padding(8.dp)
 
             AnimatedButton(
-                onClick = onSnooze,
+                onClick = firstAction,
                 modifier = buttonModifier,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+                containerColor = containerColor,
+                contentColor = contentColor,
             ) {
-                Text(text = stringResource(R.string.snooze_value, snoozeLength))
+                Icon(
+                    painter = painterResource(firstDrawRes),
+                    contentDescription = null
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(text = firstText)
             }
             AnimatedButton(
-                onClick = onDismiss,
+                onClick = secondAction,
                 modifier = buttonModifier
             ) {
-                Text(text = stringResource(R.string.dismiss))
+                Icon(
+                    painter = painterResource(secondDrawRes),
+                    contentDescription = null
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(text = secondText)
             }
         }
     }
@@ -201,10 +248,12 @@ fun AlarmRingingScreenPreview() {
             ) {
                 FloatingPage {
                     AlarmRingingContent(
-                        alarmName = "Go to finish your preparing, Alarm is ringing",
-                        snoozeLength = 10,
-                        onDismiss = {},
-                        onSnooze = {}
+                        name = "Go to finish your preparing, Alarm is ringing",
+                        page = Page.Alarm,
+                        firstText = "Snooze 10 min",
+                        secondText = "Dismiss",
+                        firstAction = {},
+                        secondAction = {}
                     )
                 }
             }

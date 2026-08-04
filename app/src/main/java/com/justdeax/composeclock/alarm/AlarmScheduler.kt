@@ -25,6 +25,7 @@ class AlarmScheduler(private val context: Context) {
         val intent = Intent(context, AlarmReceiver::class.java).apply {
             action = AlarmAction.RINGING.name
             putExtra(AlarmAction.SET_ID.name, alarm.id)
+            putExtra(AlarmAction.SET_NAME.name, alarm.name)
         }
         val pendingIntent = PendingIntent.getBroadcast(
             context,

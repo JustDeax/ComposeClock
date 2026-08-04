@@ -52,7 +52,6 @@ class TimerService : Service() {
     private lateinit var addMinuteIntent: PendingIntent
     private lateinit var soundPlayManager: SoundPlayManager
 
-    private val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var job: Job? = null
 
@@ -103,19 +102,26 @@ class TimerService : Service() {
         scope.cancel()
     }
 
-    private fun createPendingIntentActivity(cls: Class<out Any>) = PendingIntent.getActivity(
-        this,
-        REQUEST_CODE,
-        Intent(this, cls).also { it.action = Page.Timer.name },
-        flags
-    )
+    private fun createPendingIntentActivity(cls: Class<out Any>) =
+        PendingIntent.getActivity(
+            this,
+            REQUEST_CODE,
+            Intent(this, cls).also {
+                it.action = Page.Timer.name
+                if (cls == AlarmRingingActivity::class.java) {
+                    it.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    it.putExtra(TimerAction.SET_TOTAL_TIME.name, _totalTime.value)
+                }
+            },
+            FLAGS
+        )
 
     private fun createPendingIntentService(code: Int, action: TimerAction) =
         PendingIntent.getService(
             this,
             code,
             Intent(this, TimerService::class.java).also { it.action = action.name },
-            flags
+            FLAGS
         )
 
     private fun setupNotification() {
@@ -328,10 +334,10 @@ class TimerService : Service() {
 
         val minute = 60000L
         if (_isEnded.value) {
-            _totalTime.value = minute
-            onPauseTime = minute
-            _elapsedTime.value = minute
             _isEnded.value = false
+            val fullMinute = -1 * _elapsedTime.value + minute
+            onPauseTime += fullMinute
+            _elapsedTime.value += fullMinute
             stopRinging()
         } else {
             _totalTime.value += minute
@@ -344,6 +350,7 @@ class TimerService : Service() {
     }
 
     companion object {
+        private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         private const val NOTIF_CHANNEL_ID = ServiceId.TIMER_NOTIF_CHANNEL_ID
         private const val NOTIF_FINISH_CHANNEL_ID = ServiceId.TIMER_FINISH_CHANNEL_ID
         private const val NOTIF_ID = ServiceId.TIMER_NOTIF_ID

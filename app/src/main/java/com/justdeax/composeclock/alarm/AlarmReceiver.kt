@@ -17,7 +17,6 @@ import kotlinx.serialization.json.Json
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
-        val alarmId = intent.getStringExtra(AlarmAction.SET_ID.name)
 
         if (action == ACTION_BOOT_COMPLETED || action == ACTION_LOCKED_BOOT_COMPLETED) {
             val pendingResult = goAsync()
@@ -28,30 +27,26 @@ class AlarmReceiver : BroadcastReceiver() {
                     pendingResult.finish()
                 }
             }
-        } else if (action == AlarmAction.RINGING.name && alarmId != null) {
+        }
+
+        val alarmId = intent.getStringExtra(AlarmAction.SET_ID.name)
+        val alarmName = intent.getStringExtra(AlarmAction.SET_NAME.name)
+
+        if (action == AlarmAction.RINGING.name && alarmId != null) {
             val pendingResult = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     val dataStoreManager = (context.applicationContext as App).dataStoreManager
-                    dataStoreManager.apply {
-                        val data = preferences.first()
-                        val alarm = getAlarmsFromDataStore {
-                            data[arAlarmsJson.key] ?: arAlarmsJson.default
-                        }.find { it.id == alarmId }
-                        val snoozeLength = data[arSnoozeLength.key] ?: arSnoozeLength.default
-
-                        if (alarm == null) return@launch
-
-                        val serviceIntent = Intent(context, AlarmService::class.java).apply {
-                            this.action = AlarmAction.RINGING.name
-                            putExtra(AlarmAction.SET_ID.name, alarmId)
-                            putExtra(AlarmAction.SET_NAME.name, alarm.name)
-                            putExtra(AlarmAction.SET_SNOOZE_LENGTH.name, snoozeLength)
-                        }
-                        ContextCompat.startForegroundService(context, serviceIntent)
-
-                        rescheduleAlarm(this, context, alarmId)
+                    val snoozeLength = dataStoreManager.arSnoozeLength.flow.first()
+                    val serviceIntent = Intent(context, AlarmService::class.java).apply {
+                        this.action = AlarmAction.RINGING.name
+                        putExtra(AlarmAction.SET_ID.name, alarmId)
+                        putExtra(AlarmAction.SET_NAME.name, alarmName)
+                        putExtra(AlarmAction.SET_SNOOZE_LENGTH.name, snoozeLength)
                     }
+                    ContextCompat.startForegroundService(context, serviceIntent)
+
+                    rescheduleAlarm(dataStoreManager, context, alarmId)
                 } finally {
                     pendingResult.finish()
                 }
@@ -75,10 +70,10 @@ class AlarmReceiver : BroadcastReceiver() {
         alarmId: String
     ) {
         val alarmScheduler = AlarmScheduler(context)
+
         val alarms = getAlarmsFromDataStore {
             dataStoreManager.arAlarmsJson.flow.first()
         }.toMutableList()
-
         val index = alarms.indexOfFirst { it.id == alarmId }
         if (index != -1) {
             val alarm = alarms[index]
