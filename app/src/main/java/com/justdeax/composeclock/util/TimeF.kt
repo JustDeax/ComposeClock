@@ -78,11 +78,14 @@ fun TimeF.toLocalizedAlarmElapsedTime(context: Context): String {
         stringBuilder.append(res.getQuantityString(R.plurals.minutes, minutes, minutes))
         stringBuilder.append(" ")
     }
-    if (seconds > 0) {
+    if (stringBuilder.toString().isEmpty()) {
         stringBuilder.append(res.getQuantityString(R.plurals.seconds, seconds, seconds))
         stringBuilder.append(" ")
     }
-    return stringBuilder.toString().trimEnd()
+    return res.getString(
+        R.string.time_left_until_alarm_value,
+        stringBuilder.toString().trimEnd()
+    )
 }
 
 fun TimeF.toLocalizedTimerWords(context: Context): String {

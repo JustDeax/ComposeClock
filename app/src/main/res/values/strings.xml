@@ -48,9 +48,9 @@
 
     <!-- Page -->
     <string name="alarm">Alarm</string>
-    <string name="world_clock">World Clock</string>
     <string name="timer">Timer</string>
     <string name="stopwatch">Stopwatch</string>
+    <string name="world_clock">World Clock</string>
 
     <!-- Alarm and World clock -->
     <string name="open_screen_saver">Open screen saver</string>
@@ -105,7 +105,6 @@
     <string name="screen_always_on">Screen Always On</string>
 
     <string name="gradually_increase_volume">Gradually increase volume</string>
-
     <string name="vibrate">Vibrate</string>
 
     <!-- Alarm Screen -->
@@ -127,10 +126,10 @@
     <string name="today">Today</string>
     <string name="tomorrow">Tomorrow</string>
     <string name="not_scheduled">Not scheduled</string>
+    <string name="time_left_until_alarm_value">Time left until alarm: %s</string>
 
     <string name="ar_channel">Alarm Channel</string>
     <string name="ar_notification">Alarm is ringing</string>
-    <string name="snooze">Snooze</string>
     <string name="snooze_value">Snooze %d min</string>
     <string name="dismiss">Dismiss</string>
 
