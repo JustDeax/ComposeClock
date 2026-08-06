@@ -72,7 +72,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
-import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.ScreenPreview
@@ -400,7 +399,7 @@ fun AlarmScreenContent(
 
         EditBottomSheet(
             is24Hour = is24Hour,
-            currentAlarm = alarm,
+            alarm = alarm,
             update = update,
             updateTime = { timePickerAlarmId = editBottomSheetAlarmId },
             remove = remove,
@@ -413,7 +412,7 @@ fun AlarmScreenContent(
 @OptIn(ExperimentalMaterial3Api::class)
 fun EditBottomSheet(
     is24Hour: Boolean,
-    currentAlarm: Alarm,
+    alarm: Alarm,
     update: (Alarm) -> Unit,
     updateTime: () -> Unit,
     remove: (Alarm) -> Unit,
@@ -421,12 +420,6 @@ fun EditBottomSheet(
 ) {
     val bottomSheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
-
-    var alarm by remember { mutableStateOf(currentAlarm) }
-
-    LaunchedEffect(currentAlarm) {
-        alarm = currentAlarm
-    }
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -456,14 +449,10 @@ fun EditBottomSheet(
                     .padding(bottom = (46 + 12 + 12).dp),
                 verticalArrangement = Arrangement.spacedBy(28.dp)
             ) {
-                val saveAndUpdateTime = {
-                    //update(alarm)
-                    updateTime
-                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { saveAndUpdateTime() },
+                        .clickable { updateTime() },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -478,7 +467,7 @@ fun EditBottomSheet(
                     )
                     Spacer(Modifier.width(12.dp))
                     OutlinedButton(
-                        onClick = saveAndUpdateTime()
+                        onClick = updateTime
                     ) {
                         Text("Edit")
                     }
@@ -500,10 +489,12 @@ fun EditBottomSheet(
 
                         Button(
                             onClick = {
-                                alarm = alarm.copy(
-                                    weekdays =
-                                        if (selected) alarm.weekdays.minus(weekday)
-                                        else alarm.weekdays.plus(weekday)
+                                update(
+                                    alarm.copy(
+                                        weekdays =
+                                            if (selected) alarm.weekdays.minus(weekday)
+                                            else alarm.weekdays.plus(weekday)
+                                    )
                                 )
                             },
                             shape = RoundedCornerShape(roundedCornerAnimation),
@@ -552,7 +543,7 @@ fun EditBottomSheet(
                     ) {
                         OutlinedTextField(
                             value = alarm.name,
-                            onValueChange = { alarm = alarm.copy(name = it) },
+                            onValueChange = { update(alarm.copy(name = it)) },
                             placeholder = { Text("Name") },
                             singleLine = true,
                             shape = RoundedCornerShape(24.dp)
@@ -641,9 +632,7 @@ fun AlarmScreenPreview() {
     ScreenPreview(
         isPortrait = true,
         title = stringResource(R.string.alarm),
-        page = Page.Alarm,
-        appThemeMode = AppThemeMode.Dark,
-        appThemeColor = 0xFFFF3244.toInt()
+        page = Page.Alarm
     ) {
         AlarmScreenContent(
             isPortrait = true,
