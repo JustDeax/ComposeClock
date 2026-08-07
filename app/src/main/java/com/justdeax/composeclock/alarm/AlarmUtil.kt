@@ -63,13 +63,13 @@ enum class Weekday(
 @Serializable
 data class Alarm(
     @SerialName("enabled")
-    val enable: Boolean,
+    val enable: Boolean = true,
     @SerialName("name")
-    val name: String,
+    val name: String = "",
     @SerialName("timeInMinutes")
-    val timeInMinutes: Int,
+    val timeInMinutes: Int = 0,
     @SerialName("weekdays")
-    val weekdays: Set<Weekday>,
+    val weekdays: Set<Weekday> = emptySet(),
     @SerialName("id")
     val id: String = UUID.randomUUID().toString()
 )

@@ -18,7 +18,7 @@ import com.justdeax.composeclock.R
 fun FloatingStandardDoubleActionButton(
     modifier: Modifier = Modifier,
     firstSize: Dp,
-    secondsSize: Dp,
+    secondsSize: Dp?,
     firstAction: () -> Unit,
     secondAction: () -> Unit
 ) {
@@ -26,24 +26,26 @@ fun FloatingStandardDoubleActionButton(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AnimatedButton(
-            onClick = secondAction,
-            modifier = Modifier
-                .padding(8.dp)
-                .size(secondsSize),
-            roundedCornerEnd = 100,
-            roundedCornerStart = 25
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.round_fit_screen_24),
-                contentDescription = stringResource(R.string.open_screen_saver)
-            )
+        if (secondsSize != null) {
+            AnimatedButton(
+                onClick = secondAction,
+                modifier = Modifier
+                    .size(secondsSize)
+                    .padding(8.dp),
+                roundedCornerEnd = 100,
+                roundedCornerStart = 25
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.round_fit_screen_24),
+                    contentDescription = stringResource(R.string.open_screen_saver)
+                )
+            }
         }
         AnimatedButton(
             onClick = firstAction,
             modifier = Modifier
-                .padding(8.dp)
-                .size(firstSize),
+                .size(firstSize)
+                .padding(8.dp),
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             roundedCornerEnd = 100,

@@ -21,8 +21,8 @@ fun WorldClockScreenContent() {
             modifier = Modifier
                 .padding(bottom = 8.dp)
                 .align(Alignment.BottomCenter),
-            firstSize = 68.dp,
-            secondsSize = 68.dp,
+            firstSize = 100.dp,
+            secondsSize = null,
             firstAction = { },
             secondAction = { }
         )

@@ -102,9 +102,11 @@ fun MainScreen(
                             MainDropdownMenu(
                                 isPortrait = true,
                                 settings = settings,
-                                appThemeMode = appThemeMode,
-                                appThemeColor = appThemeColor,
-                                appThemePaletteStyle = appThemePaletteStyle,
+                                appThemeData = AppThemeData(
+                                    appThemeMode,
+                                    appThemeColor,
+                                    appThemePaletteStyle
+                                ),
                                 swIsStarted = stopwatch.isRunning::value,
                                 swAutostart = stopwatch::startResume,
                                 page = Page.entries[pagerState.currentPage],
@@ -166,9 +168,11 @@ fun MainScreen(
                         MainDropdownMenu(
                             isPortrait = false,
                             settings = settings,
-                            appThemeMode = appThemeMode,
-                            appThemeColor = appThemeColor,
-                            appThemePaletteStyle = appThemePaletteStyle,
+                            appThemeData = AppThemeData(
+                                appThemeMode,
+                                appThemeColor,
+                                appThemePaletteStyle
+                            ),
                             swIsStarted = stopwatch.isRunning::value,
                             swAutostart = stopwatch::startResume,
                             page = Page.entries[pagerState.currentPage],
@@ -230,9 +234,7 @@ fun MainScreenContent(
 fun MainDropdownMenu(
     isPortrait: Boolean,
     settings: SettingsViewModel,
-    appThemeMode: Int,
-    appThemeColor: Int,
-    appThemePaletteStyle: Int,
+    appThemeData: AppThemeData,
     swIsStarted: () -> Boolean,
     swAutostart: () -> Unit,
     page: Page
@@ -271,11 +273,7 @@ fun MainDropdownMenu(
             val intent = SettingsViewModel.setThemeDataIntent(
                 context,
                 SettingsActivity::class.java,
-                AppThemeData(
-                    appThemeMode,
-                    appThemeColor,
-                    appThemePaletteStyle
-                )
+                appThemeData
             )
             context.startActivity(intent)
         }

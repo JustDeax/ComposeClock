@@ -54,12 +54,7 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
 
     fun add(timeInMinutes: Int) {
         val currentList = alarms.value.toMutableList()
-        val alarm = Alarm(
-            enable = true,
-            name = "",
-            timeInMinutes = timeInMinutes,
-            weekdays = emptySet()
-        )
+        val alarm = Alarm(timeInMinutes = timeInMinutes)
         currentList.add(alarm)
         alarmScheduler.schedule(alarm)
         updateAlarms(currentList)

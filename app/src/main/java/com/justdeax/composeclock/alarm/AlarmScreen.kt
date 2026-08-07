@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -72,8 +71,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.data.EMPTY_LIST
 import com.justdeax.composeclock.data.Page
-import com.justdeax.composeclock.ui.AnimatedButton
+import com.justdeax.composeclock.ui.FloatingStandardDoubleActionButton
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.SettingsRow
 import com.justdeax.composeclock.ui.SheetSettingsRow
@@ -354,34 +354,27 @@ fun AlarmScreenContent(
             }
         }
 
-        AnimatedButton(
-            onClick = { timePickerAlarmId = "" },
+        FloatingStandardDoubleActionButton(
             modifier = Modifier
                 .padding(bottom = 8.dp, end = 8.dp)
-                .padding(8.dp)
-                .align(Alignment.BottomEnd)
-                .size(68.dp),
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-            roundedCornerEnd = 100,
-            roundedCornerStart = 25
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.round_add_24),
-                contentDescription = stringResource(R.string.add)
-            )
-        }
+                .align(Alignment.BottomEnd),
+            firstSize = 100.dp,
+            secondsSize = null,
+            firstAction = { timePickerAlarmId = EMPTY_LIST },
+            secondAction = {}
+        )
     }
 
     if (timePickerAlarmId != null) {
         val alarm = remember(timePickerAlarmId) {
             alarms.find { it.id == timePickerAlarmId }
         }
+
         TimePickerDialog(
             isPortrait = isPortrait,
             timeInMinutes = alarm?.timeInMinutes ?: 0,
             is24Hour = is24Hour,
-            onDismiss = { timePickerAlarmId = null },
+            onDismiss = { timePickerAlarmId = null }
         ) { hour, minute ->
             val timeInMinutes = hour * 60 + minute
             if (alarm == null) add(timeInMinutes)
@@ -393,9 +386,7 @@ fun AlarmScreenContent(
     if (editBottomSheetAlarmId != null) {
         val alarm = remember(editBottomSheetAlarmId, alarms) {
             alarms.find { it.id == editBottomSheetAlarmId }
-        }
-
-        if (alarm == null) return
+        } ?: return
 
         EditBottomSheet(
             is24Hour = is24Hour,

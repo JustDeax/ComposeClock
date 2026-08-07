@@ -11,7 +11,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.justdeax.composeclock.data.AppThemeColor
+import com.justdeax.composeclock.data.AppThemeData
 import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.AppThemePaletteStyle
 import com.justdeax.composeclock.data.Page
@@ -22,7 +22,7 @@ fun ScreenPreview(
     title: String,
     page: Page,
     appThemeMode: AppThemeMode = AppThemeMode.Dark,
-    appThemeColor: Int = AppThemeColor.STANDARD_HEX,
+    appThemeColor: Int = AppThemeData().color,
     appThemePalette: AppThemePaletteStyle = AppThemePaletteStyle.TonalSpot,
     content: @Composable () -> Unit
 ) {
