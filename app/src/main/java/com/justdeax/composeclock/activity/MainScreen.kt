@@ -1,7 +1,6 @@
 package com.justdeax.composeclock.activity
 
 import android.content.res.Configuration
-import android.widget.Toast
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -38,6 +37,7 @@ import com.justdeax.composeclock.timer.TimerScreen
 import com.justdeax.composeclock.timer.TimerViewModel
 import com.justdeax.composeclock.ui.AnimatedTitle
 import com.justdeax.composeclock.ui.AppTheme
+import com.justdeax.composeclock.ui.AppToast
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
 import com.justdeax.composeclock.ui.FloatingDropdownMenu
 import com.justdeax.composeclock.ui.FloatingDropdownMenuItem
@@ -47,6 +47,7 @@ import com.justdeax.composeclock.ui.FloatingNavigationRail
 import com.justdeax.composeclock.ui.FloatingNavigationRailItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.StopwatchClickActionIcon
+import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.dialog.AutostartDialog
 import com.justdeax.composeclock.ui.dialog.PermissionHandler
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
@@ -82,6 +83,18 @@ fun MainScreen(
         .flow.collectAsStateWithLifecycle(false)
 
     var showMainTitle by remember { mutableStateOf(true) }
+
+    val view = LocalView.current
+    DisposableEffect(appScreenAlwaysOn) {
+        view.keepScreenOn = appScreenAlwaysOn
+        onDispose {
+            view.keepScreenOn = false
+        }
+    }
+    LaunchedEffect(Unit) {
+        delay(2000.milliseconds)
+        showMainTitle = false
+    }
 
     AppTheme(appThemeMode, appThemeColor, appThemePaletteStyle) {
         if (isPortrait) {
@@ -197,18 +210,8 @@ fun MainScreen(
         }
 
         PermissionHandler()
-    }
 
-    val view = LocalView.current
-    DisposableEffect(appScreenAlwaysOn) {
-        view.keepScreenOn = appScreenAlwaysOn
-        onDispose {
-            view.keepScreenOn = false
-        }
-    }
-    LaunchedEffect(Unit) {
-        delay(2000.milliseconds)
-        showMainTitle = false
+        AppToast()
     }
 }
 
@@ -351,13 +354,9 @@ fun MainDropdownMenu(
                     onClick = autostartAction
                 )
 
+                val restartMessage = stringResource(R.string.restart_stopwatch_to_apply)
                 val notificationAction = {
-                    if (swIsStarted())
-                        Toast.makeText(
-                            context,
-                            R.string.restart_stopwatch_to_apply,
-                            Toast.LENGTH_SHORT
-                        ).show()
+                    if (swIsStarted()) ToastManager.show(restartMessage)
                     settings.set(
                         settings.swNotificationMode,
                         !swNotificationMode

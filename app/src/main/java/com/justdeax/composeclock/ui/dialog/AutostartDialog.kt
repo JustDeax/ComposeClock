@@ -33,6 +33,16 @@ fun AutostartDialog(
     var timeLeft by remember { mutableIntStateOf(5) }
     var isFinished by remember { mutableStateOf(false) }
 
+    LaunchedEffect(timeLeft) {
+        if (timeLeft > 0) {
+            delay(1000L.milliseconds)
+            timeLeft--
+        } else if (!isFinished) {
+            isFinished = true
+            startStopwatch()
+        }
+    }
+
     FloatingDialog(
         isPortrait = isPortrait,
         title = { Text(stringResource(R.string.autostart)) },
@@ -69,14 +79,4 @@ fun AutostartDialog(
         },
         onDismissRequest = startStopwatch
     )
-
-    LaunchedEffect(timeLeft) {
-        if (timeLeft > 0) {
-            delay(1000L.milliseconds)
-            timeLeft--
-        } else if (!isFinished) {
-            isFinished = true
-            startStopwatch()
-        }
-    }
 }

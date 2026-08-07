@@ -5,7 +5,6 @@ import android.content.Intent
 import android.media.AudioManager
 import android.provider.Settings
 import android.text.format.DateFormat
-import android.widget.Toast
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
@@ -77,6 +76,7 @@ import com.justdeax.composeclock.ui.FloatingStandardDoubleActionButton
 import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.SettingsRow
 import com.justdeax.composeclock.ui.SheetSettingsRow
+import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.ui.dialog.TimePickerDialog
@@ -258,6 +258,10 @@ fun AlarmScreenContent(
                     SwipeToDismissBoxDefaults.positionalThreshold
                 )
 
+                LaunchedEffect(dismissState.currentValue) {
+                    if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) remove(alarm)
+                }
+
                 SwipeToDismissBox(
                     state = dismissState,
                     modifier = animateLazyItem(),
@@ -329,15 +333,13 @@ fun AlarmScreenContent(
                                 onCheckedChange = { enable ->
                                     update(alarm.copy(enable = enable))
                                     if (enable) {
-                                        Toast.makeText(
-                                            context,
+                                        ToastManager.show(
                                             AlarmScheduler.calculateElapsedTime(
                                                 context,
                                                 alarm.timeInMinutes,
                                                 alarm.weekdays
-                                            ),
-                                            Toast.LENGTH_SHORT
-                                        ).show()
+                                            )
+                                        )
                                     }
                                 },
                                 modifier = Modifier
@@ -346,10 +348,6 @@ fun AlarmScreenContent(
                             )
                         }
                     }
-                }
-
-                LaunchedEffect(dismissState.currentValue) {
-                    if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) remove(alarm)
                 }
             }
         }
@@ -377,8 +375,27 @@ fun AlarmScreenContent(
             onDismiss = { timePickerAlarmId = null }
         ) { hour, minute ->
             val timeInMinutes = hour * 60 + minute
-            if (alarm == null) add(timeInMinutes)
-            else update(alarm.copy(timeInMinutes = timeInMinutes))
+            if (alarm == null) {
+                add(timeInMinutes)
+
+                ToastManager.show(
+                    AlarmScheduler.calculateElapsedTime(
+                        context,
+                        timeInMinutes,
+                        emptySet()
+                    )
+                )
+            } else {
+                update(alarm.copy(timeInMinutes = timeInMinutes))
+
+                ToastManager.show(
+                    AlarmScheduler.calculateElapsedTime(
+                        context,
+                        timeInMinutes,
+                        alarm.weekdays
+                    )
+                )
+            }
             timePickerAlarmId = null
         }
     }

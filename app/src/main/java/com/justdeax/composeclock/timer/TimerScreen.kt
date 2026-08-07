@@ -1,6 +1,5 @@
 package com.justdeax.composeclock.timer
 
-import android.widget.Toast
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
@@ -79,6 +78,7 @@ import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.AnimatedMainButton
 import com.justdeax.composeclock.ui.ScreenPreview
+import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateBlink
 import com.justdeax.composeclock.util.TimeF
@@ -92,8 +92,6 @@ import kotlin.math.min
 
 @Composable
 fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
-    val context = LocalContext.current
-
     val elapsedTime by timer.elapsedTime.collectAsStateWithLifecycle(0)
     val isStarted by timer.isStarted.collectAsStateWithLifecycle(false)
     val isRunning by timer.isRunning.collectAsStateWithLifecycle(false)
@@ -119,12 +117,11 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
     val moveSaved = remember(timer) {
         { from: Int, to: Int -> timer.moveSavedTimer(from, to) }
     }
-    val addSaved = remember(timer, context, timerChars) {
+    val enterTimeMessage = stringResource(R.string.enter_time)
+    val addSaved = remember(timer, enterTimeMessage) {
         {
             val state = timer.addSavedTimer()
-            if (!state) {
-                Toast.makeText(context, R.string.enter_time, Toast.LENGTH_SHORT).show()
-            }
+            if (!state) ToastManager.show(enterTimeMessage)
             state
         }
     }
@@ -143,11 +140,10 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
     val textChange = remember(timer) {
         { chars: CharArray -> timer.textChange(chars) }
     }
-    val changePomodoroMode = remember(context) {
+    val pomodoroNotAvailableMessage = stringResource(R.string.pomodoro_timer_not_available)
+    val changePomodoroMode = remember(pomodoroNotAvailableMessage) {
         {
-            Toast.makeText(
-                context, R.string.pomodoro_timer_not_available, Toast.LENGTH_LONG
-            ).show()
+            ToastManager.show(pomodoroNotAvailableMessage)
         }
     }
 
@@ -780,6 +776,13 @@ fun SavedTimersBottomSheet(
                 }
         }
 
+        LaunchedEffect(savedTimers) {
+            if (timers.toList() != savedTimers) {
+                timers.clear()
+                timers.addAll(savedTimers)
+            }
+        }
+
         Column(Modifier.fillMaxWidth()) {
             Text(
                 text = stringResource(R.string.saved_timers),
@@ -891,13 +894,6 @@ fun SavedTimersBottomSheet(
                         ),
                     )
                 }
-            }
-        }
-
-        LaunchedEffect(savedTimers) {
-            if (timers.toList() != savedTimers) {
-                timers.clear()
-                timers.addAll(savedTimers)
             }
         }
     }
