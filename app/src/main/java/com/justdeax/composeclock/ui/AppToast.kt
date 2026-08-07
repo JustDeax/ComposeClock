@@ -72,6 +72,8 @@ fun AppToast() {
             Surface(
                 modifier = Modifier.clickable { ToastManager.dismiss() },
                 shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 tonalElevation = 8.dp
             ) {
                 Text(

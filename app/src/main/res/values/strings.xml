@@ -143,6 +143,9 @@
     <string name="d6">S</string>
     <string name="d7">S</string>
 
+    <string name="edit">Edit</string>
+    <string name="alarm_name">Alarm name</string>
+
     <string name="choose_alarm_sound">Select alarm ringing sound</string>
     <string name="alarm_ringing">Alarm ringing</string>
 

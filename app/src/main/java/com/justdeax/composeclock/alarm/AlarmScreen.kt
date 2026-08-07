@@ -323,9 +323,9 @@ fun AlarmScreenContent(
                                     style =
                                         if (alarm.enable) activeTimeInMinutesTextStyle
                                         else inactiveTimeInMinutesTextStyle,
-                                    modifier = Modifier.clickable {
-                                        timePickerAlarmId = alarm.id
-                                    }
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .clickable { timePickerAlarmId = alarm.id }
                                 )
                             }
                             Switch(
@@ -441,10 +441,11 @@ fun EditBottomSheet(
                     if (!bottomSheetState.isVisible) onDismissRequest()
                 }
         }
-
         val localizedTime = remember(alarm) {
             TimeF.toLocalizedAlarmMinutes(alarm.timeInMinutes, is24Hour)
         }
+
+        var alarmName by remember { mutableStateOf(alarm.name) }
 
         Box(
             Modifier
@@ -460,6 +461,7 @@ fun EditBottomSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .clip(RoundedCornerShape(6.dp))
                         .clickable { updateTime() },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -477,7 +479,7 @@ fun EditBottomSheet(
                     OutlinedButton(
                         onClick = updateTime
                     ) {
-                        Text("Edit")
+                        Text(stringResource(R.string.edit))
                     }
                 }
                 Row(
@@ -545,15 +547,15 @@ fun EditBottomSheet(
                     color = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
                     SheetSettingsRow(
-                        text = "Alarm name",
+                        text = stringResource(R.string.alarm_name),
                         drawRes = R.drawable.round_label_24,
                         onClick = {}
                     ) {
                         OutlinedTextField(
-                            value = alarm.name,
-                            onValueChange = { update(alarm.copy(name = it)) },
-                            placeholder = { Text("Name") },
-                            singleLine = true,
+                            value = alarmName,
+                            onValueChange = { alarmName = it },
+                            placeholder = { Text(stringResource(R.string.alarm_name)) },
+                            singleLine = false,
                             shape = RoundedCornerShape(24.dp)
                         )
                     }
@@ -577,7 +579,7 @@ fun EditBottomSheet(
 
             Button(
                 onClick = {
-                    update(alarm)
+                    update(alarm.copy(name = alarmName))
                     launchDismiss()
                 },
                 modifier = Modifier

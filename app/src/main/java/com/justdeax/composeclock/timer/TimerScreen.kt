@@ -830,14 +830,10 @@ fun SavedTimersBottomSheet(
                 ) {
                     items(timers, key = { it.id }) { timer ->
                         val isDragging = state.draggingItemKey == timer.id
-                        TimerItem(
+                        SavedTimerItem(
                             timer = timer,
                             isDragging = isDragging,
                             modifier = Modifier
-                                .clickable {
-                                    launchDismiss()
-                                    selectSaved(timer)
-                                }
                                 .zIndex(if (isDragging) 10f else 1f)
                                 .graphicsLayer {
                                     translationX = if (isDragging) state.draggingItemLeft else 0f
@@ -852,6 +848,11 @@ fun SavedTimersBottomSheet(
                                         isOverTrash =
                                             trashCanBounds?.contains(itemBounds.center) == true
                                     }
+                                }
+                                .clip(RoundedCornerShape(24.dp))
+                                .clickable {
+                                    launchDismiss()
+                                    selectSaved(timer)
                                 }
                                 .then(if (isDragging) Modifier else Modifier.animateItem())
                                 .detectReorderAfterLongPress(state)
@@ -900,7 +901,7 @@ fun SavedTimersBottomSheet(
 }
 
 @Composable
-fun TimerItem(
+fun SavedTimerItem(
     timer: SavedTimer,
     isDragging: Boolean,
     modifier: Modifier = Modifier
