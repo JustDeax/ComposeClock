@@ -185,6 +185,9 @@ fun AlarmScreenContent(
 
         LazyVerticalGrid(
             columns = GridCells.Adaptive(350.dp),
+            contentPadding = PaddingValues(
+                bottom = (100 + 8 + 8).dp
+            ),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -364,50 +367,47 @@ fun AlarmScreenContent(
     }
 
     if (timePickerAlarmId != null) {
-        val alarm = remember(timePickerAlarmId) {
+        val currentAlarm = remember(timePickerAlarmId) {
             alarms.find { it.id == timePickerAlarmId }
         }
 
         TimePickerDialog(
             isPortrait = isPortrait,
-            timeInMinutes = alarm?.timeInMinutes ?: 0,
+            timeInMinutes = currentAlarm?.timeInMinutes ?: 0,
             is24Hour = is24Hour,
             onDismiss = { timePickerAlarmId = null }
         ) { hour, minute ->
             val timeInMinutes = hour * 60 + minute
-            if (alarm == null) {
+            val updatedAlarm = if (currentAlarm == null) {
                 add(timeInMinutes)
-
-                ToastManager.show(
-                    AlarmScheduler.calculateElapsedTime(
-                        context,
-                        timeInMinutes,
-                        emptySet()
-                    )
-                )
+                Alarm()
             } else {
-                update(alarm.copy(timeInMinutes = timeInMinutes))
+                update(currentAlarm.copy(timeInMinutes = timeInMinutes))
+                currentAlarm
+            }
 
+            if (updatedAlarm.enable) {
                 ToastManager.show(
                     AlarmScheduler.calculateElapsedTime(
                         context,
                         timeInMinutes,
-                        alarm.weekdays
+                        updatedAlarm.weekdays
                     )
                 )
             }
+
             timePickerAlarmId = null
         }
     }
 
     if (editBottomSheetAlarmId != null) {
-        val alarm = remember(editBottomSheetAlarmId, alarms) {
+        val currentAlarm = remember(editBottomSheetAlarmId, alarms) {
             alarms.find { it.id == editBottomSheetAlarmId }
         } ?: return
 
         EditBottomSheet(
             is24Hour = is24Hour,
-            alarm = alarm,
+            currentAlarm = currentAlarm,
             update = update,
             updateTime = { timePickerAlarmId = editBottomSheetAlarmId },
             remove = remove,
@@ -420,7 +420,7 @@ fun AlarmScreenContent(
 @OptIn(ExperimentalMaterial3Api::class)
 fun EditBottomSheet(
     is24Hour: Boolean,
-    alarm: Alarm,
+    currentAlarm: Alarm,
     update: (Alarm) -> Unit,
     updateTime: () -> Unit,
     remove: (Alarm) -> Unit,
@@ -441,11 +441,15 @@ fun EditBottomSheet(
                     if (!bottomSheetState.isVisible) onDismissRequest()
                 }
         }
-        val localizedTime = remember(alarm) {
-            TimeF.toLocalizedAlarmMinutes(alarm.timeInMinutes, is24Hour)
+        val localizedTime = remember(currentAlarm) {
+            TimeF.toLocalizedAlarmMinutes(currentAlarm.timeInMinutes, is24Hour)
         }
 
-        var alarmName by remember { mutableStateOf(alarm.name) }
+        var alarm by remember { mutableStateOf(currentAlarm) }
+
+        LaunchedEffect(currentAlarm) {
+            alarm = currentAlarm
+        }
 
         Box(
             Modifier
@@ -486,7 +490,7 @@ fun EditBottomSheet(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Weekday.entries.forEach { weekday ->
+                    getSortedWeekdays().forEach { weekday ->
                         val selected = alarm.weekdays.contains(weekday)
 
                         val roundedCornerAnimation by animateIntAsState(
@@ -499,12 +503,10 @@ fun EditBottomSheet(
 
                         Button(
                             onClick = {
-                                update(
-                                    alarm.copy(
-                                        weekdays =
-                                            if (selected) alarm.weekdays.minus(weekday)
-                                            else alarm.weekdays.plus(weekday)
-                                    )
+                                alarm = alarm.copy(
+                                    weekdays =
+                                        if (selected) alarm.weekdays.minus(weekday)
+                                        else alarm.weekdays.plus(weekday)
                                 )
                             },
                             shape = RoundedCornerShape(roundedCornerAnimation),
@@ -532,7 +534,7 @@ fun EditBottomSheet(
                                     autoSize = TextAutoSize.StepBased(
                                         minFontSize = 10.sp,
                                         maxFontSize = 100.sp,
-                                        stepSize = 2.sp
+                                        stepSize = 1.sp
                                     ),
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1
@@ -552,8 +554,8 @@ fun EditBottomSheet(
                         onClick = {}
                     ) {
                         OutlinedTextField(
-                            value = alarmName,
-                            onValueChange = { alarmName = it },
+                            value = alarm.name,
+                            onValueChange = { alarm = alarm.copy(name = it) },
                             placeholder = { Text(stringResource(R.string.alarm_name)) },
                             singleLine = false,
                             shape = RoundedCornerShape(24.dp)
@@ -564,7 +566,7 @@ fun EditBottomSheet(
 
             FilledTonalButton(
                 onClick = {
-                    remove(alarm)
+                    remove(currentAlarm)
                     launchDismiss()
                 },
                 modifier = Modifier
@@ -579,7 +581,7 @@ fun EditBottomSheet(
 
             Button(
                 onClick = {
-                    update(alarm.copy(name = alarmName))
+                    update(alarm.copy(timeInMinutes = currentAlarm.timeInMinutes))
                     launchDismiss()
                 },
                 modifier = Modifier

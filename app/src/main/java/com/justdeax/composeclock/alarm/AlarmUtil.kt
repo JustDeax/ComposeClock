@@ -6,6 +6,8 @@ import androidx.annotation.StringRes
 import com.justdeax.composeclock.R
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import java.time.temporal.WeekFields
+import java.util.Locale
 import java.util.UUID
 
 enum class AlarmAction {
@@ -82,7 +84,8 @@ fun Alarm.toLocalizedAlarmWords(context: Context): String {
         )
         return "$word  $name"
     } else {
-        val sortedDays = weekdays.sorted()
+        val systemOrder = getSortedWeekdays()
+        val sortedDays = weekdays.sortedBy { systemOrder.indexOf(it) }
         val isContinuousSequence = sortedDays.size >= 3 && sortedDays.zipWithNext().all { (a, b) ->
             b.ordinal == a.ordinal + 1
         }
@@ -95,6 +98,17 @@ fun Alarm.toLocalizedAlarmWords(context: Context): String {
         }
         return "$words  $name"
     }
+}
+
+fun getSortedWeekdays(): List<Weekday> {
+    val firstDayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek
+    val firstWeekday = Weekday.valueOf(firstDayOfWeek.name)
+
+    val days = Weekday.entries
+    val shift = days.indexOf(firstWeekday)
+
+    return days.drop(shift) + days.take(shift)
+
 }
 
 @StringRes

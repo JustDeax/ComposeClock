@@ -10,7 +10,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.justdeax.composeclock.App
 import com.justdeax.composeclock.R
-import com.justdeax.composeclock.activity.AlarmRingingActivity
+import com.justdeax.composeclock.activity.RingingActivity
 import com.justdeax.composeclock.data.DataStoreManager
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.util.ServiceId
@@ -62,7 +62,7 @@ class AlarmService : Service() {
         PendingIntent.getActivity(
             this,
             REQUEST_CODE,
-            Intent(this, AlarmRingingActivity::class.java).also {
+            Intent(this, RingingActivity::class.java).also {
                 it.action = Page.Alarm.name
                 it.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 it.putExtra(AlarmAction.SET_ID.name, alarmId)

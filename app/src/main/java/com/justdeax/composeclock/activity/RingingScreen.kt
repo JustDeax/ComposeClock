@@ -52,7 +52,7 @@ import java.time.LocalTime
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
-fun AlarmRingingScreen(
+fun RingingScreen(
     appThemeMode: Int,
     appThemeColor: Int,
     appThemePaletteStyle: Int,
@@ -91,7 +91,7 @@ fun AlarmRingingScreen(
                     .padding(innerPadding)
             ) {
                 FloatingPage {
-                    AlarmRingingContent(
+                    RingingContent(
                         name,
                         page,
                         firstText,
@@ -106,7 +106,7 @@ fun AlarmRingingScreen(
 }
 
 @Composable
-fun AlarmRingingContent(
+fun RingingContent(
     name: String,
     page: Page,
     firstText: String,
@@ -135,7 +135,7 @@ fun AlarmRingingContent(
             while (true) {
                 val now = System.currentTimeMillis()
                 timeText = AnnotatedString(
-                    TimeF((expiredTime) - now).toTimerSeconds()
+                    TimeF(expiredTime - now).toTimerSeconds()
                 )
                 delay(250.milliseconds)
             }
@@ -219,7 +219,7 @@ fun AlarmRingingContent(
     showSystemUi = true
 )
 @Composable
-fun AlarmRingingScreenPreview() {
+fun RingingScreenPreview() {
     AppTheme(
         appThemeMode = AppThemeMode.Dark.ordinal,
         appThemeColor = AppThemeColor.STANDARD_HEX,
@@ -247,7 +247,7 @@ fun AlarmRingingScreenPreview() {
                     .padding(innerPadding)
             ) {
                 FloatingPage {
-                    AlarmRingingContent(
+                    RingingContent(
                         name = "Go to finish your preparing, Alarm is ringing",
                         page = Page.Alarm,
                         firstText = "Snooze 10 min",

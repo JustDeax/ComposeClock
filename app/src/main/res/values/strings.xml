@@ -195,4 +195,7 @@
     <string name="change_time_click_action">Change Time Click Action</string>
     <string name="change_time_click_action_desc">You can choose what\'s action will be use if you click on time</string>
 
+    <!-- World Clock Screen -->
+    <string name="no_world_clocks">The world time function is not yet available but will be added in the future.</string>
+
 </resources>

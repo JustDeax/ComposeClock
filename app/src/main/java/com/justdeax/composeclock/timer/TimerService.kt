@@ -14,8 +14,8 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.justdeax.composeclock.App
 import com.justdeax.composeclock.R
-import com.justdeax.composeclock.activity.AlarmRingingActivity
 import com.justdeax.composeclock.activity.MainActivity
+import com.justdeax.composeclock.activity.RingingActivity
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.util.ServiceId
 import com.justdeax.composeclock.util.SoundPlayManager
@@ -108,9 +108,9 @@ class TimerService : Service() {
             REQUEST_CODE,
             Intent(this, cls).also {
                 it.action = Page.Timer.name
-                if (cls == AlarmRingingActivity::class.java) {
+                if (cls == RingingActivity::class.java) {
                     it.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    it.putExtra(TimerAction.SET_TOTAL_TIME.name, _totalTime.value)
+                    it.putExtra(TimerAction.SET_TOTAL_TIME.name, _totalTime.value - 999L)
                 }
             },
             FLAGS
@@ -189,7 +189,7 @@ class TimerService : Service() {
     }
 
     private fun getEndedNotification(timeText: String): Notification {
-        val fullScreenIntent = createPendingIntentActivity(AlarmRingingActivity::class.java)
+        val fullScreenIntent = createPendingIntentActivity(RingingActivity::class.java)
 
         @SuppressLint("FullScreenIntentPolicy")
         val builder = NotificationCompat.Builder(this, NOTIF_FINISH_CHANNEL_ID)

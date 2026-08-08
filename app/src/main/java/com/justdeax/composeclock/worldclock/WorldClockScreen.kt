@@ -1,29 +1,60 @@
 package com.justdeax.composeclock.worldclock
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.justdeax.composeclock.R
 import com.justdeax.composeclock.ui.FloatingStandardDoubleActionButton
+import com.justdeax.composeclock.ui.ToastManager
 
 @Composable
 fun WorldClockScreen() {
     WorldClockScreenContent()
 }
 
+@Suppress("KotlinConstantConditions")
 @Composable
 fun WorldClockScreenContent() {
-    Box(Modifier.fillMaxSize()) {
+    val clocks = emptyList<Int>()
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(
+                if (clocks.isEmpty()) MaterialTheme.colorScheme.surfaceContainer
+                else MaterialTheme.colorScheme.background
+            )
+    ) {
+        if (clocks.isEmpty()) {
+            Text(
+                text = stringResource(R.string.no_world_clocks),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(24.dp),
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+                softWrap = true,
+                style = MaterialTheme.typography.headlineMedium
+            )
+        }
+
+        val noWorldClocks = stringResource(R.string.no_world_clocks)
         FloatingStandardDoubleActionButton(
             modifier = Modifier
                 .padding(bottom = 8.dp)
                 .align(Alignment.BottomCenter),
             firstSize = 100.dp,
             secondsSize = null,
-            firstAction = { },
+            firstAction = { ToastManager.show(noWorldClocks) },
             secondAction = { }
         )
     }

@@ -18,7 +18,7 @@ import com.justdeax.composeclock.timer.TimerService
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedTimerWords
 
-class AlarmRingingActivity : ComponentActivity() {
+class RingingActivity : ComponentActivity() {
     private data class RingingScreenData(
         val page: Page,
         val title: String,
@@ -37,7 +37,7 @@ class AlarmRingingActivity : ComponentActivity() {
         turnScreenOn()
         enableEdgeToEdge()
 
-        val screenData = when (action) {
+        val ringingScreenData = when (action) {
             Page.Alarm.name -> {
                 val alarmScheduler = AlarmScheduler(this)
                 val alarmId = intent.getStringExtra(AlarmAction.SET_ID.name) ?: ""
@@ -64,7 +64,10 @@ class AlarmRingingActivity : ComponentActivity() {
 
             Page.Timer.name -> {
                 val totalTime = intent.getLongExtra(TimerAction.SET_TOTAL_TIME.name, 0)
-                val timerName = TimeF(totalTime).toLocalizedTimerWords(this)
+                val timerName = getString(
+                    R.string.tm_notification_expired,
+                    TimeF(totalTime).toLocalizedTimerWords(this)
+                )
 
                 RingingScreenData(
                     page = Page.Timer,
@@ -93,17 +96,17 @@ class AlarmRingingActivity : ComponentActivity() {
         }
 
         setContent {
-            AlarmRingingScreen(
+            RingingScreen(
                 appThemeMode = appThemeData.mode,
                 appThemeColor = appThemeData.color,
                 appThemePaletteStyle = appThemeData.paletteStyle,
-                page = screenData.page,
-                title = screenData.title,
-                name = screenData.name,
-                firstText = screenData.firstText,
-                secondText = screenData.secondText,
-                firstAction = screenData.firstAction,
-                secondAction = screenData.secondAction
+                page = ringingScreenData.page,
+                title = ringingScreenData.title,
+                name = ringingScreenData.name,
+                firstText = ringingScreenData.firstText,
+                secondText = ringingScreenData.secondText,
+                firstAction = ringingScreenData.firstAction,
+                secondAction = ringingScreenData.secondAction
             )
         }
     }
