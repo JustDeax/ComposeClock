@@ -62,7 +62,7 @@ fun StopwatchScreen(isPortrait: Boolean, stopwatch: StopwatchViewModel) {
     val isRunning by stopwatch.isRunning.collectAsStateWithLifecycle(false)
     val laps by stopwatch.laps.collectAsStateWithLifecycle(emptyList())
 
-    val timeClickAction by stopwatch.timeClickAction.collectAsStateWithLifecycle(0)
+    val tapTimeAction by stopwatch.tapTimeAction.collectAsStateWithLifecycle(0)
 
     val startResume = remember(stopwatch, view) {
         {
@@ -103,7 +103,7 @@ fun StopwatchScreen(isPortrait: Boolean, stopwatch: StopwatchViewModel) {
         pause = pause,
         reset = reset,
         addLap = addLap,
-        timeClickAction = StopwatchClickAction.entries[timeClickAction]
+        tapTimeAction = StopwatchTapAction.entries[tapTimeAction]
     )
 }
 
@@ -118,7 +118,7 @@ fun StopwatchScreenContent(
     pause: () -> Unit,
     reset: () -> Unit,
     addLap: () -> Unit,
-    timeClickAction: StopwatchClickAction
+    tapTimeAction: StopwatchTapAction
 ) {
     val stopwatchMainContentModifier = Modifier
         .fillMaxWidth()
@@ -127,14 +127,14 @@ fun StopwatchScreenContent(
         )
         .clickable {
             if (isRunning) {
-                when (timeClickAction) {
-                    StopwatchClickAction.NONE -> {}
-                    StopwatchClickAction.RESUME_PAUSE -> pause()
-                    StopwatchClickAction.RESUME_RESET -> reset()
-                    StopwatchClickAction.RESUME_ADD_LAP -> addLap()
+                when (tapTimeAction) {
+                    StopwatchTapAction.NONE -> {}
+                    StopwatchTapAction.RESUME_PAUSE -> pause()
+                    StopwatchTapAction.RESUME_RESET -> reset()
+                    StopwatchTapAction.RESUME_ADD_LAP -> addLap()
                 }
             } else {
-                if (timeClickAction != StopwatchClickAction.NONE) startResume()
+                if (tapTimeAction != StopwatchTapAction.NONE) startResume()
             }
         }
 
@@ -451,7 +451,7 @@ fun StopwatchScreenPreview() {
             pause = {},
             reset = {},
             addLap = {},
-            timeClickAction = StopwatchClickAction.NONE
+            tapTimeAction = StopwatchTapAction.NONE
         )
     }
 }

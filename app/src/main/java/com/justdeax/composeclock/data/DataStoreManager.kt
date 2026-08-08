@@ -9,7 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.justdeax.composeclock.stopwatch.StopwatchClickAction
+import com.justdeax.composeclock.stopwatch.StopwatchTapAction
 import com.justdeax.composeclock.util.SoundUtil
 import com.materialkolor.PaletteStyle
 import kotlinx.coroutines.CoroutineScope
@@ -68,8 +68,8 @@ class DataStoreManager(context: Context) {
 
     //Stopwatch (sw)
     val swNotificationMode = preference(booleanPreferencesKey("SW_NM"), true)
-    val swTimeClickAction = preference(
-        intPreferencesKey("SW_TCA"), StopwatchClickAction.RESUME_PAUSE.ordinal
+    val swTapTimeAction = preference(
+        intPreferencesKey("SW_TTA"), StopwatchTapAction.RESUME_PAUSE.ordinal
     )
     val swElapsedTimeBeforePause = preference(longPreferencesKey("SW_ETP"), 0L)
     val swStartTimeStamp = preference(longPreferencesKey("SW_STT"), 0L)

@@ -17,7 +17,7 @@ enum class StopwatchAction {
     START_RESUME, PAUSE, RESET, ADD_LAP
 }
 
-enum class StopwatchClickAction(
+enum class StopwatchTapAction(
     @StringRes val titleRes: Int,
     @DrawableRes val drawRes: Int
 ) {

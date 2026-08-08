@@ -4,11 +4,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.painterResource
 import com.justdeax.composeclock.R
-import com.justdeax.composeclock.stopwatch.StopwatchClickAction
+import com.justdeax.composeclock.stopwatch.StopwatchTapAction
 
 @Composable
-fun StopwatchClickActionIcon(timeClickAction: Int) {
-    if (timeClickAction != StopwatchClickAction.NONE.ordinal) {
+fun StopwatchTapActionIcon(tapTimeAction: Int) {
+    if (tapTimeAction != StopwatchTapAction.NONE.ordinal) {
         Icon(
             painter = painterResource(R.drawable.round_play_arrow_24),
             contentDescription = null
@@ -16,7 +16,7 @@ fun StopwatchClickActionIcon(timeClickAction: Int) {
     }
     Icon(
         painter = painterResource(
-            StopwatchClickAction.entries[timeClickAction].drawRes
+            StopwatchTapAction.entries[tapTimeAction].drawRes
         ),
         contentDescription = null
     )

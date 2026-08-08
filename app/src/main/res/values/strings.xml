@@ -196,9 +196,9 @@
     <string name="notification">Notification</string>
     <string name="restart_stopwatch_to_apply">Restart stopwatch to apply this settings</string>
 
-    <string name="time_click_action">Time Click Action</string>
-    <string name="change_time_click_action">Change Time Click Action</string>
-    <string name="change_time_click_action_desc">You can choose what\'s action will be use if you click on time</string>
+    <string name="tap_time_action">Tap Time Action</string>
+    <string name="change_tap_time_action">Change Tap Time Action</string>
+    <string name="change_tap_time_action_desc">You can choose what\'s action will be used if you tap on time</string>
 
     <!-- World Clock Screen -->
     <string name="no_world_clocks">The world time function is not yet available but will be added in the future.</string>

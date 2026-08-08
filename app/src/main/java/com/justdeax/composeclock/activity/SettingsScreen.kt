@@ -64,7 +64,7 @@ import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.ScreenSettingsRow
 import com.justdeax.composeclock.ui.SettingsTitle
-import com.justdeax.composeclock.ui.StopwatchClickActionIcon
+import com.justdeax.composeclock.ui.StopwatchTapActionIcon
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.dialog.ColorPickerDialog
 import com.justdeax.composeclock.ui.dialog.ColorSurface
@@ -73,7 +73,7 @@ import com.justdeax.composeclock.ui.dialog.PaletteStyleDialog
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
 import com.justdeax.composeclock.ui.dialog.StartPageDialog
 import com.justdeax.composeclock.ui.dialog.ThemeDialog
-import com.justdeax.composeclock.ui.dialog.TimeClickActionDialog
+import com.justdeax.composeclock.ui.dialog.TapTimeActionDialog
 import com.justdeax.composeclock.util.SoundUtil
 import com.materialkolor.PaletteStyle
 
@@ -156,7 +156,7 @@ fun SettingsScreenContent(
     var showAppThemePaletteStyleDialog by remember { mutableStateOf(false) }
     var showAppStartPageDialog by remember { mutableStateOf(false) }
     var showTmSoundPickerDialog by remember { mutableStateOf(false) }
-    var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
+    var showSwTapTimeActionDialog by remember { mutableStateOf(false) }
 
     val appThemeMode by settings.appThemeMode
         .flow.collectAsStateWithLifecycle(settings.initialThemeMode.intValue)
@@ -177,7 +177,7 @@ fun SettingsScreenContent(
         .flow.collectAsStateWithLifecycle(false)
     val swNotificationMode by settings.swNotificationMode
         .flow.collectAsStateWithLifecycle(false)
-    val swTimeClickAction by settings.swTimeClickAction
+    val swTapTimeAction by settings.swTapTimeAction
         .flow.collectAsStateWithLifecycle(0)
 
     AboutApplication()
@@ -355,15 +355,15 @@ fun SettingsScreenContent(
         )
     }
 
-    val timeClickAction = {
-        showSwTimeClickActionDialog = true
+    val tapTimeAction = {
+        showSwTapTimeActionDialog = true
     }
     ScreenSettingsRow(
-        text = stringResource(R.string.time_click_action),
-        onClick = timeClickAction
+        text = stringResource(R.string.tap_time_action),
+        onClick = tapTimeAction
     ) {
-        ElevatedButton(onClick = timeClickAction) {
-            StopwatchClickActionIcon(swTimeClickAction)
+        ElevatedButton(onClick = tapTimeAction) {
+            StopwatchTapActionIcon(swTapTimeAction)
         }
     }
 
@@ -436,14 +436,14 @@ fun SettingsScreenContent(
         )
     }
 
-    if (showSwTimeClickActionDialog) {
-        TimeClickActionDialog(
+    if (showSwTapTimeActionDialog) {
+        TapTimeActionDialog(
             isPortrait = isPortrait,
-            currentIndex = swTimeClickAction,
-            onDismiss = { showSwTimeClickActionDialog = false },
+            currentIndex = swTapTimeAction,
+            onDismiss = { showSwTapTimeActionDialog = false },
             onConfirm = { i ->
-                settings.set(settings.swTimeClickAction, i)
-                showSwTimeClickActionDialog = false
+                settings.set(settings.swTapTimeAction, i)
+                showSwTapTimeActionDialog = false
             }
         )
     }

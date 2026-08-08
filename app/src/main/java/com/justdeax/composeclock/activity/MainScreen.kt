@@ -46,12 +46,12 @@ import com.justdeax.composeclock.ui.FloatingNavigationBarItem
 import com.justdeax.composeclock.ui.FloatingNavigationRail
 import com.justdeax.composeclock.ui.FloatingNavigationRailItem
 import com.justdeax.composeclock.ui.FloatingPage
-import com.justdeax.composeclock.ui.StopwatchClickActionIcon
+import com.justdeax.composeclock.ui.StopwatchTapActionIcon
 import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.dialog.PermissionHandler
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
 import com.justdeax.composeclock.ui.dialog.StopwatchAutostartDialog
-import com.justdeax.composeclock.ui.dialog.TimeClickActionDialog
+import com.justdeax.composeclock.ui.dialog.TapTimeActionDialog
 import com.justdeax.composeclock.ui.dialog.TimerTipsDialog
 import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.worldclock.WorldClockScreen
@@ -250,7 +250,7 @@ fun MainDropdownMenu(
     var showTmTipsDialog by remember { mutableStateOf(false) }
     var showTmSoundPickerDialog by remember { mutableStateOf(false) }
     var showSwAutostartDialog by remember { mutableStateOf(false) }
-    var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
+    var showSwTapTimeActionDialog by remember { mutableStateOf(false) }
 
     val tmSoundUri by settings.tmSoundUri
         .flow.collectAsStateWithLifecycle("")
@@ -260,7 +260,7 @@ fun MainDropdownMenu(
         .flow.collectAsStateWithLifecycle(false)
     val swNotificationMode by settings.swNotificationMode
         .flow.collectAsStateWithLifecycle(false)
-    val swTimeClickAction by settings.swTimeClickAction
+    val swTapTimeAction by settings.swTapTimeAction
         .flow.collectAsStateWithLifecycle(0)
 
     ExpandDropdownMenu {
@@ -389,17 +389,17 @@ fun MainDropdownMenu(
                     onClick = notificationAction
                 )
 
-                val timeClickAction = {
-                    showSwTimeClickActionDialog = true
+                val tapTimeAction = {
+                    showSwTapTimeActionDialog = true
                     showTopAppBarMenu = false
                 }
                 FloatingDropdownMenuItem(
-                    text = stringResource(R.string.time_click_action),
+                    text = stringResource(R.string.tap_time_action),
                     content = {
-                        StopwatchClickActionIcon(swTimeClickAction)
+                        StopwatchTapActionIcon(swTapTimeAction)
                     },
                     drawRes = R.drawable.round_radio_button_checked_24,
-                    onClick = timeClickAction
+                    onClick = tapTimeAction
                 )
             }
 
@@ -434,14 +434,14 @@ fun MainDropdownMenu(
         }
     }
 
-    if (showSwTimeClickActionDialog) {
-        TimeClickActionDialog(
+    if (showSwTapTimeActionDialog) {
+        TapTimeActionDialog(
             isPortrait = isPortrait,
-            currentIndex = swTimeClickAction,
-            onDismiss = { showSwTimeClickActionDialog = false },
+            currentIndex = swTapTimeAction,
+            onDismiss = { showSwTapTimeActionDialog = false },
             onConfirm = { i ->
-                settings.set(settings.swTimeClickAction, i)
-                showSwTimeClickActionDialog = false
+                settings.set(settings.swTapTimeAction, i)
+                showSwTapTimeActionDialog = false
             }
         )
     }

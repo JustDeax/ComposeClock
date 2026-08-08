@@ -3,10 +3,10 @@ package com.justdeax.composeclock.ui.dialog
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.justdeax.composeclock.R
-import com.justdeax.composeclock.stopwatch.StopwatchClickAction
+import com.justdeax.composeclock.stopwatch.StopwatchTapAction
 
 @Composable
-fun TimeClickActionDialog(
+fun TapTimeActionDialog(
     isPortrait: Boolean,
     currentIndex: Int,
     onDismiss: () -> Unit,
@@ -14,10 +14,10 @@ fun TimeClickActionDialog(
 ) {
     RadioDialog(
         isPortrait = isPortrait,
-        title = stringResource(R.string.change_time_click_action),
-        text = stringResource(R.string.change_time_click_action_desc),
+        title = stringResource(R.string.change_tap_time_action),
+        text = stringResource(R.string.change_tap_time_action_desc),
         currentIndex = currentIndex,
-        options = StopwatchClickAction.entries.map { stringResource(it.titleRes) }
+        options = StopwatchTapAction.entries.map { stringResource(it.titleRes) }
             .toTypedArray(),
         onDismiss = onDismiss,
         onConfirm = { i -> onConfirm(i) }

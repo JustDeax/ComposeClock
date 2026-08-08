@@ -63,7 +63,7 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val dataStoreManager = (application as App).dataStoreManager
 
-    val timeClickAction = dataStoreManager.swTimeClickAction.flow
+    val tapTimeAction = dataStoreManager.swTapTimeAction.flow
 
     private fun saveStopwatchState() {
         viewModelScope.launch(Dispatchers.IO) {
