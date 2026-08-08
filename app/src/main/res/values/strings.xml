@@ -145,6 +145,8 @@
 
     <string name="edit">Edit</string>
     <string name="alarm_name">Alarm name</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
 
     <string name="choose_alarm_sound">Select alarm ringing sound</string>
     <string name="alarm_ringing">Alarm ringing</string>

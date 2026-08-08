@@ -57,9 +57,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -130,8 +132,7 @@ fun AlarmScreenContent(
         val inactiveColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
         val activeBackground = MaterialTheme.colorScheme.secondaryContainer
         val activeColor = MaterialTheme.colorScheme.onSecondaryContainer
-
-        val inactiveWordsTextStyle = remember {
+        val inactiveWeekdaysTextStyle = remember(inactiveColor) {
             TextStyle(
                 fontFamily = FontFamily.Default,
                 fontWeight = FontWeight.Normal,
@@ -140,7 +141,7 @@ fun AlarmScreenContent(
                 color = inactiveColor
             )
         }
-        val inactiveTimeInMinutesTextStyle = remember {
+        val inactiveTimeTextStyle = remember(inactiveColor) {
             TextStyle(
                 fontFamily = FontFamily.Default,
                 fontWeight = FontWeight.Light,
@@ -150,7 +151,7 @@ fun AlarmScreenContent(
                 color = inactiveColor
             )
         }
-        val activeWordsTextStyle = remember {
+        val activeWeekdaysTextStyle = remember(activeColor) {
             TextStyle(
                 fontFamily = FontFamily.Default,
                 fontWeight = FontWeight.Medium,
@@ -159,7 +160,7 @@ fun AlarmScreenContent(
                 color = activeColor
             )
         }
-        val activeTimeInMinutesTextStyle = remember {
+        val activeTimeTextStyle = remember(activeColor) {
             TextStyle(
                 fontFamily = FontFamily.Default,
                 fontWeight = FontWeight.Bold,
@@ -192,166 +193,36 @@ fun AlarmScreenContent(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    color = activeBackground
-                ) {
-                    Column {
-                        Text(
-                            text = stringResource(getGreetingResource()),
-                            style = activeWordsTextStyle,
-                            fontSize = 32.sp,
-                            modifier = Modifier
-                                .padding(16.dp)
-                                .fillMaxWidth(),
-                            textAlign = TextAlign.Center
-                        )
-
-                        if (isVolumeLow) {
-                            SettingsRow(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(
-                                        start = 8.dp,
-                                        bottom = 8.dp,
-                                        end = 8.dp
-                                    ),
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.alarm_volume_is_low),
-                                    modifier = Modifier.weight(1f),
-                                    softWrap = true,
-                                    style = MaterialTheme.typography.titleLarge
-                                )
-                                Spacer(Modifier.width(12.dp))
-                                Button(
-                                    onClick = {
-                                        val audioManager =
-                                            context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-
-                                        val panelShown = runCatching {
-                                            audioManager?.adjustStreamVolume(
-                                                AudioManager.STREAM_ALARM,
-                                                AudioManager.ADJUST_SAME,
-                                                AudioManager.FLAG_SHOW_UI
-                                            )
-                                            true
-                                        }.getOrDefault(false)
-
-                                        if (!panelShown || audioManager == null) {
-                                            val intent =
-                                                Intent(Settings.ACTION_SOUND_SETTINGS).apply {
-                                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                                }
-                                            context.startActivity(intent)
-                                        }
-                                    }
-                                ) {
-                                    Text(stringResource(R.string.open_settings))
-                                }
-                            }
-                        }
-                    }
-                }
+                GreetingSurface(context, isVolumeLow)
             }
             items(alarms, key = { it.id }) { alarm ->
-                val dismissState = rememberSwipeToDismissBoxState(
-                    SwipeToDismissBoxValue.Settled,
-                    SwipeToDismissBoxDefaults.positionalThreshold
-                )
-
-                LaunchedEffect(dismissState.currentValue) {
-                    if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) remove(alarm)
+                val weekdaysText = remember(alarm, context) {
+                    alarm.toLocalizedAlarmWeekdaysText(context)
+                }
+                val timeText = remember(alarm) {
+                    TimeF.toLocalizedAlarmMinutes(alarm.timeInMinutes, is24Hour)
                 }
 
-                SwipeToDismissBox(
-                    state = dismissState,
+                AlarmItem(
+                    alarm = alarm,
                     modifier = animateLazyItem(),
-                    backgroundContent = {
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .clip(RoundedCornerShape(24.dp))
-                                .background(MaterialTheme.colorScheme.errorContainer)
-                                .padding(horizontal = 20.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.round_do_not_disturb_24),
-                                contentDescription = null,
-                                modifier = Modifier.align(Alignment.CenterStart),
-                                tint = MaterialTheme.colorScheme.onErrorContainer
-                            )
-                            Icon(
-                                painter = painterResource(R.drawable.round_do_not_disturb_24),
-                                contentDescription = null,
-                                modifier = Modifier.align(Alignment.CenterEnd),
-                                tint = MaterialTheme.colorScheme.onErrorContainer
-                            )
-                        }
-                    },
-                ) {
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(24.dp))
-                            .clickable {
-                                editBottomSheetAlarmId = alarm.id
-                            },
-                        shape = RoundedCornerShape(24.dp),
-                        color =
-                            if (alarm.enable) activeBackground
-                            else inactiveBackground
-                    ) {
-                        val localizedWords = remember(alarm, context) {
-                            alarm.toLocalizedAlarmWords(context)
-                        }
-                        val localizedTime = remember(alarm) {
-                            TimeF.toLocalizedAlarmMinutes(alarm.timeInMinutes, is24Hour)
-                        }
-
-                        Box(Modifier.padding(16.dp)) {
-                            Column {
-                                Text(
-                                    text = localizedWords,
-                                    style =
-                                        if (alarm.enable) activeWordsTextStyle
-                                        else inactiveWordsTextStyle,
-                                    overflow = TextOverflow.Ellipsis,
-                                    maxLines = 1
-                                )
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    text = localizedTime,
-                                    style =
-                                        if (alarm.enable) activeTimeInMinutesTextStyle
-                                        else inactiveTimeInMinutesTextStyle,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .clickable { timePickerAlarmId = alarm.id }
-                                )
-                            }
-                            Switch(
-                                checked = alarm.enable,
-                                onCheckedChange = { enable ->
-                                    update(alarm.copy(enable = enable))
-                                    if (enable) {
-                                        ToastManager.show(
-                                            AlarmScheduler.calculateElapsedTime(
-                                                context,
-                                                alarm.timeInMinutes,
-                                                alarm.weekdays
-                                            )
-                                        )
-                                    }
-                                },
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .align(Alignment.CenterEnd)
-                            )
-                        }
-                    }
-                }
+                    context = context,
+                    weekdaysText = weekdaysText,
+                    timeText = timeText,
+                    remove = remove,
+                    update = update,
+                    timePickerAction = { timePickerAlarmId = alarm.id },
+                    editBottomSheetAction = { editBottomSheetAlarmId = alarm.id },
+                    background =
+                        if (alarm.enable) activeBackground
+                        else inactiveBackground,
+                    weekdaysTextStyle =
+                        if (alarm.enable) activeWeekdaysTextStyle
+                        else inactiveWeekdaysTextStyle,
+                    timeTextStyle =
+                        if (alarm.enable) activeTimeTextStyle
+                        else inactiveTimeTextStyle
+                )
             }
         }
 
@@ -417,6 +288,180 @@ fun AlarmScreenContent(
 }
 
 @Composable
+fun AlarmItem(
+    alarm: Alarm,
+    modifier: Modifier,
+    context: Context,
+    weekdaysText: String,
+    timeText: AnnotatedString,
+    remove: (Alarm) -> Unit,
+    update: (Alarm) -> Unit,
+    timePickerAction: () -> Unit,
+    editBottomSheetAction: () -> Unit,
+    background: Color,
+    weekdaysTextStyle: TextStyle,
+    timeTextStyle: TextStyle,
+) {
+    val dismissState = rememberSwipeToDismissBoxState(
+        SwipeToDismissBoxValue.Settled,
+        SwipeToDismissBoxDefaults.positionalThreshold
+    )
+
+    LaunchedEffect(dismissState.currentValue) {
+        if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) remove(alarm)
+    }
+
+    SwipeToDismissBox(
+        state = dismissState,
+        modifier = modifier,
+        backgroundContent = {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MaterialTheme.colorScheme.errorContainer)
+                    .padding(horizontal = 20.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.round_do_not_disturb_24),
+                    contentDescription = null,
+                    modifier = Modifier.align(Alignment.CenterStart),
+                    tint = MaterialTheme.colorScheme.onErrorContainer
+                )
+                Icon(
+                    painter = painterResource(R.drawable.round_do_not_disturb_24),
+                    contentDescription = null,
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                    tint = MaterialTheme.colorScheme.onErrorContainer
+                )
+            }
+        },
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .clickable { editBottomSheetAction() },
+            shape = RoundedCornerShape(24.dp),
+            color = background
+        ) {
+            Box(Modifier.padding(16.dp)) {
+                Column {
+                    Text(
+                        text = weekdaysText,
+                        style = weekdaysTextStyle,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 1
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = timeText,
+                        style = timeTextStyle,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .clickable { timePickerAction() }
+                    )
+                }
+                Switch(
+                    checked = alarm.enable,
+                    onCheckedChange = { enable ->
+                        update(alarm.copy(enable = enable))
+                        if (enable) {
+                            ToastManager.show(
+                                AlarmScheduler.calculateElapsedTime(
+                                    context,
+                                    alarm.timeInMinutes,
+                                    alarm.weekdays
+                                )
+                            )
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .align(Alignment.CenterEnd)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun GreetingSurface(
+    context: Context,
+    isVolumeLow: Boolean
+) {
+    val openVolumeSettings = {
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+
+        val panelShown = runCatching {
+            audioManager?.adjustStreamVolume(
+                AudioManager.STREAM_ALARM,
+                AudioManager.ADJUST_SAME,
+                AudioManager.FLAG_SHOW_UI
+            )
+            true
+        }.getOrDefault(false)
+
+        if (!panelShown || audioManager == null) {
+            val intent =
+                Intent(Settings.ACTION_SOUND_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            context.startActivity(intent)
+        }
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer
+    ) {
+        Column {
+            val greetingRes = remember { getGreetingResource() }
+
+            Text(
+                text = stringResource(greetingRes),
+                style = TextStyle(
+                    fontFamily = FontFamily.Default,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 16.sp,
+                    textAlign = TextAlign.Start,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                fontSize = 32.sp,
+                modifier = Modifier
+                    .padding(16.dp)
+                    .fillMaxWidth(),
+                textAlign = TextAlign.Center
+            )
+
+            if (isVolumeLow) {
+                SettingsRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            start = 8.dp,
+                            bottom = 8.dp,
+                            end = 8.dp
+                        ),
+                ) {
+                    Text(
+                        text = stringResource(R.string.alarm_volume_is_low),
+                        modifier = Modifier.weight(1f),
+                        softWrap = true,
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Button(onClick = openVolumeSettings) {
+                        Text(stringResource(R.string.open_settings))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun EditBottomSheet(
     is24Hour: Boolean,
@@ -441,7 +486,7 @@ fun EditBottomSheet(
                     if (!bottomSheetState.isVisible) onDismissRequest()
                 }
         }
-        val localizedTime = remember(currentAlarm) {
+        val textText = remember(currentAlarm) {
             TimeF.toLocalizedAlarmMinutes(currentAlarm.timeInMinutes, is24Hour)
         }
 
@@ -470,7 +515,7 @@ fun EditBottomSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = localizedTime,
+                        text = textText,
                         style = TextStyle(
                             fontFamily = FontFamily.Default,
                             fontWeight = FontWeight.Bold,
@@ -490,56 +535,22 @@ fun EditBottomSheet(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    getSortedWeekdays().forEach { weekday ->
+                    val sortedWeekdays = remember { getSortedWeekdays() }
+                    sortedWeekdays.forEach { weekday ->
                         val selected = alarm.weekdays.contains(weekday)
 
-                        val roundedCornerAnimation by animateIntAsState(
-                            targetValue = if (selected) 100 else 20,
-                            animationSpec = tween(
-                                durationMillis = 200,
-                                easing = FastOutSlowInEasing
-                            ),
-                        )
-
-                        Button(
-                            onClick = {
-                                alarm = alarm.copy(
-                                    weekdays =
-                                        if (selected) alarm.weekdays.minus(weekday)
-                                        else alarm.weekdays.plus(weekday)
-                                )
-                            },
-                            shape = RoundedCornerShape(roundedCornerAnimation),
-                            contentPadding = PaddingValues(6.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor =
-                                    if (selected) MaterialTheme.colorScheme.secondaryContainer
-                                    else MaterialTheme.colorScheme.background,
-                                contentColor =
-                                    if (selected) MaterialTheme.colorScheme.onSecondaryContainer
-                                    else MaterialTheme.colorScheme.onBackground
-                            ),
+                        WeekdayItem(
+                            weekday = weekday,
                             modifier = Modifier
                                 .weight(1f)
-                                .aspectRatio(1f)
+                                .aspectRatio(1f),
+                            selected = selected
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .aspectRatio(1f),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = stringResource(weekday.shortTitleRes),
-                                    autoSize = TextAutoSize.StepBased(
-                                        minFontSize = 10.sp,
-                                        maxFontSize = 100.sp,
-                                        stepSize = 1.sp
-                                    ),
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1
-                                )
-                            }
+                            alarm = alarm.copy(
+                                weekdays =
+                                    if (selected) alarm.weekdays.minus(weekday)
+                                    else alarm.weekdays.plus(weekday)
+                            )
                         }
                     }
                 }
@@ -574,7 +585,7 @@ fun EditBottomSheet(
                     .align(Alignment.BottomStart)
             ) {
                 Text(
-                    text = "Delete",
+                    text = stringResource(R.string.delete),
                     style = Typography.titleMedium
                 )
             }
@@ -589,10 +600,59 @@ fun EditBottomSheet(
                     .align(Alignment.BottomEnd)
             ) {
                 Text(
-                    text = "Save",
+                    text = stringResource(R.string.save),
                     style = Typography.titleMedium
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun WeekdayItem(
+    weekday: Weekday,
+    modifier: Modifier,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val roundedCornerAnimation by animateIntAsState(
+        targetValue = if (selected) 100 else 20,
+        animationSpec = tween(
+            durationMillis = 200,
+            easing = FastOutSlowInEasing
+        ),
+    )
+
+    Button(
+        onClick = onClick,
+        shape = RoundedCornerShape(roundedCornerAnimation),
+        contentPadding = PaddingValues(6.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor =
+                if (selected) MaterialTheme.colorScheme.secondaryContainer
+                else MaterialTheme.colorScheme.background,
+            contentColor =
+                if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                else MaterialTheme.colorScheme.onBackground
+        ),
+        modifier = modifier
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .aspectRatio(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = stringResource(weekday.shortTitleRes),
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 10.sp,
+                    maxFontSize = 100.sp,
+                    stepSize = 1.sp
+                ),
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+            )
         }
     }
 }

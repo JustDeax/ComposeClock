@@ -76,19 +76,20 @@ data class Alarm(
     val id: String = UUID.randomUUID().toString()
 )
 
-fun Alarm.toLocalizedAlarmWords(context: Context): String {
+fun Alarm.toLocalizedAlarmWeekdaysText(context: Context): String {
     if (weekdays.isEmpty()) {
         val word = context.getString(
             if (enable) AlarmScheduler.calculateNextDayRes(timeInMinutes, weekdays)
             else R.string.not_scheduled
         )
-        return "$word  $name"
+        return "$word   $name"
     } else {
         val systemOrder = getSortedWeekdays()
         val sortedDays = weekdays.sortedBy { systemOrder.indexOf(it) }
-        val isContinuousSequence = sortedDays.size >= 3 && sortedDays.zipWithNext().all { (a, b) ->
-            b.ordinal == a.ordinal + 1
-        }
+        val isContinuousSequence = sortedDays.size >= 3 && sortedDays.size == systemOrder.size ||
+                (sortedDays.size >= 3 && sortedDays.zipWithNext().all { (a, b) ->
+                    systemOrder.indexOf(b) == systemOrder.indexOf(a) + 1
+                })
         val words = if (isContinuousSequence) {
             val start = context.getString(sortedDays.first().titleRes)
             val end = context.getString(sortedDays.last().titleRes)
@@ -96,7 +97,7 @@ fun Alarm.toLocalizedAlarmWords(context: Context): String {
         } else {
             sortedDays.joinToString(" ") { context.getString(it.titleRes) }
         }
-        return "$words  $name"
+        return "$words   $name"
     }
 }
 
