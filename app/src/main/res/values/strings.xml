@@ -2,6 +2,7 @@
     <string name="app_name">Compose Clock</string>
 
     <!-- Common -->
+    <string name="ok">OK</string>
     <string name="close">Close</string>
     <string name="apply">Apply</string>
     <string name="cancel">Cancel</string>
@@ -171,6 +172,8 @@
     <string name="tm_notification_expired">%s timer expired</string>
 
     <!-- Timer Settings -->
+    <string name="timer_tips">Timer tips</string>
+    <string name="timer_tips_desc">"Tap time action:\n      Tap the time display to pause (if running), start/resume (if stopped), or reset (if finished).\n\nHold time action:\n      Long press to turn off the timer (if started) or clear input digits."</string>
     <string name="choose_timer_sound">Select timer expired sound</string>
     <string name="timer_expired">Timer expired</string>
 

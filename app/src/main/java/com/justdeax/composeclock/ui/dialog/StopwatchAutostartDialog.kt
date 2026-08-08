@@ -26,7 +26,7 @@ import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
-fun AutostartDialog(
+fun StopwatchAutostartDialog(
     isPortrait: Boolean,
     startStopwatch: () -> Unit
 ) {

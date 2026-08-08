@@ -219,7 +219,7 @@ fun TimerScreenContent(
             },
             onLongClick = {
                 if (isEnded) reset(true)
-                else if (isRunning) reset(false)
+                else if (isStarted) reset(false)
                 else textChange(TimerViewModel.DEFAULT_TIMER_CHARS.toCharArray())
             }
         )

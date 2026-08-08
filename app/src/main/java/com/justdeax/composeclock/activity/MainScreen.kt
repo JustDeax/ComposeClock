@@ -48,10 +48,11 @@ import com.justdeax.composeclock.ui.FloatingNavigationRailItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.StopwatchClickActionIcon
 import com.justdeax.composeclock.ui.ToastManager
-import com.justdeax.composeclock.ui.dialog.AutostartDialog
 import com.justdeax.composeclock.ui.dialog.PermissionHandler
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
+import com.justdeax.composeclock.ui.dialog.StopwatchAutostartDialog
 import com.justdeax.composeclock.ui.dialog.TimeClickActionDialog
+import com.justdeax.composeclock.ui.dialog.TimerTipsDialog
 import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.worldclock.WorldClockScreen
 import kotlinx.coroutines.delay
@@ -246,6 +247,7 @@ fun MainDropdownMenu(
     val context = LocalContext.current
 
     var showTopAppBarMenu by remember { mutableStateOf(false) }
+    var showTmTipsDialog by remember { mutableStateOf(false) }
     var showTmSoundPickerDialog by remember { mutableStateOf(false) }
     var showSwAutostartDialog by remember { mutableStateOf(false) }
     var showSwTimeClickActionDialog by remember { mutableStateOf(false) }
@@ -288,6 +290,16 @@ fun MainDropdownMenu(
             }
 
             Page.Timer -> {
+                val timerTipsAction = {
+                    showTmTipsDialog = true
+                    showTopAppBarMenu = false
+                }
+                FloatingDropdownMenuItem(
+                    text = stringResource(R.string.timer_tips),
+                    drawRes = R.drawable.round_info_24,
+                    onClick = timerTipsAction
+                )
+
                 val soundAction = {
                     showTmSoundPickerDialog = true
                     showTopAppBarMenu = false
@@ -397,6 +409,12 @@ fun MainDropdownMenu(
         }
     }
 
+    if (showTmTipsDialog) {
+        TimerTipsDialog(isPortrait) {
+            showTmTipsDialog = false
+        }
+    }
+
     if (showTmSoundPickerDialog) {
         SoundPickerDialog(
             isPortrait = isPortrait,
@@ -410,7 +428,7 @@ fun MainDropdownMenu(
     }
 
     if (showSwAutostartDialog) {
-        AutostartDialog(isPortrait) {
+        StopwatchAutostartDialog(isPortrait) {
             showSwAutostartDialog = false
             swAutostart()
         }
