@@ -8,6 +8,7 @@ import android.provider.Settings
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
+import com.justdeax.composeclock.data.AppJson
 import com.justdeax.composeclock.data.defaultStateIn
 import com.justdeax.composeclock.data.flowOnIO
 import com.justdeax.composeclock.util.SoundUtil
@@ -16,7 +17,6 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 class AlarmViewModel(application: Application) : AndroidViewModel(application) {
     private val dataStoreManager = (application as App).dataStoreManager
@@ -46,7 +46,7 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
     }.defaultStateIn(viewModelScope, SoundUtil.checkAlarmVolumeIsLow(application))
 
     private fun updateAlarms(newList: List<Alarm>) {
-        val newJson = Json.encodeToString(newList.sortedBy { it.timeInMinutes })
+        val newJson = AppJson.encodeToString(newList.sortedBy { it.timeInMinutes })
         viewModelScope.launch(Dispatchers.IO) {
             dataStoreManager.arAlarmsJson.set(newJson)
         }

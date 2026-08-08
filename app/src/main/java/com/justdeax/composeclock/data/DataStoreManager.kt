@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.serialization.json.Json
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "preference")
 
@@ -47,7 +46,8 @@ class DataStoreManager(context: Context) {
     //Alarm (ar)
     val arGraduallyIncreaseVolume = preference(booleanPreferencesKey("AR_GIV"), false)
     val arSnoozeLength = preference(intPreferencesKey("AR_SL"), 2)
-//    val arDismissStyle
+
+    //    val arDismissStyle
 //    val arVolumeButtonAction
 //    val arStartWeekday
     val arPreviousSoundUri = preference(stringPreferencesKey("AR_S"), SoundUtil.ALARM_RINGING)
@@ -85,7 +85,7 @@ inline fun <reified T> PreferenceItem<String>.flowOnIO(default: T) = this.flow
         if (json.isBlank() || json == EMPTY_LIST) {
             default
         } else {
-            runCatching { Json.decodeFromString<T>(json) }.getOrElse {
+            runCatching { AppJson.decodeFromString<T>(json) }.getOrElse {
                 this.reset()
                 default
             }

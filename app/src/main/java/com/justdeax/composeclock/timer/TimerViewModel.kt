@@ -11,6 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
+import com.justdeax.composeclock.data.AppJson
 import com.justdeax.composeclock.data.defaultStateIn
 import com.justdeax.composeclock.data.flowOnIO
 import com.justdeax.composeclock.util.TimeF
@@ -24,7 +25,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TimerViewModel(application: Application) : AndroidViewModel(application) {
@@ -74,7 +74,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         .defaultStateIn(viewModelScope, emptyList())
 
     private fun updateSavedTimers(newList: List<SavedTimer>) {
-        val newJson = Json.encodeToString(newList)
+        val newJson = AppJson.encodeToString(newList)
         viewModelScope.launch(Dispatchers.IO) {
             dataStoreManager.tmSavedJson.set(newJson)
         }

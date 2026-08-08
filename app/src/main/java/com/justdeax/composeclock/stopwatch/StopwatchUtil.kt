@@ -43,9 +43,9 @@ enum class StopwatchClickAction(
 @Serializable
 data class Lap(
     @SerialName("index")
-    val index: Int,
+    val index: Int = 0,
     @SerialName("elapsedTime")
-    val elapsedTime: Long,
+    val elapsedTime: Long = 0L,
     @SerialName("deltaString")
-    val deltaString: String
+    val deltaString: String = ""
 )

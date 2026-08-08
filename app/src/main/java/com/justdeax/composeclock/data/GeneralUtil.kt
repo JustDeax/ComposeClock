@@ -3,6 +3,12 @@ package com.justdeax.composeclock.data
 import androidx.annotation.StringRes
 import com.justdeax.composeclock.R
 import com.materialkolor.PaletteStyle
+import kotlinx.serialization.json.Json
+
+val AppJson = Json {
+    ignoreUnknownKeys = true
+    coerceInputValues = true
+}
 
 const val EMPTY_LIST = ""
 

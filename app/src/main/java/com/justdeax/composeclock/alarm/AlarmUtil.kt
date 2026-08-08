@@ -3,6 +3,7 @@ package com.justdeax.composeclock.alarm
 import android.content.Context
 import android.icu.util.Calendar
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
 import com.justdeax.composeclock.R
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -14,6 +15,7 @@ enum class AlarmAction {
     RINGING, DISMISS, SNOOZE, SET_ID, SET_NAME, SET_SNOOZE_LENGTH
 }
 
+@Immutable
 @Serializable
 enum class Weekday(
     @StringRes val titleRes: Int,
@@ -62,6 +64,7 @@ enum class Weekday(
     )
 }
 
+@Immutable
 @Serializable
 data class Alarm(
     @SerialName("enabled")

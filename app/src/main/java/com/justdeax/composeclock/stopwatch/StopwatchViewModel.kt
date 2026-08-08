@@ -11,6 +11,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
+import com.justdeax.composeclock.data.AppJson
 import com.justdeax.composeclock.data.EMPTY_LIST
 import com.justdeax.composeclock.data.defaultStateIn
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +22,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class StopwatchViewModel(application: Application) : AndroidViewModel(application) {
@@ -79,7 +79,7 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
     private fun saveLaps() {
         viewModelScope.launch(Dispatchers.IO) {
             if (!serviceState.isNotificationMode) {
-                dataStoreManager.swLapsJson.set(Json.encodeToString(laps.value))
+                dataStoreManager.swLapsJson.set(AppJson.encodeToString(laps.value))
             }
         }
     }
@@ -113,7 +113,7 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
                         if (lapsJson == EMPTY_LIST) {
                             emptyList()
                         } else try {
-                            Json.decodeFromString<List<Lap>>(lapsJson)
+                            AppJson.decodeFromString<List<Lap>>(lapsJson)
                         } catch (_: Exception) {
                             dataStoreManager.swLapsJson.reset()
                             emptyList()

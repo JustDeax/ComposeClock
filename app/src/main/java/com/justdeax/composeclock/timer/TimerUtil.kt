@@ -13,9 +13,9 @@ enum class TimerAction {
 @Serializable
 data class SavedTimer(
     @SerialName("words")
-    val words: String,
+    val words: String = "",
     @SerialName("chars")
-    val chars: CharArray,
+    val chars: CharArray = charArrayOf(),
     @SerialName("id")
     val id: String = UUID.randomUUID().toString()
 ) {

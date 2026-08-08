@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.justdeax.composeclock.App
+import com.justdeax.composeclock.data.AppJson
 import com.justdeax.composeclock.data.DataStoreManager
 import com.justdeax.composeclock.data.EMPTY_LIST
 import kotlinx.coroutines.CoroutineScope
@@ -12,7 +13,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -79,7 +79,7 @@ class AlarmReceiver : BroadcastReceiver() {
             val alarm = alarms[index]
             if (alarm.weekdays.isEmpty()) {
                 alarms[index] = alarm.copy(enable = false)
-                val newJson = Json.encodeToString(alarms)
+                val newJson = AppJson.encodeToString(alarms)
                 dataStoreManager.arAlarmsJson.set(newJson)
             } else {
                 alarmScheduler.schedule(alarm)
@@ -92,7 +92,7 @@ class AlarmReceiver : BroadcastReceiver() {
     ): List<Alarm> {
         return try {
             val json = action()
-            if (json != EMPTY_LIST) Json.decodeFromString<List<Alarm>>(json) else emptyList()
+            if (json != EMPTY_LIST) AppJson.decodeFromString<List<Alarm>>(json) else emptyList()
         } catch (e: Exception) {
             e.printStackTrace()
             emptyList()
