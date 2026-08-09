@@ -38,7 +38,7 @@ class SoundPlayManager(private val context: Context) {
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             ?: standardSoundUri
         val uri = when (soundUri) {
-            SoundUtil.ALARM_RINGING, SoundUtil.TIMER_EXPIRED -> standardSoundUri
+            SoundUtil.ALARM_IS_RINGING, SoundUtil.TIMER_EXPIRED -> standardSoundUri
             SoundUtil.ALARM_SYSTEM_DEFAULT, SoundUtil.TIMER_SYSTEM_DEFAULT -> defaultSoundUri
             else -> soundUri.toUri()
         }

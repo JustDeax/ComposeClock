@@ -8,8 +8,10 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -28,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.alarm.AlarmScreen
 import com.justdeax.composeclock.alarm.AlarmViewModel
+import com.justdeax.composeclock.alarm.AlarmVolumeButtonAction
 import com.justdeax.composeclock.data.AppThemeData
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.SettingsViewModel
@@ -48,10 +51,12 @@ import com.justdeax.composeclock.ui.FloatingNavigationRailItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.StopwatchTapActionIcon
 import com.justdeax.composeclock.ui.ToastManager
+import com.justdeax.composeclock.ui.dialog.AlarmSnoozeLengthDialog
+import com.justdeax.composeclock.ui.dialog.AlarmVolumeButtonActionDialog
 import com.justdeax.composeclock.ui.dialog.PermissionHandler
 import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
 import com.justdeax.composeclock.ui.dialog.StopwatchAutostartDialog
-import com.justdeax.composeclock.ui.dialog.TapTimeActionDialog
+import com.justdeax.composeclock.ui.dialog.StopwatchTapTimeActionDialog
 import com.justdeax.composeclock.ui.dialog.TimerTipsDialog
 import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.worldclock.WorldClockScreen
@@ -109,7 +114,7 @@ fun MainScreen(
                             AnimatedTitle(
                                 stringResource(
                                     if (showMainTitle) R.string.app_name
-                                    else Page.entries[pagerState.currentPage].titleResource
+                                    else Page.entries[pagerState.currentPage].titleRes
                                 )
                             )
                         },
@@ -135,8 +140,8 @@ fun MainScreen(
                             FloatingNavigationBarItem(
                                 currentPage = pagerState.currentPage,
                                 pageOrdinal = page.ordinal,
-                                title = stringResource(page.titleResource),
-                                drawRes = page.idResource,
+                                title = stringResource(page.titleRes),
+                                drawRes = page.drawRes,
                             ) {
                                 scope.launch {
                                     pagerState.animateScrollToPage(page.ordinal)
@@ -171,8 +176,8 @@ fun MainScreen(
                             FloatingNavigationRailItem(
                                 currentPage = pagerState.currentPage,
                                 pageOrdinal = page.ordinal,
-                                title = stringResource(page.titleResource),
-                                drawRes = page.idResource,
+                                title = stringResource(page.titleRes),
+                                drawRes = page.drawRes,
                             ) {
                                 scope.launch {
                                     pagerState.animateScrollToPage(page.ordinal)
@@ -247,10 +252,22 @@ fun MainDropdownMenu(
     val context = LocalContext.current
 
     var showTopAppBarMenu by remember { mutableStateOf(false) }
+
+    var showArSnoozeLengthDialog by remember { mutableStateOf(false) }
+    var showArVolumeButtonActionDialog by remember { mutableStateOf(false) }
+
     var showTmTipsDialog by remember { mutableStateOf(false) }
     var showTmSoundPickerDialog by remember { mutableStateOf(false) }
+
     var showSwAutostartDialog by remember { mutableStateOf(false) }
     var showSwTapTimeActionDialog by remember { mutableStateOf(false) }
+
+    val arGraduallyIncreaseVolume by settings.arGraduallyIncreaseVolume
+        .flow.collectAsStateWithLifecycle(false)
+    val arSnoozeLength by settings.arSnoozeLength
+        .flow.collectAsStateWithLifecycle(0)
+    val arVolumeButtonAction by settings.arVolumeButtonAction
+        .flow.collectAsStateWithLifecycle(0)
 
     val tmSoundUri by settings.tmSoundUri
         .flow.collectAsStateWithLifecycle("")
@@ -258,6 +275,7 @@ fun MainDropdownMenu(
         .flow.collectAsStateWithLifecycle(false)
     val tmVibrate by settings.tmVibrate
         .flow.collectAsStateWithLifecycle(false)
+
     val swNotificationMode by settings.swNotificationMode
         .flow.collectAsStateWithLifecycle(false)
     val swTapTimeAction by settings.swTapTimeAction
@@ -286,7 +304,55 @@ fun MainDropdownMenu(
 
         when (page) {
             Page.Alarm -> {
+                val arGraduallyIncreaseVolumeAction = {
+                    settings.set(
+                        settings.arGraduallyIncreaseVolume,
+                        !arGraduallyIncreaseVolume
+                    )
+                }
+                FloatingDropdownMenuItem(
+                    text = stringResource(R.string.gradually_increase_volume),
+                    content = {
+                        Switch(
+                            checked = arGraduallyIncreaseVolume,
+                            onCheckedChange = { _ ->
+                                arGraduallyIncreaseVolumeAction()
+                            }
+                        )
+                    },
+                    drawRes = R.drawable.round_gradient_24,
+                    onClick = arGraduallyIncreaseVolumeAction
+                )
 
+                val arSnoozeLengthAction = {
+                    showArSnoozeLengthDialog = true
+                }
+                FloatingDropdownMenuItem(
+                    text = stringResource(R.string.snooze_length),
+                    content = {
+                        Text(
+                            text = arSnoozeLength.toString(),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    },
+                    drawRes = R.drawable.round_snooze_24,
+                    onClick = arSnoozeLengthAction
+                )
+
+                val arVolumeButtonActionAction = {
+                    showArVolumeButtonActionDialog = true
+                }
+                FloatingDropdownMenuItem(
+                    text = stringResource(R.string.volume_button_action),
+                    content = {
+                        Text(
+                            text = stringResource(AlarmVolumeButtonAction.entries[arVolumeButtonAction].titleRes),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    },
+                    drawRes = R.drawable.round_volume_up_24,
+                    onClick = arVolumeButtonActionAction
+                )
             }
 
             Page.Timer -> {
@@ -315,7 +381,7 @@ fun MainDropdownMenu(
                     onClick = soundAction
                 )
 
-                val graduallyIncreaseVolumeAction = {
+                val tmGraduallyIncreaseVolumeAction = {
                     settings.set(
                         settings.tmGraduallyIncreaseVolume,
                         !tmGraduallyIncreaseVolume
@@ -327,12 +393,12 @@ fun MainDropdownMenu(
                         Switch(
                             checked = tmGraduallyIncreaseVolume,
                             onCheckedChange = { _ ->
-                                graduallyIncreaseVolumeAction()
+                                tmGraduallyIncreaseVolumeAction()
                             }
                         )
                     },
                     drawRes = R.drawable.round_gradient_24,
-                    onClick = graduallyIncreaseVolumeAction
+                    onClick = tmGraduallyIncreaseVolumeAction
                 )
 
                 val vibrateAction = {
@@ -409,6 +475,30 @@ fun MainDropdownMenu(
         }
     }
 
+    if (showArSnoozeLengthDialog) {
+        AlarmSnoozeLengthDialog(
+            isPortrait = isPortrait,
+            current = arSnoozeLength,
+            onDismiss = { showArSnoozeLengthDialog = false },
+            onConfirm = { i ->
+                settings.set(settings.arSnoozeLength, i)
+                showArSnoozeLengthDialog = false
+            }
+        )
+    }
+
+    if (showArVolumeButtonActionDialog) {
+        AlarmVolumeButtonActionDialog(
+            isPortrait = isPortrait,
+            currentIndex = arVolumeButtonAction,
+            onDismiss = { showArVolumeButtonActionDialog = false },
+            onConfirm = { i ->
+                settings.set(settings.arVolumeButtonAction, i)
+                showArVolumeButtonActionDialog = false
+            }
+        )
+    }
+
     if (showTmTipsDialog) {
         TimerTipsDialog(isPortrait) {
             showTmTipsDialog = false
@@ -420,8 +510,8 @@ fun MainDropdownMenu(
             isPortrait = isPortrait,
             currentUri = tmSoundUri,
             onDismiss = { showTmSoundPickerDialog = false },
-            onConfirm = { uri ->
-                settings.set(settings.tmSoundUri, uri)
+            onConfirm = { i ->
+                settings.set(settings.tmSoundUri, i)
                 showTmSoundPickerDialog = false
             }
         )
@@ -435,7 +525,7 @@ fun MainDropdownMenu(
     }
 
     if (showSwTapTimeActionDialog) {
-        TapTimeActionDialog(
+        StopwatchTapTimeActionDialog(
             isPortrait = isPortrait,
             currentIndex = swTapTimeAction,
             onDismiss = { showSwTapTimeActionDialog = false },

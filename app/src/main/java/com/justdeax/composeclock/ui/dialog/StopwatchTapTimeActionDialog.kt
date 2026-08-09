@@ -6,7 +6,7 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.stopwatch.StopwatchTapAction
 
 @Composable
-fun TapTimeActionDialog(
+fun StopwatchTapTimeActionDialog(
     isPortrait: Boolean,
     currentIndex: Int,
     onDismiss: () -> Unit,

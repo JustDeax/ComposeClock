@@ -5,6 +5,7 @@ import android.icu.util.Calendar
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.util.SoundUtil
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.temporal.WeekFields
@@ -13,6 +14,23 @@ import java.util.UUID
 
 enum class AlarmAction {
     RINGING, DISMISS, SNOOZE, SET_ID, SET_NAME, SET_SNOOZE_LENGTH
+}
+
+enum class AlarmVolumeButtonAction(
+    @StringRes val titleRes: Int
+) {
+    CONTROL_VOLUME(
+        titleRes = R.string.control_volume
+    ),
+    SNOOZE(
+        titleRes = R.string.snooze
+    ),
+    DISMISS(
+        titleRes = R.string.dismiss
+    ),
+    NOTHING(
+        titleRes = R.string.nothing
+    )
 }
 
 @Immutable
@@ -75,6 +93,10 @@ data class Alarm(
     val timeInMinutes: Int = 0,
     @SerialName("weekdays")
     val weekdays: Set<Weekday> = emptySet(),
+    @SerialName("soundUri")
+    val soundUri: String = SoundUtil.ALARM_IS_RINGING,
+    @SerialName("vibrate")
+    val vibrate: Boolean = false,
     @SerialName("id")
     val id: String = UUID.randomUUID().toString()
 )

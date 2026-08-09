@@ -152,6 +152,16 @@
     <string name="choose_alarm_sound">Select alarm ringing sound</string>
     <string name="alarm_ringing">Alarm ringing</string>
 
+    <string name="snooze_length">Snooze length</string>
+    <string name="choose_snooze_length">Choose snooze length</string>
+    <string name="volume_button_action">Volume button action</string>
+    <string name="choose_volume_button_action">Choose volume button action</string>
+    <string name="control_volume">Control Volume</string>
+    <string name="snooze">Snooze</string>
+    <string name="nothing">Do nothing</string>
+    <string name="first_weekday">First weekday</string>
+    <string name="choose_first_weekday">Choose first weekday</string>
+
     <!-- Timer Screen -->
     <string name="add_minute">Add minute</string>
     <string name="backspace">Backspace</string>

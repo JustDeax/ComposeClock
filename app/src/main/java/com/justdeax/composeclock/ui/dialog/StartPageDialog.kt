@@ -16,7 +16,7 @@ fun StartPageDialog(
         isPortrait = isPortrait,
         title = stringResource(R.string.choose_app_start_page),
         currentIndex = currentIndex,
-        options = Page.entries.map { stringResource(it.titleResource) }.toTypedArray(),
+        options = Page.entries.map { stringResource(it.titleRes) }.toTypedArray(),
         onDismiss = onDismiss,
         onConfirm = { i -> onConfirm(i) }
     )

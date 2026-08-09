@@ -47,8 +47,8 @@ fun ScreenPreview(
                             FloatingNavigationBarItem(
                                 currentPage = page.ordinal,
                                 pageOrdinal = i.ordinal,
-                                title = stringResource(i.titleResource),
-                                drawRes = i.idResource,
+                                title = stringResource(i.titleRes),
+                                drawRes = i.drawRes,
                             ) {}
                         }
                     }
@@ -64,8 +64,8 @@ fun ScreenPreview(
                             FloatingNavigationRailItem(
                                 currentPage = page.ordinal,
                                 pageOrdinal = i.ordinal,
-                                title = stringResource(i.titleResource),
-                                drawRes = i.idResource,
+                                title = stringResource(i.titleRes),
+                                drawRes = i.drawRes,
                             ) {}
                         }
 

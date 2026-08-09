@@ -21,6 +21,11 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val appStartPage = dataStoreManager.appStartPage
     val appScreenAlwaysOn = dataStoreManager.appScreenAlwaysOn
 
+    val arGraduallyIncreaseVolume = dataStoreManager.arGraduallyIncreaseVolume
+    val arSnoozeLength = dataStoreManager.arSnoozeLength
+    val arVolumeButtonAction = dataStoreManager.arVolumeButtonAction
+    val arFirstWeekday = dataStoreManager.arFirstWeekday
+
     val tmSoundUri = dataStoreManager.tmSoundUri
     val tmGraduallyIncreaseVolume = dataStoreManager.tmGraduallyIncreaseVolume
     val tmVibrate = dataStoreManager.tmVibrate

@@ -28,8 +28,10 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -473,6 +475,7 @@ fun EditBottomSheet(
 ) {
     val bottomSheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
+    val scrollState = rememberScrollState()
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -504,6 +507,7 @@ fun EditBottomSheet(
             Column(
                 Modifier
                     .fillMaxWidth()
+                    .verticalScroll(scrollState)
                     .padding(bottom = (46 + 12 + 12).dp),
                 verticalArrangement = Arrangement.spacedBy(28.dp)
             ) {
@@ -572,6 +576,32 @@ fun EditBottomSheet(
                             shape = RoundedCornerShape(24.dp)
                         )
                     }
+//                    SheetSettingsRow(
+//                        text = stringResource(R.string.sound),
+//                        drawRes = R.drawable.,
+//                        onClick = {}
+//                    ) {
+//                        OutlinedTextField(
+//                            value = alarm.name,
+//                            onValueChange = { alarm = alarm.copy(name = it) },
+//                            placeholder = { Text(stringResource(R.string.alarm_name)) },
+//                            singleLine = false,
+//                            shape = RoundedCornerShape(24.dp)
+//                        )
+//                    }
+//                    SheetSettingsRow(
+//                        text = stringResource(R.string.vibrate),
+//                        drawRes = R.drawable.round_label_24,
+//                        onClick = {}
+//                    ) {
+//                        OutlinedTextField(
+//                            value = alarm.name,
+//                            onValueChange = { alarm = alarm.copy(name = it) },
+//                            placeholder = { Text(stringResource(R.string.alarm_name)) },
+//                            singleLine = false,
+//                            shape = RoundedCornerShape(24.dp)
+//                        )
+//                    }
                 }
             }
 

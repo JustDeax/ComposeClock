@@ -1,5 +1,6 @@
 package com.justdeax.composeclock.data
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.justdeax.composeclock.R
 import com.materialkolor.PaletteStyle
@@ -55,8 +56,8 @@ enum class AppThemePaletteStyle(
 val DEFAULT_PAGE = Page.Alarm
 
 enum class Page(
-    @StringRes val titleResource: Int,
-    val idResource: Int
+    @StringRes val titleRes: Int,
+    @DrawableRes val drawRes: Int
 ) {
     Alarm(
         R.string.alarm,
