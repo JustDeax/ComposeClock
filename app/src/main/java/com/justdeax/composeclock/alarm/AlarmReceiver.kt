@@ -7,7 +7,7 @@ import androidx.core.content.ContextCompat
 import com.justdeax.composeclock.App
 import com.justdeax.composeclock.data.AppJson
 import com.justdeax.composeclock.data.DataStoreManager
-import com.justdeax.composeclock.data.EMPTY_LIST
+import com.justdeax.composeclock.data.flowOnIO
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -58,9 +58,9 @@ class AlarmReceiver : BroadcastReceiver() {
         val dataStoreManager = (context.applicationContext as App).dataStoreManager
         val alarmScheduler = AlarmScheduler(context)
 
-        val alarms = getAlarmsFromDataStore {
-            dataStoreManager.arAlarmsJson.flow.first()
-        }
+        val alarms = dataStoreManager.arAlarmsJson.flowOnIO<List<Alarm>>(
+            default = emptyList()
+        ).first().toMutableList()
         alarms.filter { it.enable }.forEach { alarmScheduler.schedule(it) }
     }
 
@@ -71,9 +71,9 @@ class AlarmReceiver : BroadcastReceiver() {
     ) {
         val alarmScheduler = AlarmScheduler(context)
 
-        val alarms = getAlarmsFromDataStore {
-            dataStoreManager.arAlarmsJson.flow.first()
-        }.toMutableList()
+        val alarms = dataStoreManager.arAlarmsJson.flowOnIO<List<Alarm>>(
+            default = emptyList()
+        ).first().toMutableList()
         val index = alarms.indexOfFirst { it.id == alarmId }
         if (index != -1) {
             val alarm = alarms[index]
@@ -84,18 +84,6 @@ class AlarmReceiver : BroadcastReceiver() {
             } else {
                 alarmScheduler.schedule(alarm)
             }
-        }
-    }
-
-    private suspend fun getAlarmsFromDataStore(
-        action: suspend () -> String
-    ): List<Alarm> {
-        return try {
-            val json = action()
-            if (json != EMPTY_LIST) AppJson.decodeFromString<List<Alarm>>(json) else emptyList()
-        } catch (e: Exception) {
-            e.printStackTrace()
-            emptyList()
         }
     }
 

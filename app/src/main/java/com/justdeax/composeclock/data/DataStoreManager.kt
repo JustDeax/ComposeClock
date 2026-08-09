@@ -52,13 +52,13 @@ class DataStoreManager(context: Context) {
         preference(intPreferencesKey("AR_VBA"), AlarmVolumeButtonAction.CONTROL_VOLUME.ordinal)
     val arFirstWeekday = preference(intPreferencesKey("AR_FW"), Weekday.MONDAY.ordinal)
 
-    val arPreviousSoundUri = preference(stringPreferencesKey("AR_S"), SoundUtil.ALARM_IS_RINGING)
-    val arPreviousVibrate = preference(booleanPreferencesKey("AR_V"), true)
+    val arPreviousSoundUri = preference(stringPreferencesKey("AR_PSU"), SoundUtil.ALARM_IS_RINGING)
+    val arPreviousVibrate = preference(booleanPreferencesKey("AR_PV"), false)
     val arAlarmsJson = preference(stringPreferencesKey("AR_AJ"), EMPTY_LIST)
     //ADD ALARM VOLUME IN THE SETTINGS
 
     //Timer (tm)
-    val tmSoundUri = preference(stringPreferencesKey("TM_S"), SoundUtil.TIMER_EXPIRED)
+    val tmSoundUri = preference(stringPreferencesKey("TM_SU"), SoundUtil.TIMER_EXPIRED)
     val tmGraduallyIncreaseVolume = preference(booleanPreferencesKey("TM_GIV"), false)
     val tmVibrate = preference(booleanPreferencesKey("TM_V"), false)
     val tmSavedJson = preference(stringPreferencesKey("TM_SJ"), EMPTY_LIST)
@@ -77,6 +77,11 @@ class DataStoreManager(context: Context) {
     val swStartTimeStamp = preference(longPreferencesKey("SW_STT"), 0L)
     val swIsRunning = preference(booleanPreferencesKey("SW_IR"), false)
     val swLapsJson = preference(stringPreferencesKey("SW_L"), EMPTY_LIST)
+
+    //World clock (wc)
+    //val wcAnalogStyle = preference(booleanPreferencesKey("WS_AS"), true)
+    //CHANGE IN THE SETTINGS
+    //> DATE AND TIME, TEMPERATURE UNITS SETTINGS, HOME TIME ZONE
 }
 
 fun <T> Flow<T>.defaultStateIn(scope: CoroutineScope, default: T): StateFlow<T> =

@@ -65,8 +65,8 @@ fun AnimatedButton(
         ),
         contentPadding = PaddingValues(0.dp),
         elevation = ButtonDefaults.buttonElevation(
-            defaultElevation = 6.dp,
-            pressedElevation = 12.dp
+            defaultElevation = 2.dp,
+            pressedElevation = 6.dp
         ),
         content = { content() }
     )
@@ -95,8 +95,8 @@ fun AnimatedMainButton(
         shape = RoundedCornerShape(roundedCornerAnimation),
         contentPadding = PaddingValues(0.dp),
         elevation = ButtonDefaults.buttonElevation(
-            defaultElevation = 6.dp,
-            pressedElevation = 12.dp
+            defaultElevation = 2.dp,
+            pressedElevation = 6.dp
         ),
     ) {
         Icon(

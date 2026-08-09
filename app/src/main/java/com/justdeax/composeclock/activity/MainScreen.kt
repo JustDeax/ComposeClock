@@ -30,7 +30,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.alarm.AlarmScreen
 import com.justdeax.composeclock.alarm.AlarmViewModel
-import com.justdeax.composeclock.alarm.AlarmVolumeButtonAction
 import com.justdeax.composeclock.data.AppThemeData
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.SettingsViewModel
@@ -339,20 +338,20 @@ fun MainDropdownMenu(
                     onClick = arSnoozeLengthAction
                 )
 
-                val arVolumeButtonActionAction = {
-                    showArVolumeButtonActionDialog = true
-                }
-                FloatingDropdownMenuItem(
-                    text = stringResource(R.string.volume_button_action),
-                    content = {
-                        Text(
-                            text = stringResource(AlarmVolumeButtonAction.entries[arVolumeButtonAction].titleRes),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    },
-                    drawRes = R.drawable.round_volume_up_24,
-                    onClick = arVolumeButtonActionAction
-                )
+//                val arVolumeButtonActionAction = {
+//                    showArVolumeButtonActionDialog = true
+//                }
+//                FloatingDropdownMenuItem(
+//                    text = stringResource(R.string.volume_button_action),
+//                    content = {
+//                        Text(
+//                            text = stringResource(AlarmVolumeButtonAction.entries[arVolumeButtonAction].titleRes),
+//                            style = MaterialTheme.typography.titleMedium
+//                        )
+//                    },
+//                    drawRes = R.drawable.round_volume_up_24,
+//                    onClick = arVolumeButtonActionAction
+//                )
             }
 
             Page.Timer -> {

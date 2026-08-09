@@ -15,6 +15,7 @@ import com.justdeax.composeclock.util.SoundUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 
@@ -45,36 +46,53 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
         }
     }.defaultStateIn(viewModelScope, SoundUtil.checkAlarmVolumeIsLow(application))
 
-    private fun updateAlarms(newList: List<Alarm>) {
+    private suspend fun updateAlarms(newList: List<Alarm>) {
         val newJson = AppJson.encodeToString(newList.sortedBy { it.timeInMinutes })
-        viewModelScope.launch(Dispatchers.IO) {
-            dataStoreManager.arAlarmsJson.set(newJson)
-        }
+        dataStoreManager.arAlarmsJson.set(newJson)
     }
 
     fun add(timeInMinutes: Int) {
-        val currentList = alarms.value.toMutableList()
-        val alarm = Alarm(timeInMinutes = timeInMinutes)
-        currentList.add(alarm)
-        alarmScheduler.schedule(alarm)
-        updateAlarms(currentList)
+        viewModelScope.launch(Dispatchers.IO) {
+            val soundUri = dataStoreManager.arPreviousSoundUri.flow.first()
+            val vibrate = dataStoreManager.arPreviousVibrate.flow.first()
+
+            val alarm = Alarm(
+                timeInMinutes = timeInMinutes,
+                soundUri = soundUri,
+                vibrate = vibrate
+            )
+
+            val currentList = alarms.value.toMutableList()
+            currentList.add(alarm)
+            alarmScheduler.schedule(alarm)
+            updateAlarms(currentList)
+        }
     }
 
     fun update(alarm: Alarm) {
-        val currentList = alarms.value.toMutableList()
-        val index = currentList.indexOfFirst { it.id == alarm.id }
-        if (index == -1) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val currentList = alarms.value.toMutableList()
+            val index = currentList.indexOfFirst { it.id == alarm.id }
+            if (index == -1) return@launch
 
-        currentList[index] = alarm
-        alarmScheduler.schedule(alarm)
-        updateAlarms(currentList)
+            if (alarm.soundUri != SoundUtil.SILENT) {
+                dataStoreManager.arPreviousSoundUri.set(alarm.soundUri)
+                dataStoreManager.arPreviousVibrate.set(alarm.vibrate)
+            }
+
+            currentList[index] = alarm
+            alarmScheduler.schedule(alarm)
+            updateAlarms(currentList)
+        }
     }
 
     fun remove(alarm: Alarm) {
-        val currentList = alarms.value.toMutableList()
-        if (!currentList.removeIf { it.id == alarm.id }) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val currentList = alarms.value.toMutableList()
+            if (!currentList.removeIf { it.id == alarm.id }) return@launch
 
-        alarmScheduler.cancel(alarm)
-        updateAlarms(currentList)
+            alarmScheduler.cancel(alarm)
+            updateAlarms(currentList)
+        }
     }
 }

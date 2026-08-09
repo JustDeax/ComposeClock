@@ -3,6 +3,7 @@ package com.justdeax.composeclock.activity
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -108,6 +109,17 @@ class RingingActivity : ComponentActivity() {
                 firstAction = ringingScreenData.firstAction,
                 secondAction = ringingScreenData.secondAction
             )
+        }
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        return when (keyCode) {
+            KeyEvent.KEYCODE_VOLUME_UP,
+            KeyEvent.KEYCODE_VOLUME_DOWN -> {
+                false //false if volume button action
+            }
+
+            else -> super.onKeyDown(keyCode, event)
         }
     }
 

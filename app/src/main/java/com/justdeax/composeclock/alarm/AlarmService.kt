@@ -13,6 +13,7 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.RingingActivity
 import com.justdeax.composeclock.data.DataStoreManager
 import com.justdeax.composeclock.data.Page
+import com.justdeax.composeclock.data.flowOnIO
 import com.justdeax.composeclock.util.ServiceId
 import com.justdeax.composeclock.util.SoundPlayManager
 import kotlinx.coroutines.CoroutineScope
@@ -125,18 +126,17 @@ class AlarmService : Service() {
         startForeground(NOTIF_ID, notification)
     }
 
-    private fun startRinging() {
+    private fun startRinging(alarmId: String) {
         stopRinging()
 
         ringingJob = scope.launch {
             dataStoreManager.apply {
-                val data = preferences.first()
-                val soundUri = data[arPreviousSoundUri.key]
-                    ?: arPreviousSoundUri.default
-                val gradually = data[arGraduallyIncreaseVolume.key]
-                    ?: arGraduallyIncreaseVolume.default
-                val vibrate = data[arPreviousVibrate.key]
-                    ?: arPreviousVibrate.default
+                val alarms = arAlarmsJson.flowOnIO<List<Alarm>>(default = emptyList()).first()
+                val alarm = alarms.find { it.id == alarmId } ?: return@launch
+
+                val soundUri = alarm.soundUri
+                val gradually = arGraduallyIncreaseVolume.flow.first()
+                val vibrate = alarm.vibrate
 
                 if (!isActive) return@launch
 
@@ -157,7 +157,7 @@ class AlarmService : Service() {
     }
 
     private fun ringing(alarmId: String, alarmName: String, snoozeLength: Int) {
-        startRinging()
+        startRinging(alarmId)
         showNotification(alarmId, alarmName, snoozeLength)
     }
 

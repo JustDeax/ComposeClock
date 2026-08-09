@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.BuildConfig
 import com.justdeax.composeclock.R
-import com.justdeax.composeclock.alarm.AlarmVolumeButtonAction
 import com.justdeax.composeclock.alarm.Weekday
 import com.justdeax.composeclock.data.AppThemeColor
 import com.justdeax.composeclock.data.AppThemeMode
@@ -342,20 +341,20 @@ fun SettingsScreenContent(
         }
     }
 
-    val arVolumeButtonActionAction = {
-        showArVolumeButtonActionDialog = true
-    }
-    ScreenSettingsRow(
-        text = stringResource(R.string.volume_button_action),
-        onClick = arVolumeButtonActionAction
-    ) {
-        ElevatedButton(onClick = arVolumeButtonActionAction) {
-            Text(
-                text = stringResource(AlarmVolumeButtonAction.entries[arVolumeButtonAction].titleRes),
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-    }
+//    val arVolumeButtonActionAction = {
+//        showArVolumeButtonActionDialog = true
+//    }
+//    ScreenSettingsRow(
+//        text = stringResource(R.string.volume_button_action),
+//        onClick = arVolumeButtonActionAction
+//    ) {
+//        ElevatedButton(onClick = arVolumeButtonActionAction) {
+//            Text(
+//                text = stringResource(AlarmVolumeButtonAction.entries[arVolumeButtonAction].titleRes),
+//                style = MaterialTheme.typography.titleMedium
+//            )
+//        }
+//    }
 
     val arStartWeekdayAction = {
         showArStartWeekdayDialog = true

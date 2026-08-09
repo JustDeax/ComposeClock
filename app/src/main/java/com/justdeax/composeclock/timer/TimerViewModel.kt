@@ -73,39 +73,45 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         .flowOnIO<List<SavedTimer>>(default = emptyList())
         .defaultStateIn(viewModelScope, emptyList())
 
-    private fun updateSavedTimers(newList: List<SavedTimer>) {
+    private suspend fun updateSavedTimers(newList: List<SavedTimer>) {
         val newJson = AppJson.encodeToString(newList)
-        viewModelScope.launch(Dispatchers.IO) {
-            dataStoreManager.tmSavedJson.set(newJson)
-        }
+        dataStoreManager.tmSavedJson.set(newJson)
     }
 
     fun moveSavedTimer(fromIndex: Int, toIndex: Int) {
-        val currentList = savedTimers.value.toMutableList()
-        if (fromIndex !in currentList.indices || toIndex !in currentList.indices) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val currentList = savedTimers.value.toMutableList()
+            if (fromIndex !in currentList.indices || toIndex !in currentList.indices) return@launch
 
-        val movedItem = currentList.removeAt(fromIndex)
-        currentList.add(toIndex, movedItem)
-        updateSavedTimers(currentList)
+            val movedItem = currentList.removeAt(fromIndex)
+            currentList.add(toIndex, movedItem)
+            updateSavedTimers(currentList)
+        }
     }
 
     fun addSavedTimer(): Boolean {
         if (_timerChars.value.concatToString() == DEFAULT_TIMER_CHARS) return false
 
-        val currentList = savedTimers.value.toMutableList()
-        val chars = _timerChars.value
-        val words = TimeF(TimeF.fromCharsToMilliseconds(chars)).toLocalizedTimerWords(application)
-        currentList.add(SavedTimer(words, chars))
-        updateSavedTimers(currentList)
+        viewModelScope.launch(Dispatchers.IO) {
+            val currentList = savedTimers.value.toMutableList()
+            val chars = _timerChars.value
+            val words =
+                TimeF(TimeF.fromCharsToMilliseconds(chars)).toLocalizedTimerWords(application)
+
+            currentList.add(SavedTimer(words, chars))
+            updateSavedTimers(currentList)
+        }
         return true
     }
 
     fun removeSavedTimer(index: Int) {
-        val currentList = savedTimers.value.toMutableList()
-        if (index !in currentList.indices) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val currentList = savedTimers.value.toMutableList()
+            if (index !in currentList.indices) return@launch
 
-        currentList.removeAt(index)
-        updateSavedTimers(currentList)
+            currentList.removeAt(index)
+            updateSavedTimers(currentList)
+        }
     }
 
     private val _timerChars = MutableStateFlow(DEFAULT_TIMER_CHARS.toCharArray())
