@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.activity.ScreenSaverActivity
 import com.justdeax.composeclock.data.EMPTY_LIST
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.FloatingStandardDoubleActionButton
@@ -240,9 +241,12 @@ fun AlarmScreenContent(
                 .padding(bottom = 8.dp, end = 8.dp)
                 .align(Alignment.BottomEnd),
             firstSize = 100.dp,
-            secondsSize = null,
+            secondsSize = 90.dp,
             firstAction = { timePickerAlarmId = EMPTY_LIST },
-            secondAction = {}
+            secondAction = {
+                val intent = Intent(context, ScreenSaverActivity::class.java)
+                context.startActivity(intent)
+            }
         )
     }
 
