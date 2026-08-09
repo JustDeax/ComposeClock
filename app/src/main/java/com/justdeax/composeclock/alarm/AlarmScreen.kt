@@ -34,6 +34,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -83,7 +84,9 @@ import com.justdeax.composeclock.ui.SheetSettingsRow
 import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateLazyItem
+import com.justdeax.composeclock.ui.dialog.AlarmSoundPickerDialog
 import com.justdeax.composeclock.ui.dialog.TimePickerDialog
+import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedAlarmMinutes
 import kotlinx.coroutines.launch
@@ -202,7 +205,11 @@ fun AlarmScreenContent(
                     alarm.toLocalizedAlarmWeekdaysText(context)
                 }
                 val timeText = remember(alarm) {
-                    TimeF.toLocalizedAlarmMinutes(alarm.timeInMinutes, is24Hour)
+                    TimeF.toLocalizedAlarmMinutes(
+                        alarm.timeInMinutes,
+                        is24Hour,
+                        alarm.soundUri == SoundUtil.SILENT
+                    )
                 }
 
                 AlarmItem(
@@ -279,6 +286,7 @@ fun AlarmScreenContent(
         } ?: return
 
         EditBottomSheet(
+            isPortrait = isPortrait,
             is24Hour = is24Hour,
             currentAlarm = currentAlarm,
             update = update,
@@ -466,6 +474,7 @@ fun GreetingSurface(
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun EditBottomSheet(
+    isPortrait: Boolean,
     is24Hour: Boolean,
     currentAlarm: Alarm,
     update: (Alarm) -> Unit,
@@ -473,9 +482,12 @@ fun EditBottomSheet(
     remove: (Alarm) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
-    val bottomSheetState = rememberModalBottomSheetState()
+    val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
+
+    var showTmSoundPickerDialog by remember { mutableStateOf(false) }
+    var alarm by remember { mutableStateOf(currentAlarm) }
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -493,16 +505,10 @@ fun EditBottomSheet(
             TimeF.toLocalizedAlarmMinutes(currentAlarm.timeInMinutes, is24Hour)
         }
 
-        var alarm by remember { mutableStateOf(currentAlarm) }
-
-        LaunchedEffect(currentAlarm) {
-            alarm = currentAlarm
-        }
-
         Box(
             Modifier
                 .fillMaxWidth()
-                .padding(12.dp)
+                .padding(6.dp)
         ) {
             Column(
                 Modifier
@@ -514,6 +520,7 @@ fun EditBottomSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = 6.dp)
                         .clip(RoundedCornerShape(6.dp))
                         .clickable { updateTime() },
                     verticalAlignment = Alignment.CenterVertically
@@ -536,7 +543,9 @@ fun EditBottomSheet(
                     }
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     val sortedWeekdays = remember { getSortedWeekdays() }
@@ -563,45 +572,81 @@ fun EditBottomSheet(
                     shape = RoundedCornerShape(24.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
-                    SheetSettingsRow(
-                        text = stringResource(R.string.alarm_name),
-                        drawRes = R.drawable.round_label_24,
-                        onClick = {}
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.Start
                     ) {
-                        OutlinedTextField(
-                            value = alarm.name,
-                            onValueChange = { alarm = alarm.copy(name = it) },
-                            placeholder = { Text(stringResource(R.string.alarm_name)) },
-                            singleLine = false,
-                            shape = RoundedCornerShape(24.dp)
+                        SheetSettingsRow(
+                            text = stringResource(R.string.alarm_name),
+                            drawRes = R.drawable.round_label_24,
+                            onClick = {}
+                        ) {
+                            OutlinedTextField(
+                                value = alarm.name,
+                                onValueChange = { alarm = alarm.copy(name = it) },
+                                placeholder = { Text(stringResource(R.string.alarm_name)) },
+                                singleLine = false,
+                                shape = RoundedCornerShape(24.dp)
+                            )
+                        }
+
+                        Spacer(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .background(
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow.copy(
+                                        alpha = 0.98f
+                                    )
+                                )
                         )
+
+                        val arSoundAction = {
+                            showTmSoundPickerDialog = true
+                        }
+                        SheetSettingsRow(
+                            text = stringResource(R.string.sound),
+                            drawRes =
+                                if (alarm.soundUri != SoundUtil.SILENT) R.drawable.round_volume_up_24
+                                else R.drawable.round_volume_off_24,
+                            onClick = arSoundAction
+                        ) {
+                            ElevatedButton(onClick = arSoundAction) {
+                                Text(
+                                    text = SoundUtil.getSoundName(
+                                        LocalContext.current,
+                                        alarm.soundUri
+                                    ),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+                        }
+
+                        Spacer(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .background(
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow.copy(
+                                        alpha = 0.98f
+                                    )
+                                )
+                        )
+
+                        val arVibrate = {
+                            alarm = alarm.copy(vibrate = !alarm.vibrate)
+                        }
+                        SheetSettingsRow(
+                            text = stringResource(R.string.vibrate),
+                            drawRes = R.drawable.round_vibration_24,
+                            onClick = arVibrate
+                        ) {
+                            Switch(
+                                checked = alarm.vibrate,
+                                onCheckedChange = { _ -> arVibrate() }
+                            )
+                        }
                     }
-//                    SheetSettingsRow(
-//                        text = stringResource(R.string.sound),
-//                        drawRes = R.drawable.,
-//                        onClick = {}
-//                    ) {
-//                        OutlinedTextField(
-//                            value = alarm.name,
-//                            onValueChange = { alarm = alarm.copy(name = it) },
-//                            placeholder = { Text(stringResource(R.string.alarm_name)) },
-//                            singleLine = false,
-//                            shape = RoundedCornerShape(24.dp)
-//                        )
-//                    }
-//                    SheetSettingsRow(
-//                        text = stringResource(R.string.vibrate),
-//                        drawRes = R.drawable.round_label_24,
-//                        onClick = {}
-//                    ) {
-//                        OutlinedTextField(
-//                            value = alarm.name,
-//                            onValueChange = { alarm = alarm.copy(name = it) },
-//                            placeholder = { Text(stringResource(R.string.alarm_name)) },
-//                            singleLine = false,
-//                            shape = RoundedCornerShape(24.dp)
-//                        )
-//                    }
                 }
             }
 
@@ -610,9 +655,7 @@ fun EditBottomSheet(
                     remove(currentAlarm)
                     launchDismiss()
                 },
-                modifier = Modifier
-                    .height(46.dp)
-                    .align(Alignment.BottomStart)
+                modifier = Modifier.align(Alignment.BottomStart)
             ) {
                 Text(
                     text = stringResource(R.string.delete),
@@ -625,9 +668,7 @@ fun EditBottomSheet(
                     update(alarm.copy(timeInMinutes = currentAlarm.timeInMinutes))
                     launchDismiss()
                 },
-                modifier = Modifier
-                    .height(46.dp)
-                    .align(Alignment.BottomEnd)
+                modifier = Modifier.align(Alignment.BottomEnd)
             ) {
                 Text(
                     text = stringResource(R.string.save),
@@ -635,6 +676,18 @@ fun EditBottomSheet(
                 )
             }
         }
+    }
+
+    if (showTmSoundPickerDialog) {
+        AlarmSoundPickerDialog(
+            isPortrait = isPortrait,
+            currentUri = alarm.soundUri,
+            onDismiss = { showTmSoundPickerDialog = false },
+            onConfirm = { i ->
+                alarm = alarm.copy(soundUri = i)
+                showTmSoundPickerDialog = false
+            }
+        )
     }
 }
 

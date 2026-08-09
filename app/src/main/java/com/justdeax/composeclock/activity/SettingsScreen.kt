@@ -75,10 +75,10 @@ import com.justdeax.composeclock.ui.dialog.ColorPickerDialog
 import com.justdeax.composeclock.ui.dialog.ColorSurface
 import com.justdeax.composeclock.ui.dialog.FloatingDialog
 import com.justdeax.composeclock.ui.dialog.PaletteStyleDialog
-import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
 import com.justdeax.composeclock.ui.dialog.StartPageDialog
 import com.justdeax.composeclock.ui.dialog.StopwatchTapTimeActionDialog
 import com.justdeax.composeclock.ui.dialog.ThemeDialog
+import com.justdeax.composeclock.ui.dialog.TimerSoundPickerDialog
 import com.justdeax.composeclock.util.SoundUtil
 import com.materialkolor.PaletteStyle
 
@@ -545,7 +545,7 @@ fun SettingsScreenContent(
     }
 
     if (showTmSoundPickerDialog) {
-        SoundPickerDialog(
+        TimerSoundPickerDialog(
             isPortrait = isPortrait,
             currentUri = tmSoundUri,
             onDismiss = { showTmSoundPickerDialog = false },

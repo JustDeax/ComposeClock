@@ -54,9 +54,9 @@ import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.dialog.AlarmSnoozeLengthDialog
 import com.justdeax.composeclock.ui.dialog.AlarmVolumeButtonActionDialog
 import com.justdeax.composeclock.ui.dialog.PermissionHandler
-import com.justdeax.composeclock.ui.dialog.SoundPickerDialog
 import com.justdeax.composeclock.ui.dialog.StopwatchAutostartDialog
 import com.justdeax.composeclock.ui.dialog.StopwatchTapTimeActionDialog
+import com.justdeax.composeclock.ui.dialog.TimerSoundPickerDialog
 import com.justdeax.composeclock.ui.dialog.TimerTipsDialog
 import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.worldclock.WorldClockScreen
@@ -506,7 +506,7 @@ fun MainDropdownMenu(
     }
 
     if (showTmSoundPickerDialog) {
-        SoundPickerDialog(
+        TimerSoundPickerDialog(
             isPortrait = isPortrait,
             currentUri = tmSoundUri,
             onDismiss = { showTmSoundPickerDialog = false },

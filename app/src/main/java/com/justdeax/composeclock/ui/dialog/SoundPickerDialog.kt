@@ -4,6 +4,7 @@ import android.content.Intent
 import android.media.RingtoneManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -23,6 +24,8 @@ import com.justdeax.composeclock.util.SoundUtil
 @Composable
 fun SoundPickerDialog(
     isPortrait: Boolean,
+    @StringRes titleRes: Int,
+    presets: Set<String>,
     currentUri: String,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
@@ -41,13 +44,13 @@ fun SoundPickerDialog(
         }
         if (uri != null) onConfirm(uri.toString())
     }
-    val intentTitle = stringResource(R.string.choose_timer_sound)
+    val intentTitle = stringResource(titleRes)
 
     FloatingDialog(
         isPortrait = isPortrait,
         title = {
             Text(
-                text = stringResource(R.string.choose_timer_sound),
+                text = stringResource(titleRes),
                 style = Typography.headlineMedium
             )
         },
@@ -57,7 +60,7 @@ fun SoundPickerDialog(
                     .selectableGroup()
                     .verticalScroll(scrollState)
             ) {
-                SoundUtil.TIMER_PRESETS.forEach {
+                presets.forEach {
                     RadioOption(
                         text = SoundUtil.getSoundName(context, it),
                         isSelected = currentUri == it,
@@ -65,7 +68,7 @@ fun SoundPickerDialog(
                     )
                 }
 
-                if (!SoundUtil.isTimerPreset(currentUri)) {
+                if (!SoundUtil.isPreset(currentUri)) {
                     RadioOption(
                         text = SoundUtil.getSoundName(context, currentUri),
                         isSelected = true,
@@ -88,7 +91,7 @@ fun SoundPickerDialog(
                             )
                             putExtra(
                                 RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,
-                                if (SoundUtil.isTimerPreset(currentUri)) currentUri.toUri() else null
+                                if (SoundUtil.isPreset(currentUri)) currentUri.toUri() else null
                             )
                         }
                         launcher.launch(intent)

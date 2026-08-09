@@ -41,7 +41,8 @@ value class TimeF(val milliseconds: Long) {
 
 fun TimeF.Companion.toLocalizedAlarmMinutes(
     timeInMinutes: Int,
-    is24Hour: Boolean
+    is24Hour: Boolean,
+    silentMode: Boolean = false,
 ): AnnotatedString {
     val hours = (timeInMinutes / 60) % 24
     val minutes = timeInMinutes % 60
@@ -56,6 +57,10 @@ fun TimeF.Companion.toLocalizedAlarmMinutes(
             withStyle(style = SpanStyle(fontSize = 0.7.em)) {
                 append(" " + if (hours >= 12) "pm" else "am")
             }
+        }
+
+        if (silentMode) withStyle(style = SpanStyle(fontSize = 0.6.em)) {
+            append("\uD83D\uDD15\uFE0E")
         }
     }
 }

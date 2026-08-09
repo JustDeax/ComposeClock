@@ -16,12 +16,8 @@ object SoundUtil {
     val TIMER_PRESETS = setOf(SILENT, TIMER_EXPIRED, TIMER_SYSTEM_DEFAULT)
     val ALARM_PRESETS = setOf(SILENT, ALARM_IS_RINGING, ALARM_SYSTEM_DEFAULT)
 
-    fun isTimerPreset(uri: String?): Boolean {
-        return uri in TIMER_PRESETS
-    }
-
-    fun isAlarmPreset(uri: String?): Boolean {
-        return uri in ALARM_PRESETS
+    fun isPreset(uri: String?): Boolean {
+        return uri in TIMER_PRESETS || uri in ALARM_PRESETS
     }
 
     fun getSoundName(context: Context, uriString: String): String {

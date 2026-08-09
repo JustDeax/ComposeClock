@@ -104,26 +104,29 @@ fun SheetSettingsRow(
 ) {
     SettingsRow(
         modifier = Modifier
+            .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(
                 start = 8.dp,
-                top = 8.dp,
+                top = 4.dp,
                 end = 8.dp,
-                bottom = 8.dp
+                bottom = 4.dp
             ),
         content = {
-            Spacer(Modifier.width(12.dp))
-            Icon(
-                painter = painterResource(drawRes),
-                contentDescription = text
-            )
-            Spacer(Modifier.width(12.dp))
-            Text(
-                text = text,
-                maxLines = 1,
-                style = MaterialTheme.typography.titleLarge
-            )
-            Spacer(Modifier.width(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.width(8.dp))
+                Icon(
+                    painter = painterResource(drawRes),
+                    contentDescription = text
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = text,
+                    maxLines = 1,
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Spacer(Modifier.width(8.dp))
+            }
             content()
         }
     )
