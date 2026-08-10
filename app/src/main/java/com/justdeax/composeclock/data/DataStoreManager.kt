@@ -10,7 +10,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.justdeax.composeclock.alarm.AlarmVolumeButtonAction
-import com.justdeax.composeclock.alarm.Weekday
+import com.justdeax.composeclock.alarm.NULL_WEEKDAY
 import com.justdeax.composeclock.stopwatch.StopwatchTapAction
 import com.justdeax.composeclock.util.SoundUtil
 import com.materialkolor.PaletteStyle
@@ -50,7 +50,7 @@ class DataStoreManager(context: Context) {
     val arSnoozeLength = preference(intPreferencesKey("AR_SL"), 10)
     val arVolumeButtonAction =
         preference(intPreferencesKey("AR_VBA"), AlarmVolumeButtonAction.CONTROL_VOLUME.ordinal)
-    val arFirstWeekday = preference(intPreferencesKey("AR_FW"), Weekday.MONDAY.ordinal)
+    val arFirstWeekday = preference(intPreferencesKey("AR_FW"), NULL_WEEKDAY)
 
     val arPreviousSoundUri = preference(stringPreferencesKey("AR_PSU"), SoundUtil.ALARM_IS_RINGING)
     val arPreviousVibrate = preference(booleanPreferencesKey("AR_PV"), false)

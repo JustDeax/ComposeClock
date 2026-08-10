@@ -14,7 +14,6 @@ import com.justdeax.composeclock.App
 import com.justdeax.composeclock.data.AppJson
 import com.justdeax.composeclock.data.EMPTY_LIST
 import com.justdeax.composeclock.data.defaultStateIn
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -56,17 +55,17 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
         service?.laps ?: flowOf(emptyList())
     }.defaultStateIn(viewModelScope, emptyList())
 
+    private val dataStoreManager = (application as App).dataStoreManager
+
+    val tapTimeAction = dataStoreManager.swTapTimeAction.flow
+
     init {
         val intent = Intent(application, StopwatchService::class.java)
         application.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
     }
 
-    private val dataStoreManager = (application as App).dataStoreManager
-
-    val tapTimeAction = dataStoreManager.swTapTimeAction.flow
-
     private fun saveStopwatchState() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             if (!serviceState.isNotificationMode) {
                 val stopwatchState = serviceState.saveStopwatchState()
                 dataStoreManager.swElapsedTimeBeforePause.set(stopwatchState.elapsedTimeBeforePause)
@@ -77,7 +76,7 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private fun saveLaps() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             if (!serviceState.isNotificationMode) {
                 dataStoreManager.swLapsJson.set(AppJson.encodeToString(laps.value))
             }
@@ -85,7 +84,7 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private fun resetStopwatchState() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             if (!serviceState.isNotificationMode) {
                 dataStoreManager.swElapsedTimeBeforePause.reset()
                 dataStoreManager.swStartTimeStamp.reset()

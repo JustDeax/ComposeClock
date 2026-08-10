@@ -2,6 +2,7 @@ package com.justdeax.composeclock.alarm
 
 import android.content.Context
 import android.content.Intent
+import android.icu.util.Calendar
 import android.media.AudioManager
 import android.provider.Settings
 import android.text.format.DateFormat
@@ -98,11 +99,13 @@ fun AlarmScreen(
     alarm: AlarmViewModel,
 ) {
     val alarms by alarm.alarms.collectAsStateWithLifecycle()
+    val weekdaysOrder by alarm.weekdaysOrderState.collectAsStateWithLifecycle()
     val isVolumeLow by alarm.isVolumeLow.collectAsStateWithLifecycle()
 
     AlarmScreenContent(
         isPortrait = isPortrait,
         alarms = alarms,
+        weekdaysOrder = weekdaysOrder,
         isVolumeLow = isVolumeLow,
         add = alarm::add,
         update = alarm::update,
@@ -115,6 +118,7 @@ fun AlarmScreen(
 fun AlarmScreenContent(
     isPortrait: Boolean,
     alarms: List<Alarm>,
+    weekdaysOrder: WeekdaysOrder,
     isVolumeLow: Boolean,
     add: (Int) -> Unit,
     update: (Alarm) -> Unit,
@@ -203,7 +207,7 @@ fun AlarmScreenContent(
             }
             items(alarms, key = { it.id }) { alarm ->
                 val weekdaysText = remember(alarm, context) {
-                    alarm.toLocalizedAlarmWeekdaysText(context)
+                    alarm.toLocalizedAlarmWeekdaysText(context, weekdaysOrder)
                 }
                 val timeText = remember(alarm) {
                     TimeF.toLocalizedAlarmMinutes(
@@ -292,6 +296,7 @@ fun AlarmScreenContent(
         EditBottomSheet(
             isPortrait = isPortrait,
             is24Hour = is24Hour,
+            weekdaysOrder = weekdaysOrder,
             currentAlarm = currentAlarm,
             update = update,
             updateTime = { timePickerAlarmId = editBottomSheetAlarmId },
@@ -431,7 +436,15 @@ fun GreetingSurface(
         color = MaterialTheme.colorScheme.secondaryContainer
     ) {
         Column {
-            val greetingRes = remember { getGreetingResource() }
+            val greetingRes = remember {
+                val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+                when (hour) {
+                    in 4..11 -> R.string.good_morning
+                    in 12..16 -> R.string.good_afternoon
+                    in 17..22 -> R.string.good_evening
+                    else -> R.string.good_night
+                }
+            }
 
             Text(
                 text = stringResource(greetingRes),
@@ -480,6 +493,7 @@ fun GreetingSurface(
 fun EditBottomSheet(
     isPortrait: Boolean,
     is24Hour: Boolean,
+    weekdaysOrder: WeekdaysOrder,
     currentAlarm: Alarm,
     update: (Alarm) -> Unit,
     updateTime: () -> Unit,
@@ -552,7 +566,7 @@ fun EditBottomSheet(
                         .padding(horizontal = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    val sortedWeekdays = remember { getSortedWeekdays() }
+                    val sortedWeekdays = remember { weekdaysOrder.getSortedWeekdays() }
                     sortedWeekdays.forEach { weekday ->
                         val selected = alarm.weekdays.contains(weekday)
 
@@ -796,6 +810,7 @@ fun AlarmScreenPreview() {
         AlarmScreenContent(
             isPortrait = true,
             alarms = alarms,
+            weekdaysOrder = WeekdaysOrder(Weekday.MONDAY.ordinal),
             isVolumeLow = false,
             add = { _ -> },
             update = { _ -> },

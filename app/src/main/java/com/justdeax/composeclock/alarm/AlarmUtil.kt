@@ -1,15 +1,13 @@
 package com.justdeax.composeclock.alarm
 
 import android.content.Context
-import android.icu.util.Calendar
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.util.SoundUtil
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import java.time.temporal.WeekFields
-import java.util.Locale
+import java.util.Calendar
 import java.util.UUID
 
 enum class AlarmAction {
@@ -32,6 +30,8 @@ enum class AlarmVolumeButtonAction(
         titleRes = R.string.nothing
     )
 }
+
+const val NULL_WEEKDAY = -1
 
 @Immutable
 @Serializable
@@ -101,49 +101,92 @@ data class Alarm(
     val id: String = UUID.randomUUID().toString()
 )
 
-fun Alarm.toLocalizedAlarmWeekdaysText(context: Context): String {
+fun Alarm.toLocalizedAlarmWeekdaysText(
+    context: Context,
+    order: WeekdaysOrder
+): String {
     if (weekdays.isEmpty()) {
-        val word = context.getString(
-            if (enable) AlarmScheduler.calculateNextDayRes(timeInMinutes, weekdays)
-            else R.string.not_scheduled
-        )
-        return "$word   $name"
-    } else {
-        val systemOrder = getSortedWeekdays()
-        val sortedDays = weekdays.sortedBy { systemOrder.indexOf(it) }
-        val isContinuousSequence = sortedDays.size >= 3 && sortedDays.size == systemOrder.size ||
-                (sortedDays.size >= 3 && sortedDays.zipWithNext().all { (a, b) ->
-                    systemOrder.indexOf(b) == systemOrder.indexOf(a) + 1
-                })
-        val words = if (isContinuousSequence) {
-            val start = context.getString(sortedDays.first().titleRes)
-            val end = context.getString(sortedDays.last().titleRes)
-            "$start-$end"
+        val wordRes = if (enable) {
+            AlarmScheduler.calculateNextDayRes(timeInMinutes, weekdays)
         } else {
-            sortedDays.joinToString(" ") { context.getString(it.titleRes) }
+            R.string.not_scheduled
         }
-        return "$words   $name"
+        return "${context.getString(wordRes)}   $name"
     }
+
+    val count = weekdays.size
+
+    val sortedBuffer = arrayOfNulls<Weekday>(7)
+    for (day in weekdays) {
+        sortedBuffer[order.getOrder(day)] = day
+    }
+
+    val sortedDays = arrayOfNulls<Weekday>(count)
+    var writeIdx = 0
+    var startIdxInWeek = -1
+
+    for (i in 0 until 7) {
+        val day = sortedBuffer[i]
+        if (day != null) {
+            if (startIdxInWeek == -1) startIdxInWeek = i
+            sortedDays[writeIdx++] = day
+        }
+    }
+
+    val lastIdxInWeek = startIdxInWeek + count - 1
+    val isContinuous = count >= 3 && lastIdxInWeek < 7 && sortedBuffer[lastIdxInWeek] != null
+
+    val words = if (isContinuous) {
+        val start = context.getString(sortedDays[0]!!.titleRes)
+        val end = context.getString(sortedDays[count - 1]!!.titleRes)
+        "$start-$end"
+    } else {
+        buildString {
+            for (i in 0 until count) {
+                append(context.getString(sortedDays[i]!!.titleRes))
+                if (i < count - 1) append(' ')
+            }
+        }
+    }
+
+    return "$words   $name"
 }
 
-fun getSortedWeekdays(): List<Weekday> {
-    val firstDayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek
-    val firstWeekday = Weekday.valueOf(firstDayOfWeek.name)
+class WeekdaysOrder(val firstDayIndex: Int) {
+    val dayOrders = IntArray(7)
 
-    val days = Weekday.entries
-    val shift = days.indexOf(firstWeekday)
+    init {
+        val startIndex =
+            if (firstDayIndex == NULL_WEEKDAY) getSystemFirstDayIndex()
+            else firstDayIndex
 
-    return days.drop(shift) + days.take(shift)
+        for (i in 0 until 7) {
+            dayOrders[(startIndex + i) % 7] = i
+        }
+    }
 
-}
+    @Suppress("NOTHING_TO_INLINE")
+    inline fun getOrder(weekday: Weekday): Int = dayOrders[weekday.ordinal]
 
-@StringRes
-fun getGreetingResource(): Int {
-    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-    return when (hour) {
-        in 4..11 -> R.string.good_morning
-        in 12..16 -> R.string.good_afternoon
-        in 17..22 -> R.string.good_evening
-        else -> R.string.good_night
+    fun getSortedWeekdays(): List<Weekday> {
+        val entries = Weekday.entries
+        val index =
+            if (firstDayIndex == NULL_WEEKDAY) getSystemFirstDayIndex() else firstDayIndex
+        return List(7) { i -> entries[(index + i) % 7] }
+    }
+
+    companion object {
+        fun getSystemFirstDayIndex(): Int {
+            return when (Calendar.getInstance().firstDayOfWeek) {
+                Calendar.MONDAY -> Weekday.MONDAY
+                Calendar.TUESDAY -> Weekday.TUESDAY
+                Calendar.WEDNESDAY -> Weekday.WEDNESDAY
+                Calendar.THURSDAY -> Weekday.THURSDAY
+                Calendar.FRIDAY -> Weekday.FRIDAY
+                Calendar.SATURDAY -> Weekday.SATURDAY
+                Calendar.SUNDAY -> Weekday.SUNDAY
+                else -> Weekday.MONDAY
+            }.ordinal
+        }
     }
 }

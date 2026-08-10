@@ -12,10 +12,10 @@ import com.justdeax.composeclock.data.AppJson
 import com.justdeax.composeclock.data.defaultStateIn
 import com.justdeax.composeclock.data.flowOnIO
 import com.justdeax.composeclock.util.SoundUtil
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 
@@ -26,6 +26,11 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
     val alarms = dataStoreManager.arAlarmsJson
         .flowOnIO<List<Alarm>>(default = emptyList())
         .defaultStateIn(viewModelScope, emptyList())
+
+    val weekdaysOrderState = dataStoreManager.arFirstWeekday
+        .flow
+        .map { WeekdaysOrder(it) }
+        .defaultStateIn(viewModelScope, WeekdaysOrder(NULL_WEEKDAY))
 
     val isVolumeLow = callbackFlow {
         application.apply {
@@ -52,7 +57,7 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun add(timeInMinutes: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             val soundUri = dataStoreManager.arPreviousSoundUri.flow.first()
             val vibrate = dataStoreManager.arPreviousVibrate.flow.first()
 
@@ -70,7 +75,7 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun update(alarm: Alarm) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             val currentList = alarms.value.toMutableList()
             val index = currentList.indexOfFirst { it.id == alarm.id }
             if (index == -1) return@launch
@@ -87,7 +92,7 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun remove(alarm: Alarm) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             val currentList = alarms.value.toMutableList()
             if (!currentList.removeIf { it.id == alarm.id }) return@launch
 

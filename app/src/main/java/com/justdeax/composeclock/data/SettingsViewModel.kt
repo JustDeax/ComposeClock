@@ -8,6 +8,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
+import com.justdeax.composeclock.alarm.NULL_WEEKDAY
+import com.justdeax.composeclock.alarm.WeekdaysOrder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -32,6 +34,16 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     val swNotificationMode = dataStoreManager.swNotificationMode
     val swTapTimeAction = dataStoreManager.swTapTimeAction
+
+    init {
+        viewModelScope.launch {
+            dataStoreManager.apply {
+                if (dataStoreManager.arFirstWeekday.flow.first() == NULL_WEEKDAY) {
+                    dataStoreManager.arFirstWeekday.set(WeekdaysOrder.getSystemFirstDayIndex())
+                }
+            }
+        }
+    }
 
     fun <T> set(item: PreferenceItem<T>, value: T) {
         viewModelScope.launch {

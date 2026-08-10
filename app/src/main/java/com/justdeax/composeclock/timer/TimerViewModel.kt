@@ -17,7 +17,6 @@ import com.justdeax.composeclock.data.flowOnIO
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.fromCharsToMilliseconds
 import com.justdeax.composeclock.util.toLocalizedTimerWords
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -62,16 +61,16 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         service?.totalTime ?: flowOf(0L)
     }.defaultStateIn(viewModelScope, 0L)
 
-    init {
-        val intent = Intent(application, TimerService::class.java)
-        application.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
-    }
-
     private val dataStoreManager = (application as App).dataStoreManager
 
     val savedTimers = dataStoreManager.tmSavedJson
         .flowOnIO<List<SavedTimer>>(default = emptyList())
         .defaultStateIn(viewModelScope, emptyList())
+
+    init {
+        val intent = Intent(application, TimerService::class.java)
+        application.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
+    }
 
     private suspend fun updateSavedTimers(newList: List<SavedTimer>) {
         val newJson = AppJson.encodeToString(newList)
@@ -79,7 +78,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun moveSavedTimer(fromIndex: Int, toIndex: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             val currentList = savedTimers.value.toMutableList()
             if (fromIndex !in currentList.indices || toIndex !in currentList.indices) return@launch
 
@@ -92,7 +91,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     fun addSavedTimer(): Boolean {
         if (_timerChars.value.concatToString() == DEFAULT_TIMER_CHARS) return false
 
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             val currentList = savedTimers.value.toMutableList()
             val chars = _timerChars.value
             val words =
@@ -105,7 +104,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun removeSavedTimer(index: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             val currentList = savedTimers.value.toMutableList()
             if (index !in currentList.indices) return@launch
 
