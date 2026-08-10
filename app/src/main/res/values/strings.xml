@@ -57,6 +57,7 @@
     <string name="open_screen_saver">Open screen saver</string>
     <string name="add">Add Alarm or WorldClock</string>
     <string name="open_menu">Open menu</string>
+    <string name="hold_to_exit">Hold to exit screensaver</string>
 
     <!-- Timer and Stopwatch -->
     <string name="start">Start, Resume</string>

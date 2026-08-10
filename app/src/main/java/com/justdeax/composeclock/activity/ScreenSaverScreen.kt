@@ -27,10 +27,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.justdeax.composeclock.R
 import com.justdeax.composeclock.ui.AppToast
 import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.util.TimeF
@@ -53,7 +55,7 @@ fun ScreenSaverScreen(
     ) { innerPadding ->
         ScreenSaverContent(innerPadding, onLongPress)
         AppToast(
-            containerColor = Color.White,
+            containerColor = Color.White.copy(alpha = 0.9f),
             contentColor = Color.Black
         )
     }
@@ -67,6 +69,7 @@ fun ScreenSaverContent(
     val context = LocalContext.current
     val is24Hour = remember { DateFormat.is24HourFormat(context) }
     val alpha = remember { Animatable(0.5f) }
+    val holdToExitText = stringResource(R.string.hold_to_exit)
 
     var biasX by remember { mutableFloatStateOf(0f) }
     var biasY by remember { mutableFloatStateOf(0f) }
@@ -116,7 +119,7 @@ fun ScreenSaverContent(
             .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = {
-                        ToastManager.show("Hold to exit from screen saver")
+                        ToastManager.show(holdToExitText)
                     },
                     onLongPress = {
                         ToastManager.dismiss()
@@ -134,13 +137,13 @@ fun ScreenSaverContent(
                 text = timeText,
                 fontSize = 84.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color.White
+                color = Color.White.copy(alpha = 0.9f)
             )
             Text(
                 text = dateText,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Normal,
-                color = Color.White.copy(alpha = 0.7f)
+                color = Color.White.copy(alpha = 0.5f)
             )
         }
     }
