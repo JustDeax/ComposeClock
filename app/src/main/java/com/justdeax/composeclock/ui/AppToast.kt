@@ -26,33 +26,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
-object ToastManager {
-    var visibility by mutableStateOf(false)
-        private set
-    var messageRes by mutableStateOf("")
-        private set
-    var duration by mutableLongStateOf(0)
-        private set
-
-    fun show(message: String, duration: Long = 2000) {
-        this.visibility = true
-        this.messageRes = message
-        this.duration = duration
-    }
-
-    fun dismiss() {
-        visibility = false
-    }
-}
-
 @Composable
-fun AppToast() {
+fun AppToast(
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
+    contentColor: Color = MaterialTheme.colorScheme.onSurface
+) {
     val visibility = ToastManager.visibility
     val message = ToastManager.messageRes
     val duration = ToastManager.duration
@@ -92,18 +77,38 @@ fun AppToast() {
                     .clip(RoundedCornerShape(24.dp))
                     .clickable { ToastManager.dismiss() },
                 shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
+                color = containerColor,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 tonalElevation = 8.dp
             ) {
                 Text(
                     text = message,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                    color = contentColor,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center
                 )
             }
         }
+    }
+}
+
+object ToastManager {
+    var visibility by mutableStateOf(false)
+        private set
+    var messageRes by mutableStateOf("")
+        private set
+    var duration by mutableLongStateOf(0)
+        private set
+
+    fun show(message: String, duration: Long = 2000) {
+        this.visibility = true
+        this.messageRes = message
+        this.duration = duration
+    }
+
+    fun dismiss() {
+        visibility = false
     }
 }

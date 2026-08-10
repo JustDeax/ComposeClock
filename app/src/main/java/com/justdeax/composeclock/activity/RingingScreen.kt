@@ -116,6 +116,7 @@ fun RingingContent(
     secondAction: () -> Unit
 ) {
     val context = LocalContext.current
+    val is24Hour = remember { DateFormat.is24HourFormat(context) }
     val scrollState = rememberScrollState()
 
     var timeText by remember { mutableStateOf(AnnotatedString("")) }
@@ -124,7 +125,6 @@ fun RingingContent(
         if (page == Page.Alarm) {
             while (true) {
                 val now = LocalTime.now()
-                val is24Hour = DateFormat.is24HourFormat(context)
                 timeText = TimeF.toLocalizedAlarmMinutes(
                     timeInMinutes = now.hour * 60 + now.minute,
                     is24Hour = is24Hour

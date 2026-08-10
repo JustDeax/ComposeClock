@@ -20,7 +20,7 @@ fun Modifier.animateBlink(enabled: Boolean = true): Modifier {
         initialValue = 1f,
         targetValue = 0.25f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1000, easing = FastOutSlowInEasing),
+            animation = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         )
     )
