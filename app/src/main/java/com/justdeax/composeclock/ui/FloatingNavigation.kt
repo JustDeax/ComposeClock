@@ -61,7 +61,8 @@ fun FloatingNavigationBar(content: @Composable RowScope.() -> Unit) {
             NavigationBar(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(72.dp),
+                    .height(72.dp)
+                    .padding(6.dp),
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 content = content
             )
@@ -107,7 +108,8 @@ fun FloatingNavigationRail(content: @Composable ColumnScope.() -> Unit) {
             Column(
                 modifier = Modifier
                     .width(72.dp)
-                    .fillMaxHeight(),
+                    .fillMaxHeight()
+                    .padding(6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 content = content
             )
@@ -207,9 +209,8 @@ fun FloatingBaseItem(
                 ) {
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .fillMaxHeight()
-                            .padding(8.dp)
+                            .fillMaxSize()
+                            .padding(2.dp)
                             .clip(CircleShape)
                             .indication(interactionSource, ripple())
                             .background(color = MaterialTheme.colorScheme.secondaryContainer)

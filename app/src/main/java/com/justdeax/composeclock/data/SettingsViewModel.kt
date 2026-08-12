@@ -53,7 +53,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun clearSettings() {
         viewModelScope.launch {
-            dataStoreManager.clearDataStore()
+            dataStoreManager.clearSettingsDataStore()
         }
     }
 
@@ -77,7 +77,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
         viewModelScope.launch {
             dataStoreManager.apply {
-                val data = preferences.first()
+                val data = settingsPreferences.first()
                 initialPage.value = Page.entries.find { it.name == intent?.action }
                     ?: Page.entries[data[appStartPage.key] ?: appStartPage.default]
                 initialThemeMode.intValue = data[appThemeMode.key]
@@ -141,7 +141,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             return runBlocking {
                 val dataStoreManager = (application as App).dataStoreManager
                 with(dataStoreManager) {
-                    val data = preferences.first()
+                    val data = settingsPreferences.first()
                     AppThemeData(
                         data[appThemeMode.key]
                             ?: appThemeMode.default,

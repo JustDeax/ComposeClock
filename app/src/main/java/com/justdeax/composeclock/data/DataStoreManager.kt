@@ -23,21 +23,16 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "preference")
+val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settingsDataStore")
+
+val Context.userDataStore: DataStore<Preferences> by preferencesDataStore(name = "userDataStore")
 
 class DataStoreManager(context: Context) {
-    private val dataStore = context.applicationContext.dataStore
+    private val settingsDataStore = context.applicationContext.settingsDataStore
+    private val userDataStore = context.applicationContext.userDataStore
 
-    private fun <T> preference(key: Preferences.Key<T>, default: T) =
-        PreferenceItem(dataStore, key, default)
-
-    suspend fun clearDataStore() {
-        dataStore.edit { preferences ->
-            preferences.clear()
-        }
-    }
-
-    val preferences: Flow<Preferences> = dataStore.data
+    val settingsPreferences: Flow<Preferences> = settingsDataStore.data
+    val userPreferences: Flow<Preferences> = userDataStore.data
 
     val appThemeMode = preference(intPreferencesKey("TM"), AppThemeMode.System.ordinal)
     val appThemeColor = preference(intPreferencesKey("ATC"), AppThemeColor.STANDARD_HEX)
@@ -50,18 +45,17 @@ class DataStoreManager(context: Context) {
     val arSnoozeLength = preference(intPreferencesKey("AR_SL"), 10)
     val arVolumeButtonAction =
         preference(intPreferencesKey("AR_VBA"), AlarmVolumeButtonAction.CONTROL_VOLUME.ordinal)
-    val arFirstWeekday = preference(intPreferencesKey("AR_FW"), NULL_WEEKDAY)
-
+    val arFirstWeekday = userPreference(intPreferencesKey("AR_FW"), NULL_WEEKDAY)
     val arPreviousSoundUri = preference(stringPreferencesKey("AR_PSU"), SoundUtil.ALARM_IS_RINGING)
     val arPreviousVibrate = preference(booleanPreferencesKey("AR_PV"), false)
-    val arAlarmsJson = preference(stringPreferencesKey("AR_AJ"), EMPTY_LIST)
+    val arAlarmsJson = userPreference(stringPreferencesKey("AR_AJ"), EMPTY_LIST)
     //ADD ALARM VOLUME IN THE SETTINGS
 
     //Timer (tm)
     val tmSoundUri = preference(stringPreferencesKey("TM_SU"), SoundUtil.TIMER_EXPIRED)
     val tmGraduallyIncreaseVolume = preference(booleanPreferencesKey("TM_GIV"), false)
     val tmVibrate = preference(booleanPreferencesKey("TM_V"), false)
-    val tmSavedJson = preference(stringPreferencesKey("TM_SJ"), EMPTY_LIST)
+    val tmSavedJson = userPreference(stringPreferencesKey("TM_SJ"), EMPTY_LIST)
 
     //Pomodoro Timer (pt)
 //    val ptWorkMinutes = preference(intPreferencesKey("PT_WM"), 30)
@@ -73,15 +67,27 @@ class DataStoreManager(context: Context) {
     val swTapTimeAction = preference(
         intPreferencesKey("SW_TTA"), StopwatchTapAction.RESUME_PAUSE.ordinal
     )
-    val swElapsedTimeBeforePause = preference(longPreferencesKey("SW_ETP"), 0L)
-    val swStartTimeStamp = preference(longPreferencesKey("SW_STT"), 0L)
-    val swIsRunning = preference(booleanPreferencesKey("SW_IR"), false)
-    val swLapsJson = preference(stringPreferencesKey("SW_L"), EMPTY_LIST)
+    val swElapsedTimeBeforePause = userPreference(longPreferencesKey("SW_ETP"), 0L)
+    val swStartTimeStamp = userPreference(longPreferencesKey("SW_STT"), 0L)
+    val swIsRunning = userPreference(booleanPreferencesKey("SW_IR"), false)
+    val swLapsJson = userPreference(stringPreferencesKey("SW_L"), EMPTY_LIST)
 
     //World clock (wc)
     //val wcAnalogStyle = preference(booleanPreferencesKey("WS_AS"), true)
     //CHANGE IN THE SETTINGS
     //> DATE AND TIME, TEMPERATURE UNITS SETTINGS, HOME TIME ZONE
+
+    private fun <T> preference(key: Preferences.Key<T>, default: T) =
+        PreferenceItem(settingsDataStore, key, default)
+
+    private fun <T> userPreference(key: Preferences.Key<T>, default: T) =
+        PreferenceItem(userDataStore, key, default)
+
+    suspend fun clearSettingsDataStore() {
+        settingsDataStore.edit { preferences ->
+            preferences.clear()
+        }
+    }
 }
 
 fun <T> Flow<T>.defaultStateIn(scope: CoroutineScope, default: T): StateFlow<T> =

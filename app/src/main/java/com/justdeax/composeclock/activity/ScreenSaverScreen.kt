@@ -69,10 +69,11 @@ fun ScreenSaverContent(
     val context = LocalContext.current
     val is24Hour = remember { DateFormat.is24HourFormat(context) }
     val alpha = remember { Animatable(0.5f) }
+    val dateFormatter = remember { DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault()) }
     val holdToExitText = stringResource(R.string.hold_to_exit)
 
     var biasX by remember { mutableFloatStateOf(0f) }
-    var biasY by remember { mutableFloatStateOf(0f) }
+    var biasY by remember { mutableFloatStateOf(-1f) }
     var timeText by remember { mutableStateOf(AnnotatedString("")) }
     var dateText by remember { mutableStateOf("") }
 
@@ -85,13 +86,12 @@ fun ScreenSaverContent(
             )
 
             val date = LocalDate.now()
-            val formatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
-            dateText = date.format(formatter)
+            dateText = date.format(dateFormatter)
 
             alpha.animateTo(
                 targetValue = 1f,
                 animationSpec = tween(
-                    durationMillis = 2000,
+                    durationMillis = 1000,
                     easing = FastOutLinearInEasing
                 )
             )
@@ -101,7 +101,7 @@ fun ScreenSaverContent(
             alpha.animateTo(
                 targetValue = 0f,
                 animationSpec = tween(
-                    durationMillis = 2000,
+                    durationMillis = 1000,
                     easing = LinearOutSlowInEasing
                 )
             )
@@ -114,8 +114,6 @@ fun ScreenSaverContent(
     Box(
         Modifier
             .fillMaxSize()
-            .padding(innerPadding)
-            .padding(24.dp)
             .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = {
@@ -126,7 +124,9 @@ fun ScreenSaverContent(
                         onLongPress()
                     }
                 )
-            },
+            }
+            .padding(innerPadding)
+            .padding(12.dp),
         contentAlignment = BiasAlignment(horizontalBias = biasX, verticalBias = biasY)
     ) {
         Column(
