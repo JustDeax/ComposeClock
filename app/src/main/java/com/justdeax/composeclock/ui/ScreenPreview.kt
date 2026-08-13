@@ -44,11 +44,12 @@ fun ScreenPreview(
                 bottomBar = {
                     FloatingNavigationBar {
                         Page.entries.forEach { i ->
+                            val isSelected = i.ordinal == page.ordinal
+
                             FloatingNavigationBarItem(
-                                currentPage = page.ordinal,
-                                pageOrdinal = i.ordinal,
+                                selected = isSelected,
                                 title = stringResource(i.titleRes),
-                                drawRes = i.drawRes,
+                                drawRes = if (isSelected) i.filledDrawRes else i.drawRes,
                             ) {}
                         }
                     }
@@ -61,11 +62,12 @@ fun ScreenPreview(
                 Row(Modifier.padding(innerPadding)) {
                     FloatingNavigationRail {
                         Page.entries.forEach { i ->
+                            val isSelected = i.ordinal == page.ordinal
+
                             FloatingNavigationRailItem(
-                                currentPage = page.ordinal,
-                                pageOrdinal = i.ordinal,
+                                selected = isSelected,
                                 title = stringResource(i.titleRes),
-                                drawRes = i.drawRes,
+                                drawRes = if (isSelected) i.filledDrawRes else i.drawRes,
                             ) {}
                         }
 

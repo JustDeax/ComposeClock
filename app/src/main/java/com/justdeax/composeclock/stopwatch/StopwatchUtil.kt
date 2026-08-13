@@ -22,20 +22,20 @@ enum class StopwatchTapAction(
     @DrawableRes val drawRes: Int
 ) {
     NONE(
-        R.string.none,
-        R.drawable.round_do_not_disturb_24
+        titleRes = R.string.none,
+        drawRes = R.drawable.round_do_not_disturb_24
     ),
     RESUME_PAUSE(
-        R.string.resume_or_pause,
-        R.drawable.round_pause_24
+        titleRes = R.string.resume_or_pause,
+        drawRes = R.drawable.round_pause_24
     ),
     RESUME_RESET(
-        R.string.resume_or_stop,
-        R.drawable.round_stop_24
+        titleRes = R.string.resume_or_stop,
+        drawRes = R.drawable.round_stop_24
     ),
     RESUME_ADD_LAP(
-        R.string.resume_or_add_lap,
-        R.drawable.round_flag_24
+        titleRes = R.string.resume_or_add_lap,
+        drawRes = R.drawable.round_flag_24
     )
 }
 

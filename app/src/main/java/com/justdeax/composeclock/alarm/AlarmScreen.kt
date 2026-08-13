@@ -138,27 +138,27 @@ fun AlarmScreenContent(
                 else MaterialTheme.colorScheme.background
             )
     ) {
-        val inactiveBackground = MaterialTheme.colorScheme.surfaceContainer
-        val inactiveColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+        val background = MaterialTheme.colorScheme.surfaceContainer
+        val color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
         val activeBackground = MaterialTheme.colorScheme.secondaryContainer
         val activeColor = MaterialTheme.colorScheme.onSecondaryContainer
-        val inactiveWeekdaysTextStyle = remember(inactiveColor) {
+        val weekdaysTextStyle = remember(color) {
             TextStyle(
                 fontFamily = FontFamily.Default,
                 fontWeight = FontWeight.Normal,
                 fontSize = 16.sp,
                 textAlign = TextAlign.Start,
-                color = inactiveColor
+                color = color
             )
         }
-        val inactiveTimeTextStyle = remember(inactiveColor) {
+        val timeTextStyle = remember(color) {
             TextStyle(
                 fontFamily = FontFamily.Default,
                 fontWeight = FontWeight.Light,
                 fontSize = 48.sp,
                 textAlign = TextAlign.Start,
                 letterSpacing = 2.sp,
-                color = inactiveColor
+                color = color
             )
         }
         val activeWeekdaysTextStyle = remember(activeColor) {
@@ -229,13 +229,13 @@ fun AlarmScreenContent(
                     editBottomSheetAction = { editBottomSheetAlarmId = alarm.id },
                     background =
                         if (alarm.enable) activeBackground
-                        else inactiveBackground,
+                        else background,
                     weekdaysTextStyle =
                         if (alarm.enable) activeWeekdaysTextStyle
-                        else inactiveWeekdaysTextStyle,
+                        else weekdaysTextStyle,
                     timeTextStyle =
                         if (alarm.enable) activeTimeTextStyle
-                        else inactiveTimeTextStyle
+                        else timeTextStyle
                 )
             }
         }

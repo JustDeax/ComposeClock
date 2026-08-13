@@ -72,21 +72,19 @@ fun FloatingNavigationBar(content: @Composable RowScope.() -> Unit) {
 
 @Composable
 fun RowScope.FloatingNavigationBarItem(
-    currentPage: Int,
-    pageOrdinal: Int,
+    selected: Boolean,
     title: String,
-    drawRes: Int,
+    @DrawableRes drawRes: Int,
     onClick: () -> Unit
 ) {
-    val isSelected = currentPage == pageOrdinal
     FloatingBaseItem(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight(),
-        selected = isSelected,
-        onClick = onClick,
+        selected = selected,
+        title = title,
         drawRes = drawRes,
-        title = title
+        onClick = onClick
     )
 }
 
@@ -119,21 +117,19 @@ fun FloatingNavigationRail(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 fun ColumnScope.FloatingNavigationRailItem(
-    currentPage: Int,
-    pageOrdinal: Int,
+    selected: Boolean,
     title: String,
-    drawRes: Int,
+    @DrawableRes drawRes: Int,
     onClick: () -> Unit
 ) {
-    val isSelected = currentPage == pageOrdinal
     FloatingBaseItem(
         modifier = Modifier
             .weight(1f)
             .fillMaxWidth(),
-        selected = isSelected,
-        onClick = onClick,
+        selected = selected,
+        title = title,
         drawRes = drawRes,
-        title = title
+        onClick = onClick
     )
 }
 
@@ -162,9 +158,9 @@ fun FloatingPage(content: @Composable () -> Unit) {
 fun FloatingBaseItem(
     modifier: Modifier = Modifier,
     selected: Boolean,
-    onClick: () -> Unit,
+    title: String,
     @DrawableRes drawRes: Int,
-    title: String
+    onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 

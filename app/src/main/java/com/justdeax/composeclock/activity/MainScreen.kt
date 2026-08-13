@@ -136,11 +136,12 @@ fun MainScreen(
                 bottomBar = {
                     FloatingNavigationBar {
                         Page.entries.forEach { page ->
+                            val isSelected = pagerState.currentPage == page.ordinal
+
                             FloatingNavigationBarItem(
-                                currentPage = pagerState.currentPage,
-                                pageOrdinal = page.ordinal,
+                                selected = isSelected,
                                 title = stringResource(page.titleRes),
-                                drawRes = page.drawRes,
+                                drawRes = if (isSelected) page.filledDrawRes else page.drawRes,
                             ) {
                                 scope.launch {
                                     pagerState.animateScrollToPage(page.ordinal)
@@ -172,11 +173,12 @@ fun MainScreen(
                 Row(Modifier.padding(innerPadding)) {
                     FloatingNavigationRail {
                         Page.entries.forEach { page ->
+                            val isSelected = pagerState.currentPage == page.ordinal
+
                             FloatingNavigationRailItem(
-                                currentPage = pagerState.currentPage,
-                                pageOrdinal = page.ordinal,
+                                selected = isSelected,
                                 title = stringResource(page.titleRes),
-                                drawRes = page.drawRes,
+                                drawRes = if (isSelected) page.filledDrawRes else page.drawRes,
                             ) {
                                 scope.launch {
                                     pagerState.animateScrollToPage(page.ordinal)
