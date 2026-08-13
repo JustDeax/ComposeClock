@@ -88,19 +88,23 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun addSavedTimer(): Boolean {
-        if (_timerChars.value.concatToString() == DEFAULT_TIMER_CHARS) return false
+    fun addSavedTimer(): SavedTimerState {
+        if (_timerChars.value.concatToString() == DEFAULT_TIMER_CHARS) return SavedTimerState.ZERO_TIME
+
+        val currentList = savedTimers.value.toMutableList()
+
+        if (currentList.last().chars.contentEquals(_timerChars.value)) return SavedTimerState.DUPLICATE
 
         viewModelScope.launch {
-            val currentList = savedTimers.value.toMutableList()
             val chars = _timerChars.value
-            val words =
-                TimeF(TimeF.fromCharsToMilliseconds(chars)).toLocalizedTimerWords(application)
+            val words = TimeF(
+                TimeF.fromCharsToMilliseconds(chars)
+            ).toLocalizedTimerWords(application)
 
             currentList.add(SavedTimer(words, chars))
             updateSavedTimers(currentList)
         }
-        return true
+        return SavedTimerState.OK
     }
 
     fun removeSavedTimer(index: Int) {

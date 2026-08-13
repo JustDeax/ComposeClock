@@ -9,6 +9,9 @@ enum class TimerAction {
     START_RESUME, PAUSE, RESET, ADD_MINUTE, SET_TOTAL_TIME
 }
 
+enum class SavedTimerState {
+    OK, DUPLICATE, ZERO_TIME
+}
 @Immutable
 @Serializable
 data class SavedTimer(

@@ -117,12 +117,9 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
     val moveSaved = remember(timer) {
         { from: Int, to: Int -> timer.moveSavedTimer(from, to) }
     }
-    val enterTimeMessage = stringResource(R.string.enter_time)
-    val addSaved = remember(timer, enterTimeMessage) {
+    val addSaved = remember(timer) {
         {
-            val state = timer.addSavedTimer()
-            if (!state) ToastManager.show(enterTimeMessage)
-            state
+            timer.addSavedTimer()
         }
     }
     val removeSaved = remember(timer) {
@@ -186,7 +183,7 @@ fun TimerScreenContent(
     addMinute: () -> Unit,
     savedTimers: List<SavedTimer>,
     moveSaved: (Int, Int) -> Unit,
-    addSaved: () -> Boolean,
+    addSaved: () -> SavedTimerState,
     removeSaved: (Int) -> Unit,
     timerChars: CharArray,
     charIndex: Int,
@@ -727,7 +724,7 @@ fun NumberIconItem(
 fun SavedTimersBottomSheet(
     savedTimers: List<SavedTimer>,
     moveSaved: (Int, Int) -> Unit,
-    addSaved: () -> Boolean,
+    addSaved: () -> SavedTimerState,
     removeSaved: (Int) -> Unit,
     selectSaved: (SavedTimer) -> Unit,
     onDismissRequest: () -> Unit,
@@ -860,11 +857,21 @@ fun SavedTimersBottomSheet(
                     }
                 }
 
+                val zeroTimeMessage = stringResource(R.string.zero_time)
+                val duplicateMessage = stringResource(R.string.duplicate)
+
                 val isDragging = state.draggingItemKey != null
                 val sizeAnimation by animateIntAsState(if (isOverTrash) 90 else 80)
                 AnimatedButton(
                     onClick = {
-                        if (!addSaved()) launchDismiss()
+                        val state = addSaved()
+                        if (state == SavedTimerState.DUPLICATE) {
+                            ToastManager.show(duplicateMessage)
+                            launchDismiss()
+                        } else if (state == SavedTimerState.ZERO_TIME) {
+                            ToastManager.show(zeroTimeMessage)
+                            launchDismiss()
+                        }
                     },
                     modifier = Modifier
                         .padding(12.dp)
@@ -973,7 +980,7 @@ fun TimerScreenPreview() {
             addMinute = {},
             savedTimers = emptyList(),
             moveSaved = { _, _ -> },
-            addSaved = { false },
+            addSaved = { SavedTimerState.OK },
             removeSaved = { _ -> },
             timerChars = "00:00:00".toCharArray(),
             charIndex = 3,

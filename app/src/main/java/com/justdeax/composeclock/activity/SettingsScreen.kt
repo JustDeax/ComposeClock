@@ -578,10 +578,10 @@ fun AboutApplication() {
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_launcher_monochrome),
+            painter = painterResource(R.drawable.ic_launcher_monochrome_no_paddings),
             contentDescription = null,
             modifier = Modifier
-                .size(150.dp)
+                .size(140.dp)
                 .background(
                     color = MaterialTheme.colorScheme.surface,
                     shape = RoundedCornerShape(24.dp)
