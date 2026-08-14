@@ -99,8 +99,8 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
     val totalTime by timer.totalTime.collectAsStateWithLifecycle(0)
 
     val savedTimers by timer.savedTimers.collectAsStateWithLifecycle()
-    val timerChars by timer.timerChars.collectAsStateWithLifecycle()
-    val charIndex by timer.charIndex.collectAsStateWithLifecycle(TimerViewModel.INITIAL_CHAR_INDEX)
+    val timerChars by timer.textField.timerChars.collectAsStateWithLifecycle()
+    val charIndex by timer.textField.charIndex.collectAsStateWithLifecycle(TimerViewModel.INITIAL_CHAR_INDEX)
 
     val startResume = remember(timer) {
         { timer.startResume() }
@@ -126,16 +126,16 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
         { index: Int -> timer.removeSavedTimer(index) }
     }
     val textAppend = remember(timer) {
-        { char: Char -> timer.textAppend(char) }
+        { char: Char -> timer.textField.append(char) }
     }
     val textBackspace = remember(timer) {
-        { timer.textBackspace() }
+        { timer.textField.backspace() }
     }
     val textNextField = remember(timer) {
-        { timer.textNextField() }
+        { timer.textField.nextField() }
     }
     val textChange = remember(timer) {
-        { chars: String -> timer.textChange(chars) }
+        { chars: String -> timer.textField.change(chars) }
     }
     val pomodoroNotAvailableMessage = stringResource(R.string.pomodoro_timer_not_available)
     val changePomodoroMode = remember(pomodoroNotAvailableMessage) {

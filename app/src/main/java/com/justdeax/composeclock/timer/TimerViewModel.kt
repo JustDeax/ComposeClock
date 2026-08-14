@@ -20,7 +20,6 @@ import com.justdeax.composeclock.util.toLocalizedTimerWords
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -61,6 +60,11 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         service?.totalTime ?: flowOf(0L)
     }.defaultStateIn(viewModelScope, 0L)
 
+    val textField = TimerTextField(
+        defaultChars = DEFAULT_TIMER_CHARS,
+        initialIndex = INITIAL_CHAR_INDEX
+    )
+
     private val dataStoreManager = (application as App).dataStoreManager
 
     val savedTimers = dataStoreManager.tmSavedJson
@@ -91,13 +95,12 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun addSavedTimer(): SavedTimerState {
-        val chars = _timerChars.value
-        val charsString = chars.concatToString()
+        val charsString = textField.currentCharsString
         if (charsString == DEFAULT_TIMER_CHARS) return SavedTimerState.ZERO_TIME
 
         val currentList = savedTimers.value.toMutableList()
 
-        if (currentList.last().chars == charsString) return SavedTimerState.DUPLICATE
+        if (currentList.isNotEmpty() && currentList.last().chars == charsString) return SavedTimerState.DUPLICATE
 
         viewModelScope.launch {
             val words = TimeF(
@@ -120,69 +123,12 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val _timerChars = MutableStateFlow(DEFAULT_TIMER_CHARS.toCharArray())
-    val timerChars = _timerChars.asStateFlow()
-
-    private val _charIndex = MutableStateFlow(INITIAL_CHAR_INDEX)
-    val charIndex = _charIndex.asStateFlow()
-
-    fun textAppend(char: Char) {
-        val text = _timerChars.value.copyOf()
-        var index = _charIndex.value
-
-        text[index] = char
-
-        when {
-            index == text.lastIndex -> index = 0
-            text[index + 1] == ':' -> index += 2
-            else -> index++
-        }
-
-        _timerChars.value = text
-        _charIndex.value = index
-    }
-
-    fun textBackspace() {
-        val text = _timerChars.value.copyOf()
-        var index = _charIndex.value
-
-        when {
-            index == 0 -> index = text.lastIndex
-            text[index - 1] == ':' -> index -= 2
-            else -> index--
-        }
-
-        text[index] = '0'
-
-        _timerChars.value = text
-        _charIndex.value = index
-    }
-
-    fun textNextField() {
-        val text = _timerChars.value.copyOf()
-        var index = _charIndex.value
-
-        when {
-            index == text.lastIndex -> index = 0
-            text[index + 1] == ':' -> index += 2
-            else -> index++
-        }
-
-        _timerChars.value = text
-        _charIndex.value = index
-    }
-
-    fun textChange(chars: String) {
-        _timerChars.value = chars.toCharArray()
-    }
-
     fun startResume() {
         if (!isStarted.value) {
-            val totalTime = TimeF.fromCharsToMilliseconds(_timerChars.value.concatToString())
+            val totalTime = TimeF.fromCharsToMilliseconds(textField.currentCharsString)
             if (totalTime == 0L) return
 
-            _timerChars.value = DEFAULT_TIMER_CHARS.toCharArray()
-            _charIndex.value = INITIAL_CHAR_INDEX
+            textField.reset()
 
             val intent = Intent(application, TimerService::class.java).apply {
                 action = TimerAction.START_RESUME.name
