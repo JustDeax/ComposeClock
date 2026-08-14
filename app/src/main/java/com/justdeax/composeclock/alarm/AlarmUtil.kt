@@ -101,6 +101,8 @@ data class Alarm(
     val id: String = UUID.randomUUID().toString()
 )
 
+private const val LIST_SPACING = "   "
+
 fun Alarm.toLocalizedAlarmWeekdaysText(
     context: Context,
     order: WeekdaysOrder
@@ -111,45 +113,25 @@ fun Alarm.toLocalizedAlarmWeekdaysText(
         } else {
             R.string.not_scheduled
         }
-        return "${context.getString(wordRes)}   $name"
+        return "${context.getString(wordRes)}$LIST_SPACING$name"
     }
 
-    val count = weekdays.size
+    val sortedDays = weekdays.sortedBy { order.getOrder(it) }
+    val count = sortedDays.size
 
-    val sortedBuffer = arrayOfNulls<Weekday>(7)
-    for (day in weekdays) {
-        sortedBuffer[order.getOrder(day)] = day
-    }
-
-    val sortedDays = arrayOfNulls<Weekday>(count)
-    var writeIdx = 0
-    var startIdxInWeek = -1
-
-    for (i in 0 until 7) {
-        val day = sortedBuffer[i]
-        if (day != null) {
-            if (startIdxInWeek == -1) startIdxInWeek = i
-            sortedDays[writeIdx++] = day
-        }
-    }
-
-    val lastIdxInWeek = startIdxInWeek + count - 1
-    val isContinuous = count >= 3 && lastIdxInWeek < 7 && sortedBuffer[lastIdxInWeek] != null
+    val firstOrder = order.getOrder(sortedDays.first())
+    val lastOrder = order.getOrder(sortedDays.last())
+    val isContinuous = count >= 3 && (lastOrder - firstOrder == count - 1)
 
     val words = if (isContinuous) {
-        val start = context.getString(sortedDays[0]!!.titleRes)
-        val end = context.getString(sortedDays[count - 1]!!.titleRes)
+        val start = context.getString(sortedDays.first().titleRes)
+        val end = context.getString(sortedDays.last().titleRes)
         "$start-$end"
     } else {
-        buildString {
-            for (i in 0 until count) {
-                append(context.getString(sortedDays[i]!!.titleRes))
-                if (i < count - 1) append(' ')
-            }
-        }
+        sortedDays.joinToString(" ") { context.getString(it.titleRes) }
     }
 
-    return "$words   $name"
+    return "$words$LIST_SPACING$name"
 }
 
 class WeekdaysOrder(val firstDayIndex: Int) {

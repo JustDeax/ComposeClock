@@ -135,7 +135,7 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
         { timer.textNextField() }
     }
     val textChange = remember(timer) {
-        { chars: CharArray -> timer.textChange(chars) }
+        { chars: String -> timer.textChange(chars) }
     }
     val pomodoroNotAvailableMessage = stringResource(R.string.pomodoro_timer_not_available)
     val changePomodoroMode = remember(pomodoroNotAvailableMessage) {
@@ -190,7 +190,7 @@ fun TimerScreenContent(
     textAppend: (Char) -> Unit,
     textBackspace: () -> Unit,
     textNextField: () -> Unit,
-    textChange: (CharArray) -> Unit,
+    textChange: (String) -> Unit,
     changePomodoroMode: () -> Unit
 ) {
     val timerText = remember(timerChars, elapsedTime, isStarted) {
@@ -217,7 +217,7 @@ fun TimerScreenContent(
             onLongClick = {
                 if (isEnded) reset(true)
                 else if (isStarted) reset(false)
-                else textChange(TimerViewModel.DEFAULT_TIMER_CHARS.toCharArray())
+                else textChange(TimerViewModel.DEFAULT_TIMER_CHARS)
             }
         )
 
@@ -949,7 +949,7 @@ fun SavedTimerItem(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = timer.chars.concatToString(),
+                text = timer.chars,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )

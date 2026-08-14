@@ -1,7 +1,6 @@
 package com.justdeax.composeclock.activity
 
 import android.content.res.Configuration
-import android.util.Log
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -17,13 +16,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -82,14 +81,14 @@ fun MainScreen(
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
 
     val appThemeMode by settings.appThemeMode
-        .flow.collectAsStateWithLifecycle(settings.initialThemeMode.intValue)
+        .flow.collectAsStateWithLifecycle(settings.initialThemeMode.value)
     val appThemeColor by settings.appThemeColor
-        .flow.collectAsStateWithLifecycle(settings.initialThemeColor.intValue)
+        .flow.collectAsStateWithLifecycle(settings.initialThemeColor.value)
     val appThemePaletteStyle by settings.appThemePaletteStyle
-        .flow.collectAsStateWithLifecycle(settings.initialThemePaletteStyle.intValue)
+        .flow.collectAsStateWithLifecycle(settings.initialThemePaletteStyle.value)
     val appScreenAlwaysOn by settings.appScreenAlwaysOn
         .flow.collectAsStateWithLifecycle(false)
-
+    val currentPage by remember { derivedStateOf { Page.entries[pagerState.currentPage] } }
     var showMainTitle by remember { mutableStateOf(true) }
 
     val view = LocalView.current
@@ -104,21 +103,10 @@ fun MainScreen(
         showMainTitle = false
     }
 
+    val appThemeData = remember(appThemeMode, appThemeColor, appThemePaletteStyle) {
+        AppThemeData(appThemeMode, appThemeColor, appThemePaletteStyle)
+    }
     AppTheme(appThemeMode, appThemeColor, appThemePaletteStyle) {
-        val colorScheme = MaterialTheme.colorScheme
-        LaunchedEffect(Unit) {
-            val colors = listOf(
-                colorScheme.primaryContainer,
-                colorScheme.primary,
-                colorScheme.onPrimaryContainer,
-                colorScheme.onPrimary,
-                colorScheme.background
-            ).map {
-                String.format("#%06X", it.toArgb() and 0xFFFFFF)
-            }
-            Log.d("TAG", colors.joinToString("\n"))
-        }
-
         if (isPortrait) {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
@@ -129,7 +117,7 @@ fun MainScreen(
                             AnimatedTitle(
                                 stringResource(
                                     if (showMainTitle) R.string.app_name
-                                    else Page.entries[pagerState.currentPage].titleRes
+                                    else currentPage.titleRes
                                 )
                             )
                         },
@@ -137,14 +125,10 @@ fun MainScreen(
                             MainDropdownMenu(
                                 isPortrait = true,
                                 settings = settings,
-                                appThemeData = AppThemeData(
-                                    appThemeMode,
-                                    appThemeColor,
-                                    appThemePaletteStyle
-                                ),
-                                swIsStarted = stopwatch.isRunning::value,
+                                appThemeData = appThemeData,
+                                swIsStarted = stopwatch.isStarted.collectAsStateWithLifecycle().value,
                                 swAutostart = stopwatch::startResume,
-                                page = Page.entries[pagerState.currentPage],
+                                page = currentPage,
                             )
                         }
                     )
@@ -152,8 +136,7 @@ fun MainScreen(
                 bottomBar = {
                     FloatingNavigationBar {
                         Page.entries.forEach { page ->
-                            val isSelected = pagerState.currentPage == page.ordinal
-
+                            val isSelected = currentPage == page
                             FloatingNavigationBarItem(
                                 selected = isSelected,
                                 title = stringResource(page.titleRes),
@@ -176,7 +159,6 @@ fun MainScreen(
                         .padding(innerPadding)
                 ) { i ->
                     MainScreenContent(
-                        isPortrait = true,
                         page = Page.entries[i],
                         alarm = alarm,
                         timer = timer,
@@ -189,8 +171,7 @@ fun MainScreen(
                 Row(Modifier.padding(innerPadding)) {
                     FloatingNavigationRail {
                         Page.entries.forEach { page ->
-                            val isSelected = pagerState.currentPage == page.ordinal
-
+                            val isSelected = currentPage == page
                             FloatingNavigationRailItem(
                                 selected = isSelected,
                                 title = stringResource(page.titleRes),
@@ -201,18 +182,13 @@ fun MainScreen(
                                 }
                             }
                         }
-
                         MainDropdownMenu(
                             isPortrait = false,
                             settings = settings,
-                            appThemeData = AppThemeData(
-                                appThemeMode,
-                                appThemeColor,
-                                appThemePaletteStyle
-                            ),
-                            swIsStarted = stopwatch.isRunning::value,
+                            appThemeData = appThemeData,
+                            swIsStarted = stopwatch.isStarted.collectAsStateWithLifecycle().value,
                             swAutostart = stopwatch::startResume,
-                            page = Page.entries[pagerState.currentPage],
+                            page = currentPage,
                         )
                     }
                     VerticalPager(
@@ -222,31 +198,28 @@ fun MainScreen(
                         modifier = Modifier.weight(1f)
                     ) { i ->
                         MainScreenContent(
-                            isPortrait = false,
+                            page = Page.entries[i],
                             alarm = alarm,
                             timer = timer,
-                            stopwatch = stopwatch,
-                            page = Page.entries[i],
+                            stopwatch = stopwatch
                         )
                     }
                 }
             }
         }
-
         PermissionHandler()
-
         AppToast()
     }
 }
 
 @Composable
 fun MainScreenContent(
-    isPortrait: Boolean,
+    page: Page,
     alarm: AlarmViewModel,
     timer: TimerViewModel,
     stopwatch: StopwatchViewModel,
-    page: Page,
 ) {
+    val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
     FloatingPage {
         when (page) {
             Page.Alarm -> AlarmScreen(isPortrait, alarm)
@@ -262,20 +235,17 @@ fun MainDropdownMenu(
     isPortrait: Boolean,
     settings: SettingsViewModel,
     appThemeData: AppThemeData,
-    swIsStarted: () -> Boolean,
+    swIsStarted: Boolean,
     swAutostart: () -> Unit,
     page: Page
 ) {
     val context = LocalContext.current
-
-    var showTopAppBarMenu by remember { mutableStateOf(false) }
+    var showMenu by remember { mutableStateOf(false) }
 
     var showArSnoozeLengthDialog by remember { mutableStateOf(false) }
     var showArVolumeButtonActionDialog by remember { mutableStateOf(false) }
-
     var showTmTipsDialog by remember { mutableStateOf(false) }
     var showTmSoundPickerDialog by remember { mutableStateOf(false) }
-
     var showSwAutostartDialog by remember { mutableStateOf(false) }
     var showSwTapTimeActionDialog by remember { mutableStateOf(false) }
 
@@ -299,24 +269,25 @@ fun MainDropdownMenu(
         .flow.collectAsStateWithLifecycle(0)
 
     ExpandDropdownMenu {
-        showTopAppBarMenu = true
+        showMenu = true
     }
 
     FloatingDropdownMenu(
-        expanded = showTopAppBarMenu,
-        shrink = { showTopAppBarMenu = false }
+        expanded = showMenu,
+        shrink = { showMenu = false }
     ) {
         FloatingDropdownMenuItem(
             text = stringResource(R.string.settings),
             drawRes = R.drawable.round_settings_24
         ) {
-            showTopAppBarMenu = false
-            val intent = SettingsViewModel.setThemeDataIntent(
-                context,
-                SettingsActivity::class.java,
-                appThemeData
+            showMenu = false
+            context.startActivity(
+                SettingsViewModel.setThemeDataIntent(
+                    context,
+                    SettingsActivity::class.java,
+                    appThemeData
+                )
             )
-            context.startActivity(intent)
         }
 
         when (page) {
@@ -375,7 +346,7 @@ fun MainDropdownMenu(
             Page.Timer -> {
                 val timerTipsAction = {
                     showTmTipsDialog = true
-                    showTopAppBarMenu = false
+                    showMenu = false
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(R.string.timer_tips),
@@ -385,7 +356,7 @@ fun MainDropdownMenu(
 
                 val soundAction = {
                     showTmSoundPickerDialog = true
-                    showTopAppBarMenu = false
+                    showMenu = false
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(
@@ -442,7 +413,7 @@ fun MainDropdownMenu(
             Page.Stopwatch -> {
                 val autostartAction = {
                     showSwAutostartDialog = true
-                    showTopAppBarMenu = false
+                    showMenu = false
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(R.string.autostart),
@@ -452,7 +423,7 @@ fun MainDropdownMenu(
 
                 val restartMessage = stringResource(R.string.restart_stopwatch_to_apply)
                 val notificationAction = {
-                    if (swIsStarted()) ToastManager.show(restartMessage)
+                    if (swIsStarted) ToastManager.show(restartMessage)
                     settings.set(
                         settings.swNotificationMode,
                         !swNotificationMode
@@ -474,7 +445,7 @@ fun MainDropdownMenu(
 
                 val tapTimeAction = {
                     showSwTapTimeActionDialog = true
-                    showTopAppBarMenu = false
+                    showMenu = false
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(R.string.tap_time_action),

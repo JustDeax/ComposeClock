@@ -3,6 +3,7 @@ package com.justdeax.composeclock.data
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
@@ -12,7 +13,6 @@ import com.justdeax.composeclock.alarm.NULL_WEEKDAY
 import com.justdeax.composeclock.alarm.WeekdaysOrder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val dataStoreManager = (application as App).dataStoreManager
@@ -57,45 +57,45 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    var isReady = mutableStateOf(false)
-        private set
+    private val _isReady = mutableStateOf(false)
+    val isReady: State<Boolean> = _isReady
 
-    var initialPage = mutableStateOf(DEFAULT_PAGE)
-        private set
+    private val _initialPage = mutableStateOf(DEFAULT_PAGE)
+    val initialPage: State<Page> = _initialPage
 
-    var initialThemeMode = mutableIntStateOf(AppThemeData().mode)
-        private set
+    private val _initialThemeMode = mutableIntStateOf(AppThemeData().mode)
+    val initialThemeMode: State<Int> = _initialThemeMode
 
-    var initialThemeColor = mutableIntStateOf(AppThemeData().color)
-        private set
+    private val _initialThemeColor = mutableIntStateOf(AppThemeData().color)
+    val initialThemeColor: State<Int> = _initialThemeColor
 
-    var initialThemePaletteStyle = mutableIntStateOf(AppThemeData().paletteStyle)
-        private set
+    private val _initialThemePaletteStyle = mutableIntStateOf(AppThemeData().paletteStyle)
+    val initialThemePaletteStyle: State<Int> = _initialThemePaletteStyle
 
     fun setupInitialData(intent: Intent?) {
-        if (isReady.value) return
+        if (_isReady.value) return
 
         viewModelScope.launch {
             dataStoreManager.apply {
                 val data = settingsPreferences.first()
-                initialPage.value = Page.entries.find { it.name == intent?.action }
+                _initialPage.value = Page.entries.find { it.name == intent?.action }
                     ?: Page.entries[data[appStartPage.key] ?: appStartPage.default]
-                initialThemeMode.intValue = data[appThemeMode.key]
+                _initialThemeMode.intValue = data[appThemeMode.key]
                     ?: appThemeMode.default
-                initialThemeColor.intValue = data[appThemeColor.key]
+                _initialThemeColor.intValue = data[appThemeColor.key]
                     ?: appThemeColor.default
-                initialThemePaletteStyle.intValue = data[appThemePaletteStyle.key]
+                _initialThemePaletteStyle.intValue = data[appThemePaletteStyle.key]
                     ?: appThemePaletteStyle.default
             }
-            isReady.value = true
+            _isReady.value = true
         }
     }
 
     fun setupActivityData(intent: Intent?) {
         val appThemeData = getThemeDataIntent(intent)
-        initialThemeMode.intValue = appThemeData.mode
-        initialThemeColor.intValue = appThemeData.color
-        initialThemePaletteStyle.intValue = appThemeData.paletteStyle
+        _initialThemeMode.intValue = appThemeData.mode
+        _initialThemeColor.intValue = appThemeData.color
+        _initialThemePaletteStyle.intValue = appThemeData.paletteStyle
     }
 
     companion object {
@@ -137,20 +137,18 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             return intent
         }
 
-        fun getThemeDataFromPreferences(application: Application): AppThemeData {
-            return runBlocking {
-                val dataStoreManager = (application as App).dataStoreManager
-                with(dataStoreManager) {
-                    val data = settingsPreferences.first()
-                    AppThemeData(
-                        data[appThemeMode.key]
-                            ?: appThemeMode.default,
-                        data[appThemeColor.key]
-                            ?: appThemeColor.default,
-                        data[appThemePaletteStyle.key]
-                            ?: appThemePaletteStyle.default
-                    )
-                }
+        suspend fun getThemeDataFromPreferences(application: Application): AppThemeData {
+            val dataStoreManager = (application as App).dataStoreManager
+            return with(dataStoreManager) {
+                val data = settingsPreferences.first()
+                AppThemeData(
+                    data[appThemeMode.key]
+                        ?: appThemeMode.default,
+                    data[appThemeColor.key]
+                        ?: appThemeColor.default,
+                    data[appThemePaletteStyle.key]
+                        ?: appThemePaletteStyle.default
+                )
             }
         }
     }

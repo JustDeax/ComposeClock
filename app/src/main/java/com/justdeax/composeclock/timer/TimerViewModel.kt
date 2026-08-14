@@ -17,19 +17,19 @@ import com.justdeax.composeclock.data.flowOnIO
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.fromCharsToMilliseconds
 import com.justdeax.composeclock.util.toLocalizedTimerWords
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TimerViewModel(application: Application) : AndroidViewModel(application) {
     private val _serviceInstance = MutableStateFlow<TimerService?>(null)
-
-    private val serviceState get() = _serviceInstance.value ?: TimerService()
 
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
@@ -73,14 +73,16 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private suspend fun updateSavedTimers(newList: List<SavedTimer>) {
-        val newJson = AppJson.encodeToString(newList)
+        val newJson = withContext(Dispatchers.IO) {
+            AppJson.encodeToString(newList)
+        }
         dataStoreManager.tmSavedJson.set(newJson)
     }
 
     fun moveSavedTimer(fromIndex: Int, toIndex: Int) {
         viewModelScope.launch {
             val currentList = savedTimers.value.toMutableList()
-            if (fromIndex !in currentList.indices || toIndex !in currentList.indices) return@launch
+            if (currentList.isEmpty() || fromIndex !in currentList.indices || toIndex !in currentList.indices) return@launch
 
             val movedItem = currentList.removeAt(fromIndex)
             currentList.add(toIndex, movedItem)
@@ -89,19 +91,20 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun addSavedTimer(): SavedTimerState {
-        if (_timerChars.value.concatToString() == DEFAULT_TIMER_CHARS) return SavedTimerState.ZERO_TIME
+        val chars = _timerChars.value
+        val charsString = chars.concatToString()
+        if (charsString == DEFAULT_TIMER_CHARS) return SavedTimerState.ZERO_TIME
 
         val currentList = savedTimers.value.toMutableList()
 
-        if (currentList.last().chars.contentEquals(_timerChars.value)) return SavedTimerState.DUPLICATE
+        if (currentList.last().chars == charsString) return SavedTimerState.DUPLICATE
 
         viewModelScope.launch {
-            val chars = _timerChars.value
             val words = TimeF(
-                TimeF.fromCharsToMilliseconds(chars)
+                TimeF.fromCharsToMilliseconds(charsString)
             ).toLocalizedTimerWords(application)
 
-            currentList.add(SavedTimer(words, chars))
+            currentList.add(SavedTimer(words, charsString))
             updateSavedTimers(currentList)
         }
         return SavedTimerState.OK
@@ -169,13 +172,13 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
         _charIndex.value = index
     }
 
-    fun textChange(chars: CharArray) {
-        _timerChars.value = chars
+    fun textChange(chars: String) {
+        _timerChars.value = chars.toCharArray()
     }
 
     fun startResume() {
         if (!isStarted.value) {
-            val totalTime = TimeF.fromCharsToMilliseconds(_timerChars.value)
+            val totalTime = TimeF.fromCharsToMilliseconds(_timerChars.value.concatToString())
             if (totalTime == 0L) return
 
             _timerChars.value = DEFAULT_TIMER_CHARS.toCharArray()
@@ -186,24 +189,24 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
                 putExtra(TimerAction.SET_TOTAL_TIME.name, totalTime)
             }
             ContextCompat.startForegroundService(application, intent)
-            serviceState.startResume(totalTime)
+            _serviceInstance.value?.startResume(totalTime)
         } else {
-            serviceState.startResume()
+            _serviceInstance.value?.startResume()
         }
     }
 
     fun pause() {
-        serviceState.pause()
+        _serviceInstance.value?.pause()
     }
 
     fun reset(isStop: Boolean) {
-        serviceState.reset(isStop)
+        _serviceInstance.value?.reset(isStop)
         val intent = Intent(application, TimerService::class.java)
         application.stopService(intent)
     }
 
     fun addMinute() {
-        serviceState.addMinute()
+        _serviceInstance.value?.addMinute()
     }
 
     override fun onCleared() {

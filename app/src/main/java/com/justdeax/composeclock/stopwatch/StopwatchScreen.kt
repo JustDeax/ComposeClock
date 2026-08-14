@@ -61,35 +61,30 @@ fun StopwatchScreen(isPortrait: Boolean, stopwatch: StopwatchViewModel) {
     val isStarted by stopwatch.isStarted.collectAsStateWithLifecycle(false)
     val isRunning by stopwatch.isRunning.collectAsStateWithLifecycle(false)
     val laps by stopwatch.laps.collectAsStateWithLifecycle(emptyList())
-
     val tapTimeAction by stopwatch.tapTimeAction.collectAsStateWithLifecycle(0)
 
-    val startResume = remember(stopwatch, view) {
+    val startResume: () -> Unit = remember(stopwatch, view) {
         {
             stopwatch.startResume()
             view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-            Unit
         }
     }
-    val pause = remember(stopwatch, view) {
+    val pause: () -> Unit = remember(stopwatch, view) {
         {
             stopwatch.pause()
             view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-            Unit
         }
     }
-    val reset = remember(stopwatch, view) {
+    val reset: () -> Unit = remember(stopwatch, view) {
         {
             stopwatch.reset()
             view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            Unit
         }
     }
-    val addLap = remember(stopwatch, view) {
+    val addLap: () -> Unit = remember(stopwatch, view) {
         {
             stopwatch.addLap()
             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-            Unit
         }
     }
 
@@ -99,11 +94,11 @@ fun StopwatchScreen(isPortrait: Boolean, stopwatch: StopwatchViewModel) {
         isRunning = isRunning,
         elapsedTime = elapsedTime,
         laps = laps,
+        tapTimeAction = tapTimeAction,
         startResume = startResume,
         pause = pause,
         reset = reset,
-        addLap = addLap,
-        tapTimeAction = StopwatchTapAction.entries[tapTimeAction]
+        addLap = addLap
     )
 }
 
@@ -114,11 +109,11 @@ fun StopwatchScreenContent(
     isRunning: Boolean,
     elapsedTime: Long,
     laps: List<Lap>,
+    tapTimeAction: Int,
     startResume: () -> Unit,
     pause: () -> Unit,
     reset: () -> Unit,
-    addLap: () -> Unit,
-    tapTimeAction: StopwatchTapAction
+    addLap: () -> Unit
 ) {
     val stopwatchMainContentModifier = Modifier
         .fillMaxWidth()
@@ -126,15 +121,16 @@ fun StopwatchScreenContent(
             bottom = if (isPortrait && laps.size <= 1) (100 + 8 + 8).dp else 0.dp
         )
         .clickable {
+            val tapAction = StopwatchTapAction.entries[tapTimeAction]
             if (isRunning) {
-                when (tapTimeAction) {
+                when (tapAction) {
                     StopwatchTapAction.NONE -> {}
                     StopwatchTapAction.RESUME_PAUSE -> pause()
                     StopwatchTapAction.RESUME_RESET -> reset()
                     StopwatchTapAction.RESUME_ADD_LAP -> addLap()
                 }
-            } else {
-                if (tapTimeAction != StopwatchTapAction.NONE) startResume()
+            } else if (tapAction != StopwatchTapAction.NONE) {
+                startResume()
             }
         }
 
@@ -447,11 +443,11 @@ fun StopwatchScreenPreview() {
             isRunning = true,
             elapsedTime = 0,
             laps = emptyList(),
+            tapTimeAction = StopwatchTapAction.NONE.ordinal,
             startResume = {},
             pause = {},
             reset = {},
             addLap = {},
-            tapTimeAction = StopwatchTapAction.NONE
         )
     }
 }

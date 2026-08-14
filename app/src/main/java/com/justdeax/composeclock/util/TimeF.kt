@@ -31,7 +31,7 @@ value class TimeF(val milliseconds: Long) {
 
     fun toTimerSeconds(): String {
         return if (milliseconds >= 0) " ${TimeF(milliseconds + 999L).toSeconds()} "
-        else "-" + TimeF(-milliseconds).toSeconds() + " "
+        else "-${TimeF(-milliseconds).toSeconds()} "
     }
 
     companion object {
@@ -117,14 +117,16 @@ fun TimeF.toLocalizedTimerWords(context: Context): String {
     }
 }
 
-fun TimeF.Companion.fromCharsToMilliseconds(charArray: CharArray): Long {
-    val chars = charArray
-        .filter { it != ':' }
+fun TimeF.Companion.fromCharsToMilliseconds(chars: String): Long {
+    val digits = chars
+        .filter { it.isDigit() }
         .map { it.digitToInt() }
 
-    val hours = chars[0] * 10 + chars[1]
-    val minutes = chars[2] * 10 + chars[3]
-    val seconds = chars[4] * 10 + chars[5]
+    if (digits.size < 6) return 0L
+
+    val hours = digits[0] * 10 + digits[1]
+    val minutes = digits[2] * 10 + digits[3]
+    val seconds = digits[4] * 10 + digits[5]
 
     val totalSeconds = (hours * 3600) + (minutes * 60) + seconds
     return totalSeconds * 1000L

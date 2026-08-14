@@ -99,7 +99,6 @@ inline fun <reified T> PreferenceItem<String>.flowOnIO(default: T) = this.flow
             default
         } else {
             runCatching { AppJson.decodeFromString<T>(json) }.getOrElse {
-                this.reset()
                 default
             }
         }

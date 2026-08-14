@@ -89,11 +89,11 @@ fun SettingsScreen(
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
 
     val appThemeMode by settings.appThemeMode
-        .flow.collectAsStateWithLifecycle(settings.initialThemeMode.intValue)
+        .flow.collectAsStateWithLifecycle(settings.initialThemeMode.value)
     val appThemeColor by settings.appThemeColor
-        .flow.collectAsStateWithLifecycle(settings.initialThemeColor.intValue)
+        .flow.collectAsStateWithLifecycle(settings.initialThemeColor.value)
     val appThemePaletteStyle by settings.appThemePaletteStyle
-        .flow.collectAsStateWithLifecycle(settings.initialThemePaletteStyle.intValue)
+        .flow.collectAsStateWithLifecycle(settings.initialThemePaletteStyle.value)
 
     AppTheme(appThemeMode, appThemeColor, appThemePaletteStyle) {
         Scaffold(
@@ -168,11 +168,11 @@ fun SettingsScreenContent(
     var showSwTapTimeActionDialog by remember { mutableStateOf(false) }
 
     val appThemeMode by settings.appThemeMode
-        .flow.collectAsStateWithLifecycle(settings.initialThemeMode.intValue)
+        .flow.collectAsStateWithLifecycle(settings.initialThemeMode.value)
     val appThemeColor by settings.appThemeColor
-        .flow.collectAsStateWithLifecycle(settings.initialThemeColor.intValue)
+        .flow.collectAsStateWithLifecycle(settings.initialThemeColor.value)
     val appThemePaletteStyle by settings.appThemePaletteStyle
-        .flow.collectAsStateWithLifecycle(settings.initialThemePaletteStyle.intValue)
+        .flow.collectAsStateWithLifecycle(settings.initialThemePaletteStyle.value)
     val appStartPage by settings.appStartPage
         .flow.collectAsStateWithLifecycle(0)
     val appScreenAlwaysOn by settings.appScreenAlwaysOn
@@ -254,28 +254,30 @@ fun SettingsScreenContent(
             onClick = appColorAction,
             modifier = Modifier.size(40.dp),
             color =
-                if (appThemeColor == -1) MaterialTheme.colorScheme.primary
+                if (appThemeColor == AppThemeColor.DYNAMIC_HEX) MaterialTheme.colorScheme.primary
                 else Color(appThemeColor),
             isBorder = true
         )
     }
 
-    if (appThemeColor != -1) {
-        val appPaletteStyleAction = {
+    val appPaletteStyleAction = {
+        if (appThemeColor != AppThemeColor.DYNAMIC_HEX)
             showAppThemePaletteStyleDialog = true
-        }
-        ScreenSettingsRow(
-            text = stringResource(R.string.app_palette_style),
-            onClick = appPaletteStyleAction
+    }
+    ScreenSettingsRow(
+        text = stringResource(R.string.app_palette_style),
+        onClick = appPaletteStyleAction
+    ) {
+        ElevatedButton(
+            onClick = appPaletteStyleAction,
+            enabled = appThemeColor != AppThemeColor.DYNAMIC_HEX
         ) {
-            ElevatedButton(onClick = appPaletteStyleAction) {
-                Text(
-                    text = stringResource(
-                        AppThemePaletteStyle.entries[appThemePaletteStyle].titleRes
-                    ),
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
+            Text(
+                text = stringResource(
+                    AppThemePaletteStyle.entries[appThemePaletteStyle].titleRes
+                ),
+                style = MaterialTheme.typography.titleMedium
+            )
         }
     }
 
