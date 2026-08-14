@@ -49,15 +49,16 @@ import com.justdeax.composeclock.ui.FloatingNavigationBarItem
 import com.justdeax.composeclock.ui.FloatingNavigationRail
 import com.justdeax.composeclock.ui.FloatingNavigationRailItem
 import com.justdeax.composeclock.ui.FloatingPage
-import com.justdeax.composeclock.ui.StopwatchTapActionIcon
 import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.dialog.AlarmSnoozeLengthDialog
 import com.justdeax.composeclock.ui.dialog.AlarmVolumeButtonActionDialog
 import com.justdeax.composeclock.ui.dialog.PermissionHandler
 import com.justdeax.composeclock.ui.dialog.StopwatchAutostartDialog
+import com.justdeax.composeclock.ui.dialog.StopwatchTapActionIcon
 import com.justdeax.composeclock.ui.dialog.StopwatchTapTimeActionDialog
 import com.justdeax.composeclock.ui.dialog.TimerSoundPickerDialog
 import com.justdeax.composeclock.ui.dialog.TimerTipsDialog
+import com.justdeax.composeclock.ui.dialog.getTmSound
 import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.worldclock.WorldClockScreen
 import kotlinx.coroutines.delay
@@ -255,14 +256,12 @@ fun MainDropdownMenu(
         .flow.collectAsStateWithLifecycle(0)
     val arVolumeButtonAction by settings.arVolumeButtonAction
         .flow.collectAsStateWithLifecycle(0)
-
     val tmSoundUri by settings.tmSoundUri
         .flow.collectAsStateWithLifecycle("")
     val tmGraduallyIncreaseVolume by settings.tmGraduallyIncreaseVolume
         .flow.collectAsStateWithLifecycle(false)
     val tmVibrate by settings.tmVibrate
         .flow.collectAsStateWithLifecycle(false)
-
     val swNotificationMode by settings.swNotificationMode
         .flow.collectAsStateWithLifecycle(false)
     val swTapTimeAction by settings.swTapTimeAction
@@ -278,56 +277,52 @@ fun MainDropdownMenu(
     ) {
         FloatingDropdownMenuItem(
             text = stringResource(R.string.settings),
-            drawRes = R.drawable.round_settings_24
-        ) {
-            showMenu = false
-            context.startActivity(
-                SettingsViewModel.setThemeDataIntent(
-                    context,
-                    SettingsActivity::class.java,
-                    appThemeData
+            drawRes = R.drawable.round_settings_24,
+            onClick = {
+                showMenu = false
+                context.startActivity(
+                    SettingsViewModel.setThemeDataIntent(
+                        context,
+                        SettingsActivity::class.java,
+                        appThemeData
+                    )
                 )
-            )
-        }
+            }
+        )
 
         when (page) {
             Page.Alarm -> {
-                val arGraduallyIncreaseVolumeAction = {
-                    settings.set(
-                        settings.arGraduallyIncreaseVolume,
-                        !arGraduallyIncreaseVolume
-                    )
+                val arGraduallyIncreaseVolumeOnClick = {
+                    settings.set(settings.arGraduallyIncreaseVolume, !arGraduallyIncreaseVolume)
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(R.string.gradually_increase_volume),
-                    content = {
-                        Switch(
-                            checked = arGraduallyIncreaseVolume,
-                            onCheckedChange = { _ ->
-                                arGraduallyIncreaseVolumeAction()
-                            }
-                        )
-                    },
                     drawRes = R.drawable.round_gradient_24,
-                    onClick = arGraduallyIncreaseVolumeAction
-                )
+                    onClick = arGraduallyIncreaseVolumeOnClick
+                ) {
+                    Switch(
+                        checked = arGraduallyIncreaseVolume,
+                        onCheckedChange = { _ ->
+                            arGraduallyIncreaseVolumeOnClick()
+                        }
+                    )
+                }
 
-                val arSnoozeLengthAction = {
+                val arSnoozeLengthOnClick = {
                     showArSnoozeLengthDialog = true
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(R.string.snooze_length),
-                    content = {
-                        Text(
-                            text = arSnoozeLength.toString(),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    },
                     drawRes = R.drawable.round_snooze_24,
-                    onClick = arSnoozeLengthAction
-                )
+                    onClick = arSnoozeLengthOnClick
+                ) {
+                    Text(
+                        text = arSnoozeLength.toString(),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
 
-//                val arVolumeButtonActionAction = {
+//                val arVolumeButtonActionOnClick = {
 //                    showArVolumeButtonActionDialog = true
 //                }
 //                FloatingDropdownMenuItem(
@@ -339,41 +334,38 @@ fun MainDropdownMenu(
 //                        )
 //                    },
 //                    drawRes = R.drawable.round_volume_up_24,
-//                    onClick = arVolumeButtonActionAction
+//                    onClick = arVolumeButtonActionOnClick
 //                )
             }
 
             Page.Timer -> {
-                val timerTipsAction = {
+                val timerTipsOnClick = {
                     showTmTipsDialog = true
                     showMenu = false
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(R.string.timer_tips),
                     drawRes = R.drawable.round_info_24,
-                    onClick = timerTipsAction
+                    onClick = timerTipsOnClick
                 )
 
-                val soundAction = {
+                val tmSoundOnClick = {
                     showTmSoundPickerDialog = true
                     showMenu = false
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(
                         R.string.sound_value,
-                        SoundUtil.getSoundName(context, tmSoundUri)
+                        getTmSound(context, tmSoundUri)
                     ),
                     drawRes =
                         if (tmSoundUri != SoundUtil.SILENT) R.drawable.round_volume_up_24
                         else R.drawable.round_volume_off_24,
-                    onClick = soundAction
+                    onClick = tmSoundOnClick
                 )
 
-                val tmGraduallyIncreaseVolumeAction = {
-                    settings.set(
-                        settings.tmGraduallyIncreaseVolume,
-                        !tmGraduallyIncreaseVolume
-                    )
+                val tmGraduallyIncreaseVolumeOnClick = {
+                    settings.set(settings.tmGraduallyIncreaseVolume, !tmGraduallyIncreaseVolume)
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(R.string.gradually_increase_volume),
@@ -381,19 +373,16 @@ fun MainDropdownMenu(
                         Switch(
                             checked = tmGraduallyIncreaseVolume,
                             onCheckedChange = { _ ->
-                                tmGraduallyIncreaseVolumeAction()
+                                tmGraduallyIncreaseVolumeOnClick()
                             }
                         )
                     },
                     drawRes = R.drawable.round_gradient_24,
-                    onClick = tmGraduallyIncreaseVolumeAction
+                    onClick = tmGraduallyIncreaseVolumeOnClick
                 )
 
-                val vibrateAction = {
-                    settings.set(
-                        settings.tmVibrate,
-                        !tmVibrate
-                    )
+                val tmVibrateOnClick = {
+                    settings.set(settings.tmVibrate, !tmVibrate)
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(R.string.vibrate),
@@ -401,33 +390,30 @@ fun MainDropdownMenu(
                         Switch(
                             checked = tmVibrate,
                             onCheckedChange = { _ ->
-                                vibrateAction()
+                                tmVibrateOnClick()
                             }
                         )
                     },
                     drawRes = R.drawable.round_vibration_24,
-                    onClick = vibrateAction
+                    onClick = tmVibrateOnClick
                 )
             }
 
             Page.Stopwatch -> {
-                val autostartAction = {
+                val swAutostartOnClick = {
                     showSwAutostartDialog = true
                     showMenu = false
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(R.string.autostart),
                     drawRes = R.drawable.round_play_arrow_24,
-                    onClick = autostartAction
+                    onClick = swAutostartOnClick
                 )
 
                 val restartMessage = stringResource(R.string.restart_stopwatch_to_apply)
-                val notificationAction = {
+                val swNotificationModeOnClick = {
                     if (swIsStarted) ToastManager.show(restartMessage)
-                    settings.set(
-                        settings.swNotificationMode,
-                        !swNotificationMode
-                    )
+                    settings.set(settings.swNotificationMode, !swNotificationMode)
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(R.string.notification),
@@ -435,15 +421,15 @@ fun MainDropdownMenu(
                         Switch(
                             checked = swNotificationMode,
                             onCheckedChange = { _ ->
-                                notificationAction()
+                                swNotificationModeOnClick()
                             }
                         )
                     },
                     drawRes = R.drawable.round_notifications_24,
-                    onClick = notificationAction
+                    onClick = swNotificationModeOnClick
                 )
 
-                val tapTimeAction = {
+                val swTapTimeActionOnClick = {
                     showSwTapTimeActionDialog = true
                     showMenu = false
                 }
@@ -453,7 +439,7 @@ fun MainDropdownMenu(
                         StopwatchTapActionIcon(swTapTimeAction)
                     },
                     drawRes = R.drawable.round_radio_button_checked_24,
-                    onClick = tapTimeAction
+                    onClick = swTapTimeActionOnClick
                 )
             }
 

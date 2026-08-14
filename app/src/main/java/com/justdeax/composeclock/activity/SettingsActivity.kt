@@ -16,8 +16,8 @@ class SettingsActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SettingsScreen(
-                activity = this,
-                settings = settingsViewModel
+                settings = settingsViewModel,
+                onExit = { finish() }
             )
         }
     }

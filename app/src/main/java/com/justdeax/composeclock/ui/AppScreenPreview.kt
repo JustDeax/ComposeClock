@@ -17,7 +17,7 @@ import com.justdeax.composeclock.data.AppThemePaletteStyle
 import com.justdeax.composeclock.data.Page
 
 @Composable
-fun ScreenPreview(
+fun AppScreenPreview(
     isPortrait: Boolean,
     title: String,
     page: Page,

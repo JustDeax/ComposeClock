@@ -12,10 +12,9 @@ import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
 import com.justdeax.composeclock.data.AppJson
-import com.justdeax.composeclock.data.defaultStateIn
 import com.justdeax.composeclock.data.flowOnIO
+import com.justdeax.composeclock.data.standardStateIn
 import com.justdeax.composeclock.util.TimeF
-import com.justdeax.composeclock.util.fromCharsToMilliseconds
 import com.justdeax.composeclock.util.toLocalizedTimerWords
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -42,34 +41,31 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
     val isStarted = _serviceInstance.flatMapLatest { service ->
         service?.isStarted ?: flowOf(false)
-    }.defaultStateIn(viewModelScope, false)
+    }.standardStateIn(viewModelScope, false)
 
     val isRunning = _serviceInstance.flatMapLatest { service ->
         service?.isRunning ?: flowOf(false)
-    }.defaultStateIn(viewModelScope, false)
+    }.standardStateIn(viewModelScope, false)
 
     val elapsedTime = _serviceInstance.flatMapLatest { service ->
         service?.elapsedTime ?: flowOf(0L)
-    }.defaultStateIn(viewModelScope, 0L)
+    }.standardStateIn(viewModelScope, 0L)
 
     val isEnded = _serviceInstance.flatMapLatest { service ->
         service?.isEnded ?: flowOf(false)
-    }.defaultStateIn(viewModelScope, false)
+    }.standardStateIn(viewModelScope, false)
 
     val totalTime = _serviceInstance.flatMapLatest { service ->
         service?.totalTime ?: flowOf(0L)
-    }.defaultStateIn(viewModelScope, 0L)
+    }.standardStateIn(viewModelScope, 0L)
 
-    val textField = TimerTextField(
-        defaultChars = DEFAULT_TIMER_CHARS,
-        initialIndex = INITIAL_CHAR_INDEX
-    )
+    val textField = TimerTextField(DEFAULT_CHARS, INITIAL_CHAR_INDEX)
 
     private val dataStoreManager = (application as App).dataStoreManager
 
     val savedTimers = dataStoreManager.tmSavedJson
         .flowOnIO<List<SavedTimer>>(default = emptyList())
-        .defaultStateIn(viewModelScope, emptyList())
+        .standardStateIn(viewModelScope, emptyList())
 
     init {
         val intent = Intent(application, TimerService::class.java)
@@ -96,7 +92,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
     fun addSavedTimer(): SavedTimerState {
         val charsString = textField.currentCharsString
-        if (charsString == DEFAULT_TIMER_CHARS) return SavedTimerState.ZERO_TIME
+        if (charsString == DEFAULT_CHARS) return SavedTimerState.ZERO_TIME
 
         val currentList = savedTimers.value.toMutableList()
 
@@ -104,7 +100,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch {
             val words = TimeF(
-                TimeF.fromCharsToMilliseconds(charsString)
+                TimeF.fromTimerCharsToMilliseconds(charsString)
             ).toLocalizedTimerWords(application)
 
             currentList.add(SavedTimer(words, charsString))
@@ -125,7 +121,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startResume() {
         if (!isStarted.value) {
-            val totalTime = TimeF.fromCharsToMilliseconds(textField.currentCharsString)
+            val totalTime = TimeF.fromTimerCharsToMilliseconds(textField.currentCharsString)
             if (totalTime == 0L) return
 
             textField.reset()
@@ -160,7 +156,7 @@ class TimerViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     companion object {
-        const val DEFAULT_TIMER_CHARS = "00:00:00"
+        const val DEFAULT_CHARS = "00:00:00"
         const val INITIAL_CHAR_INDEX = 3
     }
 }

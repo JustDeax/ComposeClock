@@ -35,6 +35,7 @@ class StopwatchService : Service() {
     }
 
     private val binder = LocalBinder()
+
     override fun onBind(intent: Intent?): IBinder = binder
 
     private lateinit var notificationManager: NotificationManager
@@ -46,7 +47,6 @@ class StopwatchService : Service() {
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var job: Job? = null
-
     private var elapsedTimeBeforePause = 0L
     private var startTimeStamp = 0L
     private var previousSecond = 0L
@@ -109,6 +109,7 @@ class StopwatchService : Service() {
 
     private fun setupNotification() {
         notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+
         val notificationChannel = NotificationChannel(
             NOTIF_CHANNEL_ID,
             getString(R.string.sw_channel),
@@ -132,7 +133,7 @@ class StopwatchService : Service() {
 
     private fun getNotification(timeText: String): Notification {
         val builder = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentIntent(appIntent)
             .setAutoCancel(false)
             .setOngoing(true)
@@ -169,25 +170,6 @@ class StopwatchService : Service() {
         notificationManager.notify(NOTIF_ID, getNotification(timeText))
     }
 
-    private fun startStopwatchLoop() {
-        job?.cancel()
-        job = scope.launch {
-            while (_isRunning.value) {
-                val currentTime =
-                    System.currentTimeMillis() - startTimeStamp + elapsedTimeBeforePause
-                _elapsedTime.value = currentTime
-
-                val currentSecond = currentTime / 1000
-                if (isNotificationMode && currentSecond != previousSecond) {
-                    previousSecond = currentSecond
-                    val timeText = TimeF(currentTime).toSeconds()
-                    updateNotification(timeText)
-                }
-                delay(10.milliseconds)
-            }
-        }
-    }
-
     fun saveStopwatchState(): StopwatchState {
         return StopwatchState(
             elapsedTimeBeforePause,
@@ -205,13 +187,33 @@ class StopwatchService : Service() {
         _isRunning.value = stopwatchState.isRunning
 
         elapsedTimeBeforePause = stopwatchState.elapsedTimeBeforePause
-        startTimeStamp = if (_isRunning.value) stopwatchState.startTimeStamp else
-            System.currentTimeMillis()
+        startTimeStamp =
+            if (_isRunning.value) stopwatchState.startTimeStamp
+            else System.currentTimeMillis()
         _elapsedTime.value = System.currentTimeMillis() - startTimeStamp + elapsedTimeBeforePause
         _laps.value = laps
 
         if (_isRunning.value) {
             startStopwatchLoop()
+        }
+    }
+
+    private fun startStopwatchLoop() {
+        job?.cancel()
+        job = scope.launch {
+            while (_isRunning.value) {
+                val currentTime =
+                    System.currentTimeMillis() - startTimeStamp + elapsedTimeBeforePause
+                _elapsedTime.value = currentTime
+
+                val currentSecond = currentTime / 1000
+                if (isNotificationMode && currentSecond != previousSecond) {
+                    previousSecond = currentSecond
+                    val timeText = TimeF(currentTime).toSeconds()
+                    updateNotification(timeText)
+                }
+                delay(10.milliseconds)
+            }
         }
     }
 

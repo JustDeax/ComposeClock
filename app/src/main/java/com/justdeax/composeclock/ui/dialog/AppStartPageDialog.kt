@@ -6,7 +6,7 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
 
 @Composable
-fun StartPageDialog(
+fun AppStartPageDialog(
     isPortrait: Boolean,
     currentIndex: Int,
     onDismiss: () -> Unit,
@@ -21,3 +21,5 @@ fun StartPageDialog(
         onConfirm = { i -> onConfirm(i) }
     )
 }
+
+fun getAppStartPage(appStartPage: Int) = Page.entries[appStartPage].titleRes

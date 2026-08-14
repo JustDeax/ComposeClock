@@ -36,7 +36,6 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.ui.AppToast
 import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.util.TimeF
-import com.justdeax.composeclock.util.toLocalizedAlarmMinutes
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalTime
@@ -88,6 +87,11 @@ fun ScreenSaverContent(
             val date = LocalDate.now()
             dateText = date.format(dateFormatter)
 
+            delay(5000.milliseconds)
+        }
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
             alpha.animateTo(
                 targetValue = 1f,
                 animationSpec = tween(
@@ -130,7 +134,7 @@ fun ScreenSaverContent(
         contentAlignment = BiasAlignment(horizontalBias = biasX, verticalBias = biasY)
     ) {
         Column(
-            modifier = Modifier.graphicsLayer(alpha = alpha.value),
+            modifier = Modifier.graphicsLayer { this.alpha = alpha.value },
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(

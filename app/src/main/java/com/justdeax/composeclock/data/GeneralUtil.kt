@@ -6,29 +6,29 @@ import com.justdeax.composeclock.R
 import com.materialkolor.PaletteStyle
 import kotlinx.serialization.json.Json
 
+const val EMPTY_LIST = ""
+
 val AppJson = Json {
     ignoreUnknownKeys = true
     coerceInputValues = true
 }
 
-const val EMPTY_LIST = ""
-
 data class AppThemeData(
     val mode: Int = AppThemeMode.System.ordinal,
-    val color: Int = AppThemeColor.STANDARD_HEX,
+    val color: Int = AppThemeColor.STANDARD.hex,
     val paletteStyle: Int = PaletteStyle.TonalSpot.ordinal
 )
 
 enum class AppThemeMode(@StringRes val titleRes: Int) {
-    System(R.string.system),
-    Amoled(R.string.amoled),
-    Dark(R.string.dark),
-    Light(R.string.light)
+    System(titleRes = R.string.system),
+    Amoled(titleRes = R.string.amoled),
+    Dark(titleRes = R.string.dark),
+    Light(titleRes = R.string.light)
 }
 
-object AppThemeColor {
-    const val STANDARD_HEX = 0xFF00857A.toInt()
-    const val DYNAMIC_HEX = -1
+enum class AppThemeColor(val hex: Int) {
+    STANDARD(hex = 0xFF00857A.toInt()),
+    DYNAMIC(hex = -1)
 }
 
 enum class AppThemePaletteStyle(

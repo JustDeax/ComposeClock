@@ -41,7 +41,7 @@ import com.justdeax.composeclock.ui.StandardColor
 import com.justdeax.composeclock.ui.Typography
 
 @Composable
-fun ColorPickerDialog(
+fun ThemeColorPickerDialog(
     isPortrait: Boolean,
     currentColor: Int,
     onDismiss: () -> Unit,
@@ -69,7 +69,7 @@ fun ColorPickerDialog(
         add(
             Triple(
                 stringResource(R.string.standard_color),
-                AppThemeColor.STANDARD_HEX,
+                AppThemeColor.STANDARD.hex,
                 StandardColor
             )
         )
@@ -77,7 +77,7 @@ fun ColorPickerDialog(
             add(
                 Triple(
                     stringResource(R.string.dynamic_color),
-                    AppThemeColor.DYNAMIC_HEX,
+                    AppThemeColor.DYNAMIC.hex,
                     rememberAnimatedRainbowColor()
                 )
             )
@@ -149,6 +149,12 @@ fun ColorPickerDialog(
         },
         onDismissRequest = onDismiss
     )
+}
+
+@Composable
+fun appThemeColorColor(appThemeColor: Int): Color {
+    return if (appThemeColor == AppThemeColor.DYNAMIC.hex) MaterialTheme.colorScheme.primary
+    else Color(appThemeColor)
 }
 
 @Composable

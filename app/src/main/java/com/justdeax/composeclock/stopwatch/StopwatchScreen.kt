@@ -46,8 +46,8 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.AnimatedMainButton
+import com.justdeax.composeclock.ui.AppScreenPreview
 import com.justdeax.composeclock.ui.FloatingSpacer
-import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.animateBlink
 import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.util.TimeF
@@ -210,7 +210,7 @@ fun StopwatchMainContent(
     val secondsText = remember(timeF) { timeF.toStopwatchSeconds() }
     val millisecondsText = remember(timeF) { timeF.cutToHundredths() }
 
-    val monospaceStyle = remember {
+    val textStyle = remember {
         TextStyle(
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
@@ -221,7 +221,7 @@ fun StopwatchMainContent(
         Text(
             text = hoursText,
             fontSize = 36.sp,
-            style = monospaceStyle,
+            style = textStyle,
             color = MaterialTheme.colorScheme.outline,
             modifier = Modifier
                 .padding(top = 8.dp)
@@ -247,14 +247,14 @@ fun StopwatchMainContent(
                 maxFontSize = 200.sp,
                 stepSize = 1.sp
             ),
-            style = monospaceStyle,
+            style = textStyle,
             maxLines = 1,
             softWrap = false
         )
         Text(
             text = millisecondsText,
-            fontSize = 40.sp,
-            style = monospaceStyle,
+            fontSize = 42.sp,
+            style = textStyle,
             maxLines = 1,
             modifier = Modifier.align(Alignment.Bottom)
         )
@@ -333,7 +333,7 @@ fun LapPad(
         if (sizeAnimation > 0) {
             if (laps.isNotEmpty()) {
                 item(key = -1) {
-                    val currentDelta = remember(elapsedTime, laps.first().elapsedTime) {
+                    val deltaString = remember(elapsedTime, laps.first().elapsedTime) {
                         "+ ${TimeF(elapsedTime - laps.first().elapsedTime).toStopwatchFullTime()}"
                     }
 
@@ -343,7 +343,7 @@ fun LapPad(
                             isPortrait = isPortrait,
                             indexText = "+",
                             elapsedTime = elapsedTime,
-                            deltaString = currentDelta
+                            deltaString = deltaString
                         )
                     }
                 }
@@ -431,8 +431,8 @@ fun LapItem(
     showSystemUi = true
 )
 @Composable
-fun StopwatchScreenPreview() {
-    ScreenPreview(
+fun StopwatchAppScreenPreview() {
+    AppScreenPreview(
         isPortrait = true,
         title = stringResource(R.string.stopwatch),
         page = Page.Stopwatch

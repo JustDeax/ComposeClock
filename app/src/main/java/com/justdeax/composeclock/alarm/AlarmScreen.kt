@@ -79,8 +79,8 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.ScreenSaverActivity
 import com.justdeax.composeclock.data.EMPTY_LIST
 import com.justdeax.composeclock.data.Page
+import com.justdeax.composeclock.ui.AppScreenPreview
 import com.justdeax.composeclock.ui.FloatingStandardDoubleActionButton
-import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.SettingsRow
 import com.justdeax.composeclock.ui.SheetSettingsRow
 import com.justdeax.composeclock.ui.ToastManager
@@ -88,9 +88,9 @@ import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.ui.dialog.AlarmSoundPickerDialog
 import com.justdeax.composeclock.ui.dialog.TimePickerDialog
+import com.justdeax.composeclock.ui.dialog.getArSound
 import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.util.TimeF
-import com.justdeax.composeclock.util.toLocalizedAlarmMinutes
 import kotlinx.coroutines.launch
 
 @Composable
@@ -629,12 +629,10 @@ fun EditBottomSheet(
                                 else R.drawable.round_volume_off_24,
                             onClick = arSoundAction
                         ) {
+                            val context = LocalContext.current
                             ElevatedButton(onClick = arSoundAction) {
                                 Text(
-                                    text = SoundUtil.getSoundName(
-                                        LocalContext.current,
-                                        alarm.soundUri
-                                    ),
+                                    text = getArSound(context, alarm.soundUri),
                                     style = MaterialTheme.typography.titleMedium
                                 )
                             }
@@ -762,7 +760,7 @@ fun WeekdayItem(
     showSystemUi = true
 )
 @Composable
-fun AlarmScreenPreview() {
+fun AlarmAppScreenPreview() {
     val alarms = listOf(
         Alarm(
             enable = true,
@@ -804,7 +802,7 @@ fun AlarmScreenPreview() {
 
 //    val emptyAlarms = emptyList<Alarm>()
 
-    ScreenPreview(
+    AppScreenPreview(
         isPortrait = true,
         title = stringResource(R.string.alarm),
         page = Page.Alarm

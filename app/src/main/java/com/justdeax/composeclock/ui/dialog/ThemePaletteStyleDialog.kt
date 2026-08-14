@@ -6,7 +6,7 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.AppThemePaletteStyle
 
 @Composable
-fun PaletteStyleDialog(
+fun ThemePaletteStyleDialog(
     isPortrait: Boolean,
     currentIndex: Int,
     onDismiss: () -> Unit,
@@ -22,3 +22,6 @@ fun PaletteStyleDialog(
         onConfirm = onConfirm
     )
 }
+
+fun getAppThemePaletteStyle(appThemePaletteStyle: Int) =
+    AppThemePaletteStyle.entries[appThemePaletteStyle].titleRes

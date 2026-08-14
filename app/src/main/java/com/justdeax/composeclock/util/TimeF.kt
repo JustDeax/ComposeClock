@@ -36,31 +36,46 @@ value class TimeF(val milliseconds: Long) {
 
     companion object {
         val Int.pad get() = if (this < 10) "0$this" else this.toString()
-    }
-}
 
-fun TimeF.Companion.toLocalizedAlarmMinutes(
-    timeInMinutes: Int,
-    is24Hour: Boolean,
-    silentMode: Boolean = false,
-): AnnotatedString {
-    val hours = (timeInMinutes / 60) % 24
-    val minutes = timeInMinutes % 60
+        fun toLocalizedAlarmMinutes(
+            timeInMinutes: Int,
+            is24Hour: Boolean,
+            silentMode: Boolean = false,
+        ): AnnotatedString {
+            val hours = (timeInMinutes / 60) % 24
+            val minutes = timeInMinutes % 60
 
-    return buildAnnotatedString {
-        if (is24Hour) {
-            append("${hours.pad}:${minutes.pad}")
-        } else {
-            var hours12 = hours % 12
-            if (hours12 == 0) hours12 = 12
-            append("${hours12.pad}:${minutes.pad}")
-            withStyle(style = SpanStyle(fontSize = 0.7.em)) {
-                append(" " + if (hours >= 12) "pm" else "am")
+            return buildAnnotatedString {
+                if (is24Hour) {
+                    append("${hours.pad}:${minutes.pad}")
+                } else {
+                    var hours12 = hours % 12
+                    if (hours12 == 0) hours12 = 12
+                    append("${hours12.pad}:${minutes.pad}")
+                    withStyle(style = SpanStyle(fontSize = 0.7.em)) {
+                        append(" " + if (hours >= 12) "pm" else "am")
+                    }
+                }
+
+                if (silentMode) withStyle(style = SpanStyle(fontSize = 0.6.em)) {
+                    append("\uD83D\uDD15\uFE0E")
+                }
             }
         }
 
-        if (silentMode) withStyle(style = SpanStyle(fontSize = 0.6.em)) {
-            append("\uD83D\uDD15\uFE0E")
+        fun fromTimerCharsToMilliseconds(chars: String): Long {
+            val digits = chars
+                .filter { it.isDigit() }
+                .map { it.digitToInt() }
+
+            if (digits.size < 6) return 0L
+
+            val hours = digits[0] * 10 + digits[1]
+            val minutes = digits[2] * 10 + digits[3]
+            val seconds = digits[4] * 10 + digits[5]
+
+            val totalSeconds = (hours * 3600) + (minutes * 60) + seconds
+            return totalSeconds * 1000L
         }
     }
 }
@@ -115,21 +130,6 @@ fun TimeF.toLocalizedTimerWords(context: Context): String {
             else -> ""
         }
     }
-}
-
-fun TimeF.Companion.fromCharsToMilliseconds(chars: String): Long {
-    val digits = chars
-        .filter { it.isDigit() }
-        .map { it.digitToInt() }
-
-    if (digits.size < 6) return 0L
-
-    val hours = digits[0] * 10 + digits[1]
-    val minutes = digits[2] * 10 + digits[3]
-    val seconds = digits[4] * 10 + digits[5]
-
-    val totalSeconds = (hours * 3600) + (minutes * 60) + seconds
-    return totalSeconds * 1000L
 }
 
 fun TimeF.toLocalizedStopwatchHours(context: Context): String? {

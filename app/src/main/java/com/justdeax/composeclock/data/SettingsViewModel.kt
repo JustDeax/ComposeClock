@@ -37,11 +37,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     init {
         viewModelScope.launch {
-            dataStoreManager.apply {
-                if (dataStoreManager.arFirstWeekday.flow.first() == NULL_WEEKDAY) {
-                    dataStoreManager.arFirstWeekday.set(WeekdaysOrder.getSystemFirstDayIndex())
-                }
-            }
+            updateArFirstWeekday()
         }
     }
 
@@ -54,6 +50,15 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun clearSettings() {
         viewModelScope.launch {
             dataStoreManager.clearSettingsDataStore()
+            updateArFirstWeekday()
+        }
+    }
+
+    suspend fun updateArFirstWeekday() {
+        dataStoreManager.apply {
+            if (dataStoreManager.arFirstWeekday.flow.first() == NULL_WEEKDAY) {
+                dataStoreManager.arFirstWeekday.set(WeekdaysOrder.getSystemFirstDayIndex())
+            }
         }
     }
 

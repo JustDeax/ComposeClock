@@ -47,7 +47,6 @@ import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateBlink
 import com.justdeax.composeclock.util.TimeF
-import com.justdeax.composeclock.util.toLocalizedAlarmMinutes
 import kotlinx.coroutines.delay
 import java.time.LocalTime
 import kotlin.time.Duration.Companion.milliseconds
@@ -60,6 +59,7 @@ fun RingingScreen(
     page: Page,
     title: String,
     name: String,
+    timerExpiredTime: Long? = null,
     firstText: String,
     secondText: String,
     firstAction: () -> Unit,
@@ -93,8 +93,9 @@ fun RingingScreen(
             ) {
                 FloatingPage {
                     RingingContent(
-                        name,
                         page,
+                        name,
+                        timerExpiredTime,
                         firstText,
                         secondText,
                         firstAction,
@@ -108,16 +109,17 @@ fun RingingScreen(
 
 @Composable
 fun RingingContent(
-    name: String,
     page: Page,
+    name: String,
+    timerExpiredTime: Long?,
     firstText: String,
     secondText: String,
     firstAction: () -> Unit,
     secondAction: () -> Unit
 ) {
     val context = LocalContext.current
-    val is24Hour = remember { DateFormat.is24HourFormat(context) }
     val scrollState = rememberScrollState()
+    val is24Hour = remember { DateFormat.is24HourFormat(context) }
 
     var timeText by remember { mutableStateOf(AnnotatedString("")) }
 
@@ -131,12 +133,11 @@ fun RingingContent(
                 )
                 delay(5000L.milliseconds)
             }
-        } else {
-            val expiredTime = System.currentTimeMillis()
+        } else if (page == Page.Timer && timerExpiredTime != null) {
             while (true) {
                 val now = System.currentTimeMillis()
                 timeText = AnnotatedString(
-                    TimeF(expiredTime - now).toTimerSeconds()
+                    TimeF(timerExpiredTime - now).toTimerSeconds()
                 )
                 delay(250.milliseconds)
             }
@@ -176,15 +177,15 @@ fun RingingContent(
                 .fillMaxWidth()
                 .padding(bottom = 8.dp)
         ) {
-            val (containerColor, contentColor) = if (page == Page.Alarm) {
-                MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
-            } else {
-                MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
-            }
-            val (firstDrawRes, secondDrawRes) = remember {
-                if (page == Page.Alarm) R.drawable.round_snooze_24 to R.drawable.round_stop_24
-                else R.drawable.round_refresh_24 to R.drawable.round_exposure_plus_1_24
-            }
+            val isAlarm = page == Page.Alarm
+            val containerColor =
+                if (isAlarm) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
+            val contentColor =
+                if (isAlarm) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
+            val firstDrawRes =
+                if (isAlarm) R.drawable.round_snooze_24 else R.drawable.round_refresh_24
+            val secondDrawRes =
+                if (isAlarm) R.drawable.round_stop_24 else R.drawable.round_exposure_plus_1_24
             val buttonModifier = Modifier
                 .weight(1f)
                 .height(100.dp)
@@ -225,7 +226,7 @@ fun RingingContent(
 fun RingingScreenPreview() {
     AppTheme(
         appThemeMode = AppThemeMode.Dark.ordinal,
-        appThemeColor = AppThemeColor.STANDARD_HEX,
+        appThemeColor = AppThemeColor.STANDARD.hex,
         appThemePaletteStyle = AppThemePaletteStyle.TonalSpot.ordinal
     ) {
         Scaffold(
@@ -253,6 +254,7 @@ fun RingingScreenPreview() {
                     RingingContent(
                         name = "Go to finish your preparing, Alarm is ringing",
                         page = Page.Alarm,
+                        timerExpiredTime = null,
                         firstText = "Snooze 10 min",
                         secondText = "Dismiss",
                         firstAction = {},

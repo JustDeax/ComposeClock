@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 import java.util.UUID
 
 enum class TimerAction {
-    START_RESUME, PAUSE, RESET, ADD_MINUTE, SET_TOTAL_TIME
+    START_RESUME, PAUSE, RESET, ADD_MINUTE, SET_TOTAL_TIME, SET_EXPIRED_TIME
 }
 
 enum class SavedTimerState {

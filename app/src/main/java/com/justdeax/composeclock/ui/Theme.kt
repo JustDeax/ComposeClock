@@ -20,7 +20,8 @@ import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.AppThemePaletteStyle
 import com.materialkolor.dynamicColorScheme
 
-val StandardColor = Color(AppThemeColor.STANDARD_HEX)
+val StandardColor = Color(AppThemeColor.STANDARD.hex)
+val DarkColor = Color(0xFF070707)
 
 val Typography = Typography(
     bodyLarge = TextStyle(
@@ -56,9 +57,9 @@ fun AppTheme(
         }
     }
     val colorScheme =
-        remember(appThemeMode, appThemeColor, appThemePaletteStyle, context, isDarkTheme) {
+        remember(context, appThemeMode, appThemeColor, appThemePaletteStyle, isDarkTheme) {
             val scheme =
-                if (appThemeColor == AppThemeColor.DYNAMIC_HEX && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (appThemeColor == AppThemeColor.DYNAMIC.hex && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     if (isDarkTheme) dynamicDarkColorScheme(context)
                     else dynamicLightColorScheme(context)
                 } else {
@@ -71,8 +72,8 @@ fun AppTheme(
 
             if (appThemeMode == AppThemeMode.Amoled.ordinal) {
                 scheme.copy(
-                    background = Color(0xFF070707),
-                    surface = Color(0xFF070707),
+                    background = DarkColor,
+                    surface = DarkColor,
                     surfaceContainer = Color.Black,
                     surfaceContainerLow = Color.Black
                 )

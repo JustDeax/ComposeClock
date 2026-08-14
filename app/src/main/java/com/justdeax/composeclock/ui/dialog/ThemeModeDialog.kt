@@ -6,7 +6,7 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.AppThemeMode
 
 @Composable
-fun ThemeDialog(
+fun ThemeModeDialog(
     isPortrait: Boolean,
     currentIndex: Int,
     onDismiss: () -> Unit,
@@ -21,3 +21,5 @@ fun ThemeDialog(
         onConfirm = { i -> onConfirm(i) }
     )
 }
+
+fun getAppThemeMode(appThemeMode: Int) = AppThemeMode.entries[appThemeMode].titleRes

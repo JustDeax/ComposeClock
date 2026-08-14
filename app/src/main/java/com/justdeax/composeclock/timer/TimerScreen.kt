@@ -1,5 +1,7 @@
 package com.justdeax.composeclock.timer
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
@@ -77,7 +79,7 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.AnimatedMainButton
-import com.justdeax.composeclock.ui.ScreenPreview
+import com.justdeax.composeclock.ui.AppScreenPreview
 import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateBlink
@@ -99,7 +101,7 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
     val totalTime by timer.totalTime.collectAsStateWithLifecycle(0)
 
     val savedTimers by timer.savedTimers.collectAsStateWithLifecycle()
-    val timerChars by timer.textField.timerChars.collectAsStateWithLifecycle()
+    val timerChars by timer.textField.chars.collectAsStateWithLifecycle()
     val charIndex by timer.textField.charIndex.collectAsStateWithLifecycle(TimerViewModel.INITIAL_CHAR_INDEX)
 
     val startResume = remember(timer) {
@@ -118,9 +120,7 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
         { from: Int, to: Int -> timer.moveSavedTimer(from, to) }
     }
     val addSaved = remember(timer) {
-        {
-            timer.addSavedTimer()
-        }
+        { timer.addSavedTimer() }
     }
     val removeSaved = remember(timer) {
         { index: Int -> timer.removeSavedTimer(index) }
@@ -139,9 +139,7 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
     }
     val pomodoroNotAvailableMessage = stringResource(R.string.pomodoro_timer_not_available)
     val changePomodoroMode = remember(pomodoroNotAvailableMessage) {
-        {
-            ToastManager.show(pomodoroNotAvailableMessage)
-        }
+        { ToastManager.show(pomodoroNotAvailableMessage) }
     }
 
     TimerScreenContent(
@@ -198,7 +196,7 @@ fun TimerScreenContent(
         else timerChars.concatToString()
     }
     val isTimerDefined = remember(timerChars, isStarted, isEnded) {
-        timerText != TimerViewModel.DEFAULT_TIMER_CHARS || (isStarted && !isEnded)
+        timerText != TimerViewModel.DEFAULT_CHARS || (isStarted && !isEnded)
     }
     val timerMainContentModifier = Modifier
         .padding(18.dp)
@@ -217,7 +215,7 @@ fun TimerScreenContent(
             onLongClick = {
                 if (isEnded) reset(true)
                 else if (isStarted) reset(false)
-                else textChange(TimerViewModel.DEFAULT_TIMER_CHARS)
+                else textChange(TimerViewModel.DEFAULT_CHARS)
             }
         )
 
@@ -350,10 +348,6 @@ fun TimerMainContent(
     val timerTextTotalTime = remember(totalTime) {
         TimeF(totalTime).toLocalizedTimerWords(context)
     }
-    val spacerPositionAnimation by animateFloatAsState(
-        targetValue = charIndex.toFloat(),
-        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
-    )
     val targetProgress = remember(isStarted, isPortrait, elapsedTime, totalTime) {
         if (isStarted && isPortrait && totalTime > 0) {
             (elapsedTime.toFloat() / totalTime).coerceIn(0f, 1f)
@@ -375,8 +369,12 @@ fun TimerMainContent(
             easing = FastOutSlowInEasing
         )
     )
+    val spacerPositionAnimation by animateFloatAsState(
+        targetValue = charIndex.toFloat(),
+        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+    )
 
-    val monospaceStyle = remember {
+    val textStyle = remember {
         TextStyle(
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
@@ -391,7 +389,7 @@ fun TimerMainContent(
             Text(
                 text = timerTextTotalTime,
                 fontSize = 36.sp,
-                style = monospaceStyle,
+                style = textStyle,
                 color = MaterialTheme.colorScheme.outline,
                 modifier = Modifier
                     .padding(top = 8.dp)
@@ -423,14 +421,15 @@ fun TimerMainContent(
             )
         }
 
-        Column(Modifier.animateBlink(isStarted && !isRunning)) {
+        Column {
             Text(
                 text = timerText,
+                modifier = Modifier.animateBlink(isStarted && !isRunning),
                 color =
                     if (isEnded) MaterialTheme.colorScheme.onSecondaryContainer
                     else MaterialTheme.colorScheme.onSurface,
                 fontSize = calculatedFontSize,
-                style = monospaceStyle,
+                style = textStyle,
                 maxLines = 1,
                 softWrap = false
             )
@@ -470,6 +469,22 @@ fun TimerControlPad(
         .height(100.dp)
         .padding(8.dp)
 
+    val additionalButtonAlphaAnimation by animateFloatAsState(
+        targetValue = if (isStarted) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = 500,
+            easing = FastOutSlowInEasing
+        ),
+    )
+
+    val functionButtonAlphaAnimation by animateFloatAsState(
+        targetValue = if (isStarted) 0f else 1f,
+        animationSpec = tween(
+            durationMillis = 500,
+            easing = FastOutSlowInEasing
+        ),
+    )
+
     val playButtonAlphaAnimation by animateFloatAsState(
         targetValue = if (isEnded) 0f else 1f,
         animationSpec = tween(
@@ -483,7 +498,7 @@ fun TimerControlPad(
             onClick = {
                 if (isRunning) reset(false) else reset(true)
             },
-            modifier = buttonModifier,
+            modifier = buttonModifier.graphicsLayer { alpha = additionalButtonAlphaAnimation },
         ) {
             Icon(
                 painter = painterResource(
@@ -499,8 +514,8 @@ fun TimerControlPad(
     } else {
         TextButton(
             onClick = changePomodoroMode,
-            modifier = buttonModifier,
-            shape = RoundedCornerShape(18.dp)
+            modifier = buttonModifier.graphicsLayer { alpha = functionButtonAlphaAnimation },
+            shape = RoundedCornerShape(18)
         ) {
             Icon(
                 painter = painterResource(R.drawable.tomato_svgrepo_com_3_36),
@@ -513,7 +528,7 @@ fun TimerControlPad(
         onClick = if (isRunning && isStarted) pause else startResume,
         modifier = modifier
             .padding(8.dp)
-            .graphicsLayer(alpha = playButtonAlphaAnimation),
+            .graphicsLayer { alpha = playButtonAlphaAnimation },
         iconState = isRunning,
         cornerState = isStarted && isRunning,
         enabledState = isTimerDefined,
@@ -522,7 +537,7 @@ fun TimerControlPad(
     if (isStarted) {
         AnimatedButton(
             onClick = { addMinute() },
-            modifier = buttonModifier
+            modifier = buttonModifier.graphicsLayer { alpha = additionalButtonAlphaAnimation }
         ) {
             Icon(
                 painter = painterResource(R.drawable.round_exposure_plus_1_24),
@@ -532,8 +547,8 @@ fun TimerControlPad(
     } else {
         TextButton(
             onClick = showSavedTimerSheet,
-            modifier = buttonModifier,
-            shape = RoundedCornerShape(18.dp)
+            modifier = buttonModifier.graphicsLayer { alpha = functionButtonAlphaAnimation },
+            shape = RoundedCornerShape(18)
         ) {
             Icon(
                 painter = painterResource(R.drawable.round_bookmark_36),
@@ -596,11 +611,10 @@ fun NumberPad(
         ),
     )
 
-    val columnModifier =
+    Column(
         if (isPortrait) Modifier.height(sizeAnimation.dp)
         else Modifier.width(sizeAnimation.dp)
-
-    Column(columnModifier) {
+    ) {
         if (sizeAnimation > 0) {
             val buttonModifier = Modifier
                 .width(buttonWidth.dp)
@@ -665,8 +679,8 @@ fun NumberPad(
             Row {
                 NumberIconItem(
                     modifier = smallButtonModifier,
-                    idResource = R.drawable.round_backspace_24,
-                    descriptionResource = R.string.backspace
+                    idRes = R.drawable.round_backspace_24,
+                    descriptionRes = R.string.backspace
                 ) { textBackspace() }
                 NumberTextItem(
                     modifier = smallButtonModifier,
@@ -675,8 +689,8 @@ fun NumberPad(
                 ) { textAppend('0') }
                 NumberIconItem(
                     modifier = smallButtonModifier,
-                    idResource = R.drawable.round_double_arrow_24,
-                    descriptionResource = R.string.next_field
+                    idRes = R.drawable.round_double_arrow_24,
+                    descriptionRes = R.string.next_field
                 ) { textNextField() }
             }
         }
@@ -704,8 +718,8 @@ fun NumberTextItem(
 @Composable
 fun NumberIconItem(
     modifier: Modifier,
-    idResource: Int,
-    descriptionResource: Int,
+    @DrawableRes idRes: Int,
+    @StringRes descriptionRes: Int,
     onClick: () -> Unit
 ) {
     AnimatedButton(
@@ -713,8 +727,8 @@ fun NumberIconItem(
         onClick = onClick
     ) {
         Icon(
-            painter = painterResource(idResource),
-            contentDescription = stringResource(descriptionResource)
+            painter = painterResource(idRes),
+            contentDescription = stringResource(descriptionRes)
         )
     }
 }
@@ -931,9 +945,7 @@ fun SavedTimerItem(
                 .aspectRatio(1f),
             color = MaterialTheme.colorScheme.primary,
             strokeWidth = 6.dp,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-            strokeCap = StrokeCap.Round,
-            gapSize = 12.dp
+            trackColor = MaterialTheme.colorScheme.surfaceVariant
         )
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -961,8 +973,8 @@ fun SavedTimerItem(
     showSystemUi = true
 )
 @Composable
-fun TimerScreenPreview() {
-    ScreenPreview(
+fun TimerAppScreenPreview() {
+    AppScreenPreview(
         isPortrait = true,
         title = stringResource(R.string.timer),
         page = Page.Alarm

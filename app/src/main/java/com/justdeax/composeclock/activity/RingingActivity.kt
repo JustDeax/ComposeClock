@@ -31,6 +31,17 @@ class RingingActivity : ComponentActivity() {
         }
     }
 
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        return when (keyCode) {
+            KeyEvent.KEYCODE_VOLUME_UP,
+            KeyEvent.KEYCODE_VOLUME_DOWN -> {
+                false //false if volume button action
+            }
+
+            else -> super.onKeyDown(keyCode, event)
+        }
+    }
+
     private fun setupRingingScreen(appThemeData: AppThemeData) {
         turnScreenOn()
         enableEdgeToEdge()
@@ -72,6 +83,7 @@ class RingingActivity : ComponentActivity() {
                     R.string.tm_notification_expired,
                     TimeF(totalTime).toLocalizedTimerWords(this)
                 )
+                val expiredTime = intent.getLongExtra(TimerAction.SET_EXPIRED_TIME.name, 0)
 
                 setContent {
                     RingingScreen(
@@ -81,6 +93,7 @@ class RingingActivity : ComponentActivity() {
                         page = Page.Timer,
                         title = getString(R.string.timer_expired),
                         name = timerName,
+                        timerExpiredTime = expiredTime,
                         firstText = getString(R.string.reset),
                         secondText = getString(R.string.add_minute),
                         firstAction = {
@@ -100,17 +113,6 @@ class RingingActivity : ComponentActivity() {
                     )
                 }
             }
-        }
-    }
-
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        return when (keyCode) {
-            KeyEvent.KEYCODE_VOLUME_UP,
-            KeyEvent.KEYCODE_VOLUME_DOWN -> {
-                false //false if volume button action
-            }
-
-            else -> super.onKeyDown(keyCode, event)
         }
     }
 

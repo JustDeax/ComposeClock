@@ -13,7 +13,7 @@ import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
 import com.justdeax.composeclock.data.AppJson
 import com.justdeax.composeclock.data.EMPTY_LIST
-import com.justdeax.composeclock.data.defaultStateIn
+import com.justdeax.composeclock.data.standardStateIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,19 +41,19 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
 
     val isStarted = _serviceInstance.flatMapLatest { service ->
         service?.isStarted ?: flowOf(false)
-    }.defaultStateIn(viewModelScope, false)
+    }.standardStateIn(viewModelScope, false)
 
     val isRunning = _serviceInstance.flatMapLatest { service ->
         service?.isRunning ?: flowOf(false)
-    }.defaultStateIn(viewModelScope, false)
+    }.standardStateIn(viewModelScope, false)
 
     val elapsedTime = _serviceInstance.flatMapLatest { service ->
         service?.elapsedTime ?: flowOf(0L)
-    }.defaultStateIn(viewModelScope, 0L)
+    }.standardStateIn(viewModelScope, 0L)
 
     val laps = _serviceInstance.flatMapLatest { service ->
         service?.laps ?: flowOf(emptyList())
-    }.defaultStateIn(viewModelScope, emptyList())
+    }.standardStateIn(viewModelScope, emptyList())
 
     private val dataStoreManager = (application as App).dataStoreManager
 
@@ -115,22 +115,19 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
                             ?: swIsRunning.default
                     )
                     val lapsJson = data[swLapsJson.key] ?: swLapsJson.default
-                    val restoredLaps =
-                        if (lapsJson == EMPTY_LIST) {
+                    val laps =
+                        if (lapsJson.isBlank() || lapsJson == EMPTY_LIST) {
                             emptyList()
                         } else withContext(Dispatchers.IO) {
                             try {
                                 AppJson.decodeFromString<List<Lap>>(lapsJson)
                             } catch (_: Exception) {
-                                null
+                                dataStoreManager.swLapsJson.reset()
+                                emptyList()
                             }
                         }
 
-                    if (restoredLaps == null) {
-                        dataStoreManager.swLapsJson.reset()
-                    }
-
-                    _serviceInstance.value?.restoreStopwatchState(stopwatchState, restoredLaps ?: emptyList())
+                    _serviceInstance.value?.restoreStopwatchState(stopwatchState, laps)
                 }
             }
         }
@@ -141,13 +138,14 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
 
         viewModelScope.launch {
             val notificationMode = dataStoreManager.swNotificationMode.flow.first()
+            _serviceInstance.value?.updateNotificationMode(notificationMode)
+
             if (!isStarted.value && notificationMode) {
                 val intent = Intent(application, StopwatchService::class.java).apply {
                     action = StopwatchAction.START_RESUME.name
                 }
                 ContextCompat.startForegroundService(application, intent)
             }
-            _serviceInstance.value?.updateNotificationMode(notificationMode)
             _serviceInstance.value?.startResume()
             saveStopwatchState()
         }

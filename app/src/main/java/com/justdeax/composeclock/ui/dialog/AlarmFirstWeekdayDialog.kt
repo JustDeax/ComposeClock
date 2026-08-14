@@ -21,3 +21,13 @@ fun AlarmFirstWeekdayDialog(
         onConfirm = { i -> onConfirm(i) }
     )
 }
+
+fun getArFirstWeekday(arFirstWeekday: Int): Int {
+    val entries = Weekday.entries
+
+    return if (arFirstWeekday in entries.indices) {
+        entries[arFirstWeekday].titleRes
+    } else {
+        R.string.unknown
+    }
+}

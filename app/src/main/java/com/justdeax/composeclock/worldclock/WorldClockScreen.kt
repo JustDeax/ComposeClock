@@ -19,8 +19,8 @@ import androidx.compose.ui.unit.dp
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.ScreenSaverActivity
 import com.justdeax.composeclock.data.Page
+import com.justdeax.composeclock.ui.AppScreenPreview
 import com.justdeax.composeclock.ui.FloatingStandardDoubleActionButton
-import com.justdeax.composeclock.ui.ScreenPreview
 import com.justdeax.composeclock.ui.ToastManager
 
 @Composable
@@ -75,8 +75,8 @@ fun WorldClockScreenContent() {
     showSystemUi = true
 )
 @Composable
-fun WorldClockScreenPreview() {
-    ScreenPreview(
+fun WorldClockAppScreenPreview() {
+    AppScreenPreview(
         isPortrait = true,
         title = stringResource(R.string.world_clock),
         page = Page.WorldClock

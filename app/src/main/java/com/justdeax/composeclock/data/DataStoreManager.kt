@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settingsDataStore")
-
 val Context.userDataStore: DataStore<Preferences> by preferencesDataStore(name = "userDataStore")
 
 class DataStoreManager(context: Context) {
@@ -34,18 +33,19 @@ class DataStoreManager(context: Context) {
     val settingsPreferences: Flow<Preferences> = settingsDataStore.data
     val userPreferences: Flow<Preferences> = userDataStore.data
 
-    val appThemeMode = preference(intPreferencesKey("TM"), AppThemeMode.System.ordinal)
-    val appThemeColor = preference(intPreferencesKey("ATC"), AppThemeColor.STANDARD_HEX)
-    val appThemePaletteStyle = preference(intPreferencesKey("ATPS"), PaletteStyle.TonalSpot.ordinal)
-    val appStartPage = preference(intPreferencesKey("FP"), DEFAULT_PAGE.ordinal)
-    val appScreenAlwaysOn = preference(booleanPreferencesKey("SAO"), false)
+    val appThemeMode = preference(intPreferencesKey("A_TM"), AppThemeMode.System.ordinal)
+    val appThemeColor = preference(intPreferencesKey("A_TC"), AppThemeColor.STANDARD.hex)
+    val appThemePaletteStyle =
+        preference(intPreferencesKey("AT_PS"), PaletteStyle.TonalSpot.ordinal)
+    val appStartPage = preference(intPreferencesKey("A_SP"), DEFAULT_PAGE.ordinal)
+    val appScreenAlwaysOn = preference(booleanPreferencesKey("A_SAO"), false)
 
     //Alarm (ar)
     val arGraduallyIncreaseVolume = preference(booleanPreferencesKey("AR_GIV"), false)
     val arSnoozeLength = preference(intPreferencesKey("AR_SL"), 10)
     val arVolumeButtonAction =
         preference(intPreferencesKey("AR_VBA"), AlarmVolumeButtonAction.CONTROL_VOLUME.ordinal)
-    val arFirstWeekday = userPreference(intPreferencesKey("AR_FW"), NULL_WEEKDAY)
+    val arFirstWeekday = preference(intPreferencesKey("AR_FW"), NULL_WEEKDAY)
     val arPreviousSoundUri = preference(stringPreferencesKey("AR_PSU"), SoundUtil.ALARM_IS_RINGING)
     val arPreviousVibrate = preference(booleanPreferencesKey("AR_PV"), false)
     val arAlarmsJson = userPreference(stringPreferencesKey("AR_AJ"), EMPTY_LIST)
@@ -64,9 +64,8 @@ class DataStoreManager(context: Context) {
 
     //Stopwatch (sw)
     val swNotificationMode = preference(booleanPreferencesKey("SW_NM"), true)
-    val swTapTimeAction = preference(
-        intPreferencesKey("SW_TTA"), StopwatchTapAction.RESUME_PAUSE.ordinal
-    )
+    val swTapTimeAction =
+        preference(intPreferencesKey("SW_TTA"), StopwatchTapAction.RESUME_PAUSE.ordinal)
     val swElapsedTimeBeforePause = userPreference(longPreferencesKey("SW_ETP"), 0L)
     val swStartTimeStamp = userPreference(longPreferencesKey("SW_STT"), 0L)
     val swIsRunning = userPreference(booleanPreferencesKey("SW_IR"), false)
@@ -90,7 +89,7 @@ class DataStoreManager(context: Context) {
     }
 }
 
-fun <T> Flow<T>.defaultStateIn(scope: CoroutineScope, default: T): StateFlow<T> =
+fun <T> Flow<T>.standardStateIn(scope: CoroutineScope, default: T): StateFlow<T> =
     this.stateIn(scope, SharingStarted.WhileSubscribed(5000), default)
 
 inline fun <reified T> PreferenceItem<String>.flowOnIO(default: T) = this.flow

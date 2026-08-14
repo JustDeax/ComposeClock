@@ -5,53 +5,53 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class TimerTextField(
     private val defaultChars: String = "00:00:00",
-    private val initialIndex: Int = 3
+    private val initialCharIndex: Int = 3
 ) {
-    private val _timerChars = MutableStateFlow(defaultChars.toCharArray())
-    val timerChars = _timerChars.asStateFlow()
+    private val _chars = MutableStateFlow(defaultChars.toCharArray())
+    val chars = _chars.asStateFlow()
 
-    private val _charIndex = MutableStateFlow(initialIndex)
+    private val _charIndex = MutableStateFlow(initialCharIndex)
     val charIndex = _charIndex.asStateFlow()
 
-    val currentCharsString get() = _timerChars.value.concatToString()
+    val currentCharsString get() = _chars.value.concatToString()
 
     fun append(char: Char) {
-        val text = _timerChars.value.copyOf()
+        val text = _chars.value.copyOf()
         var index = _charIndex.value
 
         text[index] = char
         index = getNextIndex(index, text)
 
-        _timerChars.value = text
+        _chars.value = text
         _charIndex.value = index
     }
 
     fun backspace() {
-        val text = _timerChars.value.copyOf()
+        val text = _chars.value.copyOf()
         var index = _charIndex.value
 
         index = getPreviousIndex(index, text)
         text[index] = '0'
 
-        _timerChars.value = text
+        _chars.value = text
         _charIndex.value = index
     }
 
     fun nextField() {
-        val text = _timerChars.value.copyOf()
+        val text = _chars.value.copyOf()
         val index = getNextIndex(_charIndex.value, text)
 
-        _timerChars.value = text
+        _chars.value = text
         _charIndex.value = index
     }
 
     fun change(chars: String) {
-        _timerChars.value = chars.toCharArray()
+        _chars.value = chars.toCharArray()
     }
 
     fun reset() {
-        _timerChars.value = defaultChars.toCharArray()
-        _charIndex.value = initialIndex
+        _chars.value = defaultChars.toCharArray()
+        _charIndex.value = initialCharIndex
     }
 
     private fun getNextIndex(currentIndex: Int, text: CharArray): Int {

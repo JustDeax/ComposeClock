@@ -42,6 +42,7 @@ class TimerService : Service() {
     }
 
     private val binder = LocalBinder()
+
     override fun onBind(intent: Intent?): IBinder = binder
 
     private lateinit var notificationManager: NotificationManager
@@ -54,11 +55,10 @@ class TimerService : Service() {
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var job: Job? = null
-
+    private var ringingJob: Job? = null
     private var onPauseTime = 0L
     private var startTimeStamp = 0L
     private var previousSecond = 0L
-    private var ringingJob: Job? = null
 
     private val _isStarted = MutableStateFlow(false)
     val isStarted = _isStarted.asStateFlow()
@@ -110,7 +110,8 @@ class TimerService : Service() {
                 it.action = Page.Timer.name
                 if (cls == RingingActivity::class.java) {
                     it.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    it.putExtra(TimerAction.SET_TOTAL_TIME.name, _totalTime.value - 999L)
+                    it.putExtra(TimerAction.SET_TOTAL_TIME.name, _totalTime.value)
+                    it.putExtra(TimerAction.SET_EXPIRED_TIME.name, System.currentTimeMillis())
                 }
             },
             FLAGS
@@ -137,15 +138,15 @@ class TimerService : Service() {
         }
         notificationManager.createNotificationChannel(notificationChannel)
 
-        val notificationEndedChannel = NotificationChannel(
-            NOTIF_FINISH_CHANNEL_ID,
+        val expiredNotificationChannel = NotificationChannel(
+            EXPIRED_NOTIF_CHANNEL_ID,
             getString(R.string.tm_finish_channel),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
             setSound(null, null)
             enableVibration(false)
         }
-        notificationManager.createNotificationChannel(notificationEndedChannel)
+        notificationManager.createNotificationChannel(expiredNotificationChannel)
 
         appIntent = createPendingIntentActivity(MainActivity::class.java)
         startResumeIntent =
@@ -160,7 +161,7 @@ class TimerService : Service() {
 
     private fun getNotification(timeText: String): Notification {
         val builder = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentIntent(appIntent)
             .setAutoCancel(false)
             .setOngoing(true)
@@ -188,11 +189,11 @@ class TimerService : Service() {
         return builder.build()
     }
 
-    private fun getEndedNotification(timeText: String): Notification {
+    private fun getExpiredNotification(timeText: String): Notification {
         val fullScreenIntent = createPendingIntentActivity(RingingActivity::class.java)
 
         @SuppressLint("FullScreenIntentPolicy")
-        val builder = NotificationCompat.Builder(this, NOTIF_FINISH_CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, EXPIRED_NOTIF_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(
                 getString(
@@ -216,7 +217,7 @@ class TimerService : Service() {
     private fun updateNotification(timeText: String) {
         notificationManager.notify(
             NOTIF_ID,
-            if (_isEnded.value) getEndedNotification(timeText)
+            if (_isEnded.value) getExpiredNotification(timeText)
             else getNotification(timeText)
         )
     }
@@ -275,10 +276,10 @@ class TimerService : Service() {
         }
     }
 
-    fun startResume(setTotalTime: Long = 0L) {
+    fun startResume(totalTime: Long = 0L) {
         if (_isRunning.value) return
 
-        if (setTotalTime != 0L) _totalTime.value = setTotalTime
+        if (totalTime != 0L) _totalTime.value = totalTime
 
         if (!_isStarted.value) onPauseTime = _totalTime.value
 
@@ -352,7 +353,7 @@ class TimerService : Service() {
     companion object {
         private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         private const val NOTIF_CHANNEL_ID = ServiceId.TIMER_NOTIF_CHANNEL_ID
-        private const val NOTIF_FINISH_CHANNEL_ID = ServiceId.TIMER_FINISH_CHANNEL_ID
+        private const val EXPIRED_NOTIF_CHANNEL_ID = ServiceId.TIMER_EXPIRED_CHANNEL_ID
         private const val NOTIF_ID = ServiceId.TIMER_NOTIF_ID
         private const val REQUEST_CODE = ServiceId.TIMER_REQUEST_CODE
     }

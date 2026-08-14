@@ -131,17 +131,3 @@ fun SheetSettingsRow(
         }
     )
 }
-
-@Composable
-fun SettingsTitle(text: String) {
-    Text(
-        text = text,
-        modifier = Modifier.padding(
-            start = 8.dp,
-            top = 16.dp,
-            end = 8.dp,
-            bottom = 8.dp
-        ),
-        style = MaterialTheme.typography.headlineMedium
-    )
-}

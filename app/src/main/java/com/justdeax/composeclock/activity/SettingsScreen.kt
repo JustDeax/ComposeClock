@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -37,7 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -50,11 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.BuildConfig
 import com.justdeax.composeclock.R
-import com.justdeax.composeclock.alarm.Weekday
 import com.justdeax.composeclock.data.AppThemeColor
 import com.justdeax.composeclock.data.AppThemeMode
-import com.justdeax.composeclock.data.AppThemePaletteStyle
-import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.data.SettingsViewModel
 import com.justdeax.composeclock.ui.AppTheme
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
@@ -63,27 +59,31 @@ import com.justdeax.composeclock.ui.FloatingDropdownMenuItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.ScreenSettingsRow
-import com.justdeax.composeclock.ui.SettingsTitle
-import com.justdeax.composeclock.ui.StopwatchTapActionIcon
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.dialog.AlarmFirstWeekdayDialog
 import com.justdeax.composeclock.ui.dialog.AlarmSnoozeLengthDialog
 import com.justdeax.composeclock.ui.dialog.AlarmVolumeButtonActionDialog
-import com.justdeax.composeclock.ui.dialog.ColorPickerDialog
+import com.justdeax.composeclock.ui.dialog.AppStartPageDialog
 import com.justdeax.composeclock.ui.dialog.ColorSurface
 import com.justdeax.composeclock.ui.dialog.FloatingDialog
-import com.justdeax.composeclock.ui.dialog.PaletteStyleDialog
-import com.justdeax.composeclock.ui.dialog.StartPageDialog
+import com.justdeax.composeclock.ui.dialog.StopwatchTapActionIcon
 import com.justdeax.composeclock.ui.dialog.StopwatchTapTimeActionDialog
-import com.justdeax.composeclock.ui.dialog.ThemeDialog
+import com.justdeax.composeclock.ui.dialog.ThemeColorPickerDialog
+import com.justdeax.composeclock.ui.dialog.ThemeModeDialog
+import com.justdeax.composeclock.ui.dialog.ThemePaletteStyleDialog
 import com.justdeax.composeclock.ui.dialog.TimerSoundPickerDialog
-import com.justdeax.composeclock.util.SoundUtil
+import com.justdeax.composeclock.ui.dialog.appThemeColorColor
+import com.justdeax.composeclock.ui.dialog.getAppStartPage
+import com.justdeax.composeclock.ui.dialog.getAppThemeMode
+import com.justdeax.composeclock.ui.dialog.getAppThemePaletteStyle
+import com.justdeax.composeclock.ui.dialog.getArFirstWeekday
+import com.justdeax.composeclock.ui.dialog.getTmSound
 import com.materialkolor.PaletteStyle
 
 @Composable
 fun SettingsScreen(
-    activity: SettingsActivity,
-    settings: SettingsViewModel
+    settings: SettingsViewModel,
+    onExit: () -> Unit
 ) {
     val scrollState = rememberScrollState()
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
@@ -99,32 +99,9 @@ fun SettingsScreen(
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             topBar = {
-                @OptIn(ExperimentalMaterial3Api::class)
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = stringResource(R.string.settings),
-                            style = Typography.headlineMedium
-                        )
-                    },
-                    actions = {
-                        SettingsDropdownMenu(isPortrait, settings)
-                    },
-                    navigationIcon = {
-                        FilledIconButton(
-                            onClick = activity::finish,
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            )
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.round_arrow_back_24),
-                                contentDescription = null
-                            )
-                        }
-                    }
-                )
+                SettingsTopAppBar(onExit = onExit) {
+                    SettingsDropdownMenu(isPortrait, settings)
+                }
             }
         ) { innerPadding ->
             Box(
@@ -158,13 +135,10 @@ fun SettingsScreenContent(
     var showAppThemeColorDialog by remember { mutableStateOf(false) }
     var showAppThemePaletteStyleDialog by remember { mutableStateOf(false) }
     var showAppStartPageDialog by remember { mutableStateOf(false) }
-
     var showArSnoozeLengthDialog by remember { mutableStateOf(false) }
     var showArVolumeButtonActionDialog by remember { mutableStateOf(false) }
     var showArStartWeekdayDialog by remember { mutableStateOf(false) }
-
     var showTmSoundPickerDialog by remember { mutableStateOf(false) }
-
     var showSwTapTimeActionDialog by remember { mutableStateOf(false) }
 
     val appThemeMode by settings.appThemeMode
@@ -177,7 +151,6 @@ fun SettingsScreenContent(
         .flow.collectAsStateWithLifecycle(0)
     val appScreenAlwaysOn by settings.appScreenAlwaysOn
         .flow.collectAsStateWithLifecycle(false)
-
     val arGraduallyIncreaseVolume by settings.arGraduallyIncreaseVolume
         .flow.collectAsStateWithLifecycle(false)
     val arSnoozeLength by settings.arSnoozeLength
@@ -186,14 +159,12 @@ fun SettingsScreenContent(
         .flow.collectAsStateWithLifecycle(0)
     val arFirstWeekday by settings.arFirstWeekday
         .flow.collectAsStateWithLifecycle(0)
-
     val tmSoundUri by settings.tmSoundUri
         .flow.collectAsStateWithLifecycle("")
     val tmGraduallyIncreaseVolume by settings.tmGraduallyIncreaseVolume
         .flow.collectAsStateWithLifecycle(false)
     val tmVibrate by settings.tmVibrate
         .flow.collectAsStateWithLifecycle(false)
-
     val swNotificationMode by settings.swNotificationMode
         .flow.collectAsStateWithLifecycle(false)
     val swTapTimeAction by settings.swTapTimeAction
@@ -208,18 +179,18 @@ fun SettingsScreenContent(
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         val context = LocalContext.current
 
-        val appLanguageAction = {
-            val intent =
+        val appLanguageOnClick = {
+            context.startActivity(
                 Intent(Settings.ACTION_APP_LOCALE_SETTINGS).apply {
                     data = Uri.fromParts("package", context.packageName, null)
                 }
-            context.startActivity(intent)
+            )
         }
         ScreenSettingsRow(
             text = stringResource(R.string.language),
-            onClick = appLanguageAction
+            onClick = appLanguageOnClick
         ) {
-            ElevatedButton(onClick = appLanguageAction) {
+            ElevatedButton(onClick = appLanguageOnClick) {
                 Text(
                     text = stringResource(R.string.choose),
                     style = MaterialTheme.typography.titleMedium
@@ -228,113 +199,106 @@ fun SettingsScreenContent(
         }
     }
 
-    val appThemeAction = {
+    val appThemeOnClick = {
         showAppThemeModeDialog = true
     }
     ScreenSettingsRow(
         text = stringResource(R.string.theme),
-        onClick = appThemeAction
+        onClick = appThemeOnClick
     ) {
-        ElevatedButton(onClick = appThemeAction) {
+        ElevatedButton(onClick = appThemeOnClick) {
             Text(
-                text = stringResource(AppThemeMode.entries[appThemeMode].titleRes),
+                text = stringResource(getAppThemeMode(appThemeMode)),
                 style = MaterialTheme.typography.titleMedium
             )
         }
     }
 
-    val appColorAction = {
+    val appColorOnClick = {
         showAppThemeColorDialog = true
     }
     ScreenSettingsRow(
         text = stringResource(R.string.app_color),
-        onClick = appColorAction
+        onClick = appColorOnClick
     ) {
         ColorSurface(
-            onClick = appColorAction,
+            onClick = appColorOnClick,
             modifier = Modifier.size(40.dp),
-            color =
-                if (appThemeColor == AppThemeColor.DYNAMIC_HEX) MaterialTheme.colorScheme.primary
-                else Color(appThemeColor),
+            color = appThemeColorColor(appThemeColor),
             isBorder = true
         )
     }
 
-    val appPaletteStyleAction = {
-        if (appThemeColor != AppThemeColor.DYNAMIC_HEX)
+    val appPaletteStyleOnClick = {
+        if (appThemeColor != AppThemeColor.DYNAMIC.hex)
             showAppThemePaletteStyleDialog = true
     }
     ScreenSettingsRow(
         text = stringResource(R.string.app_palette_style),
-        onClick = appPaletteStyleAction
+        onClick = appPaletteStyleOnClick
     ) {
         ElevatedButton(
-            onClick = appPaletteStyleAction,
-            enabled = appThemeColor != AppThemeColor.DYNAMIC_HEX
+            onClick = appPaletteStyleOnClick,
+            enabled = appThemeColor != AppThemeColor.DYNAMIC.hex
         ) {
             Text(
-                text = stringResource(
-                    AppThemePaletteStyle.entries[appThemePaletteStyle].titleRes
-                ),
+                text = stringResource(getAppThemePaletteStyle(appThemePaletteStyle)),
                 style = MaterialTheme.typography.titleMedium
             )
         }
     }
 
-    val appStartPageAction = {
+    val appStartPageOnClick = {
         showAppStartPageDialog = true
     }
     ScreenSettingsRow(
         text = stringResource(R.string.start_page),
-        onClick = appStartPageAction
+        onClick = appStartPageOnClick
     ) {
-        ElevatedButton(onClick = appStartPageAction) {
+        ElevatedButton(onClick = appStartPageOnClick) {
             Text(
-                text = stringResource(Page.entries[appStartPage].titleRes),
+                text = stringResource(getAppStartPage(appStartPage)),
                 style = MaterialTheme.typography.titleMedium
             )
         }
     }
 
-    val appScreenAlwaysOnAction = {
+    val appScreenAlwaysOnOnClick = {
         settings.set(settings.appScreenAlwaysOn, !appScreenAlwaysOn)
     }
     ScreenSettingsRow(
         text = stringResource(R.string.screen_always_on),
-        onClick = appScreenAlwaysOnAction
+        onClick = appScreenAlwaysOnOnClick
     ) {
         Switch(
             checked = appScreenAlwaysOn,
-            onCheckedChange = { _ -> appScreenAlwaysOnAction() }
+            onCheckedChange = { _ -> appScreenAlwaysOnOnClick() }
         )
     }
 
     SettingsTitle(stringResource(R.string.alarm))
 
-    val arGraduallyIncreaseVolumeAction = {
-        settings.set(
-            settings.arGraduallyIncreaseVolume,
-            !arGraduallyIncreaseVolume
-        )
+    val arGraduallyIncreaseVolumeOnClick = {
+        settings.set(settings.arGraduallyIncreaseVolume, !arGraduallyIncreaseVolume)
     }
     ScreenSettingsRow(
         text = stringResource(R.string.gradually_increase_volume),
-        onClick = arGraduallyIncreaseVolumeAction
+        onClick = arGraduallyIncreaseVolumeOnClick
     ) {
         Switch(
             checked = arGraduallyIncreaseVolume,
-            onCheckedChange = { _ -> arGraduallyIncreaseVolumeAction() }
+            onCheckedChange = { _ -> arGraduallyIncreaseVolumeOnClick() }
         )
     }
 
-    val arSnoozeLengthAction = {
+    val arSnoozeLengthOnClick = {
         showArSnoozeLengthDialog = true
     }
     ScreenSettingsRow(
         text = stringResource(R.string.snooze_length),
-        onClick = arSnoozeLengthAction
+        onClick = arSnoozeLengthOnClick
     ) {
-        ElevatedButton(onClick = arSnoozeLengthAction) {
+        ElevatedButton(onClick = arSnoozeLengthOnClick) {
             Text(
                 text = arSnoozeLength.toString(),
                 style = MaterialTheme.typography.titleMedium
@@ -342,14 +306,14 @@ fun SettingsScreenContent(
         }
     }
 
-//    val arVolumeButtonActionAction = {
+//    val arVolumeButtonActionOnClick = {
 //        showArVolumeButtonActionDialog = true
 //    }
 //    ScreenSettingsRow(
 //        text = stringResource(R.string.volume_button_action),
-//        onClick = arVolumeButtonActionAction
+//        onClick = arVolumeButtonActionOnClick
 //    ) {
-//        ElevatedButton(onClick = arVolumeButtonActionAction) {
+//        ElevatedButton(onClick = arVolumeButtonActionOnClick) {
 //            Text(
 //                text = stringResource(AlarmVolumeButtonAction.entries[arVolumeButtonAction].titleRes),
 //                style = MaterialTheme.typography.titleMedium
@@ -357,16 +321,16 @@ fun SettingsScreenContent(
 //        }
 //    }
 
-    val arStartWeekdayAction = {
+    val arStartWeekdayOnClick = {
         showArStartWeekdayDialog = true
     }
     ScreenSettingsRow(
         text = stringResource(R.string.first_weekday),
-        onClick = arStartWeekdayAction
+        onClick = arStartWeekdayOnClick
     ) {
-        ElevatedButton(onClick = arStartWeekdayAction) {
+        ElevatedButton(onClick = arStartWeekdayOnClick) {
             Text(
-                text = stringResource(Weekday.entries[arFirstWeekday].titleRes),
+                text = stringResource(getArFirstWeekday(arFirstWeekday)),
                 style = MaterialTheme.typography.titleMedium
             )
         }
@@ -374,79 +338,71 @@ fun SettingsScreenContent(
 
     SettingsTitle(stringResource(R.string.timer))
 
-    val tmSoundAction = {
+    val tmSoundOnClick = {
         showTmSoundPickerDialog = true
     }
     ScreenSettingsRow(
         text = stringResource(R.string.sound),
-        onClick = tmSoundAction
+        onClick = tmSoundOnClick
     ) {
-        ElevatedButton(onClick = tmSoundAction) {
+        val context = LocalContext.current
+        ElevatedButton(onClick = tmSoundOnClick) {
             Text(
-                text = SoundUtil.getSoundName(LocalContext.current, tmSoundUri),
+                text = getTmSound(context, tmSoundUri),
                 style = MaterialTheme.typography.titleMedium
             )
         }
     }
 
-    val tmGraduallyIncreaseVolumeAction = {
-        settings.set(
-            settings.tmGraduallyIncreaseVolume,
-            !tmGraduallyIncreaseVolume
-        )
+    val tmGraduallyIncreaseVolumeOnClick = {
+        settings.set(settings.tmGraduallyIncreaseVolume, !tmGraduallyIncreaseVolume)
     }
     ScreenSettingsRow(
         text = stringResource(R.string.gradually_increase_volume),
-        onClick = tmGraduallyIncreaseVolumeAction
+        onClick = tmGraduallyIncreaseVolumeOnClick
     ) {
         Switch(
             checked = tmGraduallyIncreaseVolume,
-            onCheckedChange = { _ -> tmGraduallyIncreaseVolumeAction() }
+            onCheckedChange = { _ -> tmGraduallyIncreaseVolumeOnClick() }
         )
     }
 
-    val tmVibrateAction = {
-        settings.set(
-            settings.tmVibrate,
-            !tmVibrate
-        )
+    val tmVibrateOnClick = {
+        settings.set(settings.tmVibrate, !tmVibrate)
     }
     ScreenSettingsRow(
         text = stringResource(R.string.vibrate),
-        onClick = tmVibrateAction
+        onClick = tmVibrateOnClick
     ) {
         Switch(
             checked = tmVibrate,
-            onCheckedChange = { _ -> tmVibrateAction() }
+            onCheckedChange = { _ -> tmVibrateOnClick() }
         )
     }
 
     SettingsTitle(stringResource(R.string.stopwatch))
 
-    val swNotificationAction = {
-        settings.set(
-            settings.swNotificationMode,
-            !swNotificationMode
-        )
+    val swNotificationModeOnClick = {
+        settings.set(settings.swNotificationMode, !swNotificationMode)
     }
     ScreenSettingsRow(
         text = stringResource(R.string.notification),
-        onClick = swNotificationAction
+        onClick = swNotificationModeOnClick
     ) {
         Switch(
             checked = swNotificationMode,
-            onCheckedChange = { _ -> swNotificationAction() }
+            onCheckedChange = { _ -> swNotificationModeOnClick() }
         )
     }
 
-    val swTapTimeActionAction = {
+    val swTapTimeActionOnClick = {
         showSwTapTimeActionDialog = true
     }
     ScreenSettingsRow(
         text = stringResource(R.string.tap_time_action),
-        onClick = swTapTimeActionAction
+        onClick = swTapTimeActionOnClick
     ) {
-        ElevatedButton(onClick = swTapTimeActionAction) {
+        ElevatedButton(onClick = swTapTimeActionOnClick) {
             StopwatchTapActionIcon(swTapTimeAction)
         }
     }
@@ -461,7 +417,7 @@ fun SettingsScreenContent(
     )
 
     if (showAppThemeModeDialog) {
-        ThemeDialog(
+        ThemeModeDialog(
             isPortrait = isPortrait,
             currentIndex = appThemeMode,
             onDismiss = { showAppThemeModeDialog = false },
@@ -473,7 +429,7 @@ fun SettingsScreenContent(
     }
 
     if (showAppThemeColorDialog) {
-        ColorPickerDialog(
+        ThemeColorPickerDialog(
             isPortrait = isPortrait,
             currentColor = appThemeColor,
             onDismiss = { showAppThemeColorDialog = false },
@@ -485,7 +441,7 @@ fun SettingsScreenContent(
     }
 
     if (showAppThemePaletteStyleDialog) {
-        PaletteStyleDialog(
+        ThemePaletteStyleDialog(
             isPortrait = isPortrait,
             currentIndex = appThemePaletteStyle,
             onDismiss = { showAppThemePaletteStyleDialog = false },
@@ -497,7 +453,7 @@ fun SettingsScreenContent(
     }
 
     if (showAppStartPageDialog) {
-        StartPageDialog(
+        AppStartPageDialog(
             isPortrait = isPortrait,
             currentIndex = appStartPage,
             onDismiss = { showAppStartPageDialog = false },
@@ -655,6 +611,37 @@ fun TextActionButton(text: String, modifier: Modifier, onClick: () -> Unit) {
 }
 
 @Composable
+fun SettingsTopAppBar(
+    onExit: () -> Unit,
+    actions: @Composable RowScope.() -> Unit
+) {
+    @OptIn(ExperimentalMaterial3Api::class)
+    TopAppBar(
+        title = {
+            Text(
+                text = stringResource(R.string.settings),
+                style = Typography.headlineMedium
+            )
+        },
+        actions = actions,
+        navigationIcon = {
+            FilledIconButton(
+                onClick = onExit,
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.round_arrow_back_24),
+                    contentDescription = null
+                )
+            }
+        }
+    )
+}
+
+@Composable
 fun SettingsDropdownMenu(
     isPortrait: Boolean,
     settings: SettingsViewModel
@@ -672,11 +659,12 @@ fun SettingsDropdownMenu(
     ) {
         FloatingDropdownMenuItem(
             text = stringResource(R.string.reset),
-            drawRes = R.drawable.round_refresh_24
-        ) {
-            showResetSettingsDialog = true
-            showTopAppBarMenu = false
-        }
+            drawRes = R.drawable.round_refresh_24,
+            onClick = {
+                showResetSettingsDialog = true
+                showTopAppBarMenu = false
+            }
+        )
     }
 
     if (showResetSettingsDialog) {
@@ -706,6 +694,20 @@ fun SettingsDropdownMenu(
     }
 }
 
+@Composable
+fun SettingsTitle(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(
+            start = 8.dp,
+            top = 16.dp,
+            end = 8.dp,
+            bottom = 8.dp
+        ),
+        style = MaterialTheme.typography.headlineMedium
+    )
+}
+
 @Preview(
     showSystemUi = true
 )
@@ -713,37 +715,14 @@ fun SettingsDropdownMenu(
 fun SettingsScreenPreview() {
     AppTheme(
         appThemeMode = AppThemeMode.Dark.ordinal,
-        appThemeColor = AppThemeColor.STANDARD_HEX,
+        appThemeColor = AppThemeColor.STANDARD.hex,
         appThemePaletteStyle = PaletteStyle.TonalSpot.ordinal
     ) {
         Scaffold(
             topBar = {
-                @OptIn(ExperimentalMaterial3Api::class)
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = stringResource(R.string.settings),
-                            style = Typography.headlineMedium
-                        )
-                    },
-                    actions = {
-                        ExpandDropdownMenu {}
-                    },
-                    navigationIcon = {
-                        IconButton(
-                            onClick = {},
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            )
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.round_arrow_back_24),
-                                contentDescription = null
-                            )
-                        }
-                    }
-                )
+                SettingsTopAppBar(onExit = {}) {
+                    ExpandDropdownMenu {}
+                }
             },
         ) { innerPadding ->
             Box(

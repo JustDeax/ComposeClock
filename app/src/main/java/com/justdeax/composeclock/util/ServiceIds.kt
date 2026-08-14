@@ -6,7 +6,7 @@ object ServiceId {
     const val ALARM_REQUEST_CODE = 1500
 
     const val TIMER_NOTIF_CHANNEL_ID = "timer_service_channel"
-    const val TIMER_FINISH_CHANNEL_ID = "timer_finish_channel"
+    const val TIMER_EXPIRED_CHANNEL_ID = "timer_finish_channel"
     const val TIMER_NOTIF_ID = 2000
     const val TIMER_REQUEST_CODE = 2500
 

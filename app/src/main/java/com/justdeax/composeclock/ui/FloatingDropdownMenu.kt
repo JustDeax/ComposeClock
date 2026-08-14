@@ -42,9 +42,9 @@ fun FloatingDropdownMenu(
 @Composable
 fun FloatingDropdownMenuItem(
     text: String,
-    content: @Composable RowScope.() -> Unit = {},
     @DrawableRes drawRes: Int,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    content: @Composable RowScope.() -> Unit = {}
 ) {
     DropdownMenuItem(
         text = {

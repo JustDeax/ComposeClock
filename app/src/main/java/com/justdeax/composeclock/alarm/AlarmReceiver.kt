@@ -18,7 +18,7 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
 
-        if (action == ACTION_BOOT_COMPLETED || action == ACTION_LOCKED_BOOT_COMPLETED) {
+        if (action == Intent.ACTION_BOOT_COMPLETED || action == Intent.ACTION_LOCKED_BOOT_COMPLETED) {
             val pendingResult = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
                 try {
@@ -85,10 +85,5 @@ class AlarmReceiver : BroadcastReceiver() {
                 alarmScheduler.schedule(alarm)
             }
         }
-    }
-
-    companion object {
-        private const val ACTION_BOOT_COMPLETED = Intent.ACTION_BOOT_COMPLETED
-        private const val ACTION_LOCKED_BOOT_COMPLETED = Intent.ACTION_LOCKED_BOOT_COMPLETED
     }
 }

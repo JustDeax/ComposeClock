@@ -9,7 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
 import com.justdeax.composeclock.data.AppJson
-import com.justdeax.composeclock.data.defaultStateIn
+import com.justdeax.composeclock.data.standardStateIn
 import com.justdeax.composeclock.data.flowOnIO
 import com.justdeax.composeclock.util.SoundUtil
 import kotlinx.coroutines.Dispatchers
@@ -27,12 +27,12 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
 
     val alarms = dataStoreManager.arAlarmsJson
         .flowOnIO<List<Alarm>>(default = emptyList())
-        .defaultStateIn(viewModelScope, emptyList())
+        .standardStateIn(viewModelScope, emptyList())
 
     val weekdaysOrderState = dataStoreManager.arFirstWeekday
         .flow
         .map { WeekdaysOrder(it) }
-        .defaultStateIn(viewModelScope, WeekdaysOrder(NULL_WEEKDAY))
+        .standardStateIn(viewModelScope, WeekdaysOrder(NULL_WEEKDAY))
 
     val isVolumeLow = callbackFlow {
         application.apply {
@@ -51,7 +51,7 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
                 contentResolver.unregisterContentObserver(observer)
             }
         }
-    }.defaultStateIn(viewModelScope, SoundUtil.checkAlarmVolumeIsLow(application))
+    }.standardStateIn(viewModelScope, SoundUtil.checkAlarmVolumeIsLow(application))
 
     private suspend fun updateAlarms(newList: List<Alarm>) {
         val newJson = withContext(Dispatchers.IO) {

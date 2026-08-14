@@ -53,6 +53,10 @@ fun PermissionDialog(
     val context = LocalContext.current
 
     AlertDialog(
+        properties = DialogProperties(
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false
+        ),
         title = {
             Text(
                 text = stringResource(R.string.permissions_required),
@@ -134,10 +138,6 @@ fun PermissionDialog(
             }
         },
         confirmButton = {},
-        properties = DialogProperties(
-            dismissOnBackPress = false,
-            dismissOnClickOutside = false
-        ),
         onDismissRequest = {}
     )
 }
@@ -243,3 +243,4 @@ fun canUseFullScreenIntent(context: Context): Boolean {
         true
     }
 }
+

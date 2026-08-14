@@ -96,7 +96,7 @@
 
     <string name="app_palette_style">App palette style</string>"
     <string name="choose_app_palette_style">Select app palette style</string>
-    <string name="tonal_spot">Tonal Spot</string>
+    <string name="tonal_spot">Default (Tonal Spot)</string>
     <string name="expressive">Expressive 🆕</string>
     <string name="vibrant">Vibrant</string>
     <string name="monochrome">Monochrome</string>
