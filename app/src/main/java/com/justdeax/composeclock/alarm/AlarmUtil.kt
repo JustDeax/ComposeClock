@@ -40,8 +40,8 @@ data class Alarm(
     @SerialName("name")
     val name: String = "",
 
-//    @SerialName("scheduleText") @Serializable(with = LocalDateSerializer::class)
-//    val scheduledDay: LocalDate? = null,
+    @SerialName("scheduleText") @Serializable(with = LocalDateSerializer::class)
+    val scheduledDay: LocalDate? = null,
 
     @SerialName("timeInMinutes")
     val timeInMinutes: Int = 0,
@@ -121,7 +121,8 @@ fun Alarm.toLocalizedAlarmWeekdaysText(
 ): String {
     if (weekdays.isEmpty()) {
         val words = if (enable) {
-            AlarmScheduler.calculateNextDayRes(context, timeInMinutes, weekdays, selectedDay)
+            //AlarmScheduler.calculateNextDayRes(context, timeInMinutes, weekdays, selectedDay)
+            context.getString(R.string.unknown)
         } else {
             context.getString(R.string.not_scheduled)
         }

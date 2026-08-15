@@ -7,10 +7,13 @@ import android.content.Intent
 import android.icu.util.Calendar
 import android.os.Build
 import android.util.Log
-import com.justdeax.composeclock.R
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedAlarmElapsedTime
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
 
 class AlarmScheduler(private val context: Context) {
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -28,14 +31,15 @@ class AlarmScheduler(private val context: Context) {
             flags
         )
 
-    fun schedule(alarm: Alarm): Calendar? {
+    fun schedule(alarm: Alarm): LocalDate? {
         if (!alarm.enable) {
             cancel(alarm)
             return null
         }
 
-        val calendar = calculateCalendar(alarm.timeInMinutes, alarm.weekdays, alarm.selectedDay)
-        val triggerTime = calendar.timeInMillis
+        val targetDateTime =
+            calculateTargetDateTime(alarm.timeInMinutes, alarm.weekdays, alarm.selectedDay)
+        val triggerTime = targetDateTime.timeInMillis
         val pendingIntent = createPendingIntent(alarm.id, alarm.name)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -65,7 +69,7 @@ class AlarmScheduler(private val context: Context) {
                 Calendar.getInstance().apply { timeInMillis = triggerTime }.time
             }"
         )
-        return calendar
+        return targetDateTime.toLocalDate()
     }
 
     fun cancel(alarm: Alarm) {
@@ -86,106 +90,86 @@ class AlarmScheduler(private val context: Context) {
     }
 
     companion object {
+        val LocalDateTime.timeInMillis
+            get() = atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
         fun calculateElapsedTime(
             context: Context,
             timeInMinutes: Int,
             weekdays: Set<Weekday>,
             selectedDay: LocalDate?
         ): String {
-            val calendar = calculateCalendar(timeInMinutes, weekdays, selectedDay)
-            val now = Calendar.getInstance().timeInMillis
-            val next = calendar.timeInMillis
+            val targetDateTime = calculateTargetDateTime(timeInMinutes, weekdays, selectedDay)
+            val now = LocalDateTime.now().timeInMillis
+            val next = targetDateTime.timeInMillis
 
             return TimeF(next - now).toLocalizedAlarmElapsedTime(context)
         }
 
-        fun calculateNextDayRes(
-            context: Context,
-            timeInMinutes: Int,
-            weekdays: Set<Weekday>,
-            selectedDay: LocalDate?,
-        ): String {
-            val calendar = calculateCalendar(timeInMinutes, weekdays, selectedDay)
-            val next = calendar.get(Calendar.DAY_OF_YEAR)
-            val now = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+//        fun calculateNextDayRes(
+//            context: Context,
+//            timeInMinutes: Int,
+//            weekdays: Set<Weekday>,
+//            selectedDay: LocalDate?,
+//        ): String {
+//            val calendar = calculateTargetDateTime(timeInMinutes, weekdays, selectedDay)
+//            val next = calendar.get(Calendar.DAY_OF_YEAR)
+//            val now = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+//
+//            return context.getString(
+//                if (now < next) R.string.tomorrow
+//                else R.string.today
+//            )
+//        }
 
-            return context.getString(
-                if (now < next) R.string.tomorrow
-                else R.string.today
-            )
-        }
-
-        private fun calculateCalendar(
+        private fun calculateTargetDateTime(
             timeInMinutes: Int,
             weekdays: Set<Weekday>,
             selectedDay: LocalDate?
-        ): Calendar {
-            val calendar = Calendar.getInstance()
-            val nowInMillis = System.currentTimeMillis()
-
-            val hour = timeInMinutes / 60
-            val minute = timeInMinutes % 60
+        ): LocalDateTime {
+            val now = LocalDateTime.now()
+            val targetTime = LocalTime.of(timeInMinutes / 60, timeInMinutes % 60)
+            val targetDate = selectedDay ?: now.toLocalDate()
+            var targetDateTime = LocalDateTime.of(targetDate, targetTime)
 
             when {
                 selectedDay != null -> {
-                    calendar.set(
-                        selectedDay.year,
-                        selectedDay.monthValue - 1,
-                        selectedDay.dayOfMonth
-                    )
-                    calendar.set(Calendar.HOUR_OF_DAY, hour)
-                    calendar.set(Calendar.MINUTE, minute)
-                    calendar.set(Calendar.SECOND, 0)
-                    calendar.set(Calendar.MILLISECOND, 0)
-
-                    if (calendar.timeInMillis <= nowInMillis) {
-                        calendar.add(Calendar.DAY_OF_YEAR, 1)
+                    if (targetDateTime.isBefore(now) || targetDateTime == now) {
+                        targetDateTime = targetDateTime.plusDays(1)
                     }
                 }
 
                 weekdays.isNotEmpty() -> {
-                    calendar.set(Calendar.HOUR_OF_DAY, hour)
-                    calendar.set(Calendar.MINUTE, minute)
-                    calendar.set(Calendar.SECOND, 0)
-                    calendar.set(Calendar.MILLISECOND, 0)
-
-                    if (calendar.timeInMillis <= nowInMillis) {
-                        calendar.add(Calendar.DAY_OF_YEAR, 1)
+                    if (targetDateTime.isBefore(now) || targetDateTime == now) {
+                        targetDateTime = targetDateTime.plusDays(1)
                     }
 
                     var daysChecked = 0
-                    while (!weekdays.contains(getWeekdayFromCalendar(calendar))) {
-                        calendar.add(Calendar.DAY_OF_YEAR, 1)
+                    while (!weekdays.contains(targetDateTime.dayOfWeek.toWeekday())) {
+                        targetDateTime = targetDateTime.plusDays(1)
                         daysChecked++
                         if (daysChecked > 7) break
                     }
                 }
 
                 else -> {
-                    calendar.set(Calendar.HOUR_OF_DAY, hour)
-                    calendar.set(Calendar.MINUTE, minute)
-                    calendar.set(Calendar.SECOND, 0)
-                    calendar.set(Calendar.MILLISECOND, 0)
-
-                    if (calendar.timeInMillis <= nowInMillis) {
-                        calendar.add(Calendar.DAY_OF_YEAR, 1)
+                    if (targetDateTime.isBefore(now) || targetDateTime == now) {
+                        targetDateTime = targetDateTime.plusDays(1)
                     }
                 }
             }
-            return calendar
+
+            return targetDateTime
         }
 
-        private fun getWeekdayFromCalendar(calendar: Calendar): Weekday {
-            return when (calendar.get(Calendar.DAY_OF_WEEK)) {
-                Calendar.MONDAY -> Weekday.MONDAY
-                Calendar.TUESDAY -> Weekday.TUESDAY
-                Calendar.WEDNESDAY -> Weekday.WEDNESDAY
-                Calendar.THURSDAY -> Weekday.THURSDAY
-                Calendar.FRIDAY -> Weekday.FRIDAY
-                Calendar.SATURDAY -> Weekday.SATURDAY
-                Calendar.SUNDAY -> Weekday.SUNDAY
-                else -> Weekday.MONDAY
-            }
+        private fun DayOfWeek.toWeekday(): Weekday = when (this) {
+            DayOfWeek.MONDAY -> Weekday.MONDAY
+            DayOfWeek.TUESDAY -> Weekday.TUESDAY
+            DayOfWeek.WEDNESDAY -> Weekday.WEDNESDAY
+            DayOfWeek.THURSDAY -> Weekday.THURSDAY
+            DayOfWeek.FRIDAY -> Weekday.FRIDAY
+            DayOfWeek.SATURDAY -> Weekday.SATURDAY
+            DayOfWeek.SUNDAY -> Weekday.SUNDAY
         }
     }
 }
