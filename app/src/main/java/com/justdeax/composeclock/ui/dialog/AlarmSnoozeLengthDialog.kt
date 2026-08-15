@@ -30,7 +30,7 @@ fun AlarmSnoozeLengthDialog(
 ) {
     val sliderState = rememberSliderState(
         value = current.toFloat(),
-        valueRange = 1f..60f
+        valueRange = 1f..30f
     )
     val scrollState = rememberScrollState()
     val selected = remember(sliderState.value) { sliderState.value.toInt() }

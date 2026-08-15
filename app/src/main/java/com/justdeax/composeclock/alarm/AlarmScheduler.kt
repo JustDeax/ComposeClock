@@ -15,6 +15,20 @@ class AlarmScheduler(private val context: Context) {
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     private val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
+    private fun createPendingIntent(alarmId: String, alarmName: String? = null): PendingIntent {
+        val intent = Intent(context, AlarmReceiver::class.java).apply {
+            action = AlarmAction.RINGING.name
+            putExtra(AlarmAction.SET_ID.name, alarmId)
+            alarmName?.let { putExtra(AlarmAction.SET_NAME.name, it) }
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            alarmId.hashCode(),
+            intent,
+            flags
+        )
+    }
+
     fun schedule(alarm: Alarm) {
         if (!alarm.enable) {
             cancel(alarm)
@@ -22,17 +36,8 @@ class AlarmScheduler(private val context: Context) {
         }
 
         val triggerTime = calculateNextTriggerTime(alarm.timeInMinutes, alarm.weekdays)
-        val intent = Intent(context, AlarmReceiver::class.java).apply {
-            action = AlarmAction.RINGING.name
-            putExtra(AlarmAction.SET_ID.name, alarm.id)
-            putExtra(AlarmAction.SET_NAME.name, alarm.name)
-        }
-        val pendingIntent = PendingIntent.getBroadcast(
-            context,
-            alarm.id.hashCode(),
-            intent,
-            flags
-        )
+        val pendingIntent = createPendingIntent(alarm.id, alarm.name)
+        
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (alarmManager.canScheduleExactAlarms()) {
                 alarmManager.setExactAndAllowWhileIdle(
@@ -64,28 +69,15 @@ class AlarmScheduler(private val context: Context) {
     }
 
     fun cancel(alarm: Alarm) {
-        val intent = Intent(context, AlarmReceiver::class.java)
-        val pendingIntent = PendingIntent.getBroadcast(
-            context,
-            alarm.id.hashCode(),
-            intent,
-            flags
-        )
+        val pendingIntent = createPendingIntent(alarm.id)
         alarmManager.cancel(pendingIntent)
+        pendingIntent.cancel()
     }
 
-    fun snooze(alarmId: String, minutes: Int) {
+    fun snooze(alarmId: String, alarmName: String, minutes: Int) {
         val triggerTime = System.currentTimeMillis() + minutes * 60 * 1000
-        val intent = Intent(context, AlarmReceiver::class.java).apply {
-            action = AlarmAction.RINGING.name
-            putExtra(AlarmAction.SET_ID.name, alarmId)
-        }
-        val pendingIntent = PendingIntent.getBroadcast(
-            context,
-            alarmId.hashCode(),
-            intent,
-            flags
-        )
+        val pendingIntent = createPendingIntent(alarmId, alarmName)
+        
         alarmManager.setExactAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             triggerTime,

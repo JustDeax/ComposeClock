@@ -144,6 +144,22 @@ fun RingingContent(
         }
     }
 
+    val colorScheme = MaterialTheme.colorScheme
+    val buttonData = remember(page, colorScheme) {
+        val isAlarm = page == Page.Alarm
+        if (isAlarm) {
+            Pair(
+                colorScheme.primary to colorScheme.onPrimary,
+                R.drawable.round_snooze_24 to R.drawable.round_stop_24
+            )
+        } else {
+            Pair(
+                colorScheme.secondaryContainer to colorScheme.onSecondaryContainer,
+                R.drawable.round_refresh_24 to R.drawable.round_exposure_plus_1_24
+            )
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -177,15 +193,7 @@ fun RingingContent(
                 .fillMaxWidth()
                 .padding(bottom = 8.dp)
         ) {
-            val isAlarm = page == Page.Alarm
-            val containerColor =
-                if (isAlarm) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
-            val contentColor =
-                if (isAlarm) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
-            val firstDrawRes =
-                if (isAlarm) R.drawable.round_snooze_24 else R.drawable.round_refresh_24
-            val secondDrawRes =
-                if (isAlarm) R.drawable.round_stop_24 else R.drawable.round_exposure_plus_1_24
+            val (colors, icons) = buttonData
             val buttonModifier = Modifier
                 .weight(1f)
                 .height(100.dp)
@@ -194,11 +202,11 @@ fun RingingContent(
             AnimatedButton(
                 onClick = firstAction,
                 modifier = buttonModifier,
-                containerColor = containerColor,
-                contentColor = contentColor,
+                containerColor = colors.first,
+                contentColor = colors.second,
             ) {
                 Icon(
-                    painter = painterResource(firstDrawRes),
+                    painter = painterResource(icons.first),
                     contentDescription = null
                 )
                 Spacer(Modifier.width(12.dp))
@@ -209,7 +217,7 @@ fun RingingContent(
                 modifier = buttonModifier
             ) {
                 Icon(
-                    painter = painterResource(secondDrawRes),
+                    painter = painterResource(icons.second),
                     contentDescription = null
                 )
                 Spacer(Modifier.width(12.dp))

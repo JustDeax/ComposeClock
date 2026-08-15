@@ -112,6 +112,8 @@ fun ScreenSaverContent(
 
             biasX = Random.nextFloat() * 2f - 1f
             biasY = Random.nextFloat() * 2f - 1f
+
+            delay(100.milliseconds)
         }
     }
 

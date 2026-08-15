@@ -52,7 +52,7 @@ class AlarmService : Service() {
 
         when (action) {
             AlarmAction.RINGING.name -> ringing(alarmId, alarmName, snoozeLength)
-            AlarmAction.SNOOZE.name -> return snooze(alarmId, snoozeLength)
+            AlarmAction.SNOOZE.name -> return snooze(alarmId, alarmName, snoozeLength)
             AlarmAction.DISMISS.name -> return dismiss()
         }
 
@@ -161,10 +161,10 @@ class AlarmService : Service() {
         showNotification(alarmId, alarmName, snoozeLength)
     }
 
-    private fun snooze(alarmId: String, snoozeLength: Int): Int {
+    private fun snooze(alarmId: String, alarmName: String, snoozeLength: Int): Int {
         stopRinging()
         val alarmScheduler = AlarmScheduler(this)
-        alarmScheduler.snooze(alarmId, snoozeLength)
+        alarmScheduler.snooze(alarmId, alarmName, snoozeLength)
         stopSelf()
         return START_NOT_STICKY
     }

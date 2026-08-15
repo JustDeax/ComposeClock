@@ -65,7 +65,11 @@ class RingingActivity : ComponentActivity() {
                         firstText = getString(R.string.snooze_value, snoozeLength),
                         secondText = getString(R.string.dismiss),
                         firstAction = {
-                            if (alarmId.isNotEmpty()) alarmScheduler.snooze(alarmId, snoozeLength)
+                            if (alarmId.isNotEmpty()) alarmScheduler.snooze(
+                                alarmId,
+                                alarmName,
+                                snoozeLength
+                            )
                             stopService(Intent(this, AlarmService::class.java))
                             finish()
                         },
