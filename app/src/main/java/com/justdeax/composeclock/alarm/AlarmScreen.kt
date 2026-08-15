@@ -142,44 +142,36 @@ fun AlarmScreenContent(
         val color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
         val activeBackground = MaterialTheme.colorScheme.secondaryContainer
         val activeColor = MaterialTheme.colorScheme.onSecondaryContainer
-        val weekdaysTextStyle = remember(color) {
-            TextStyle(
-                fontFamily = FontFamily.Default,
-                fontWeight = FontWeight.Normal,
-                fontSize = 16.sp,
-                textAlign = TextAlign.Start,
-                color = color
-            )
-        }
-        val timeTextStyle = remember(color) {
-            TextStyle(
-                fontFamily = FontFamily.Default,
-                fontWeight = FontWeight.Light,
-                fontSize = 48.sp,
-                textAlign = TextAlign.Start,
-                letterSpacing = 2.sp,
-                color = color
-            )
-        }
-        val activeWeekdaysTextStyle = remember(activeColor) {
-            TextStyle(
-                fontFamily = FontFamily.Default,
-                fontWeight = FontWeight.Medium,
-                fontSize = 16.sp,
-                textAlign = TextAlign.Start,
-                color = activeColor
-            )
-        }
-        val activeTimeTextStyle = remember(activeColor) {
-            TextStyle(
-                fontFamily = FontFamily.Default,
-                fontWeight = FontWeight.Bold,
-                fontSize = 48.sp,
-                textAlign = TextAlign.Start,
-                letterSpacing = 2.sp,
-                color = activeColor
-            )
-        }
+        val weekdaysTextStyle = TextStyle(
+            fontFamily = FontFamily.Default,
+            fontWeight = FontWeight.Normal,
+            fontSize = 16.sp,
+            textAlign = TextAlign.Start,
+            color = color
+        )
+        val timeTextStyle = TextStyle(
+            fontFamily = FontFamily.Default,
+            fontWeight = FontWeight.Light,
+            fontSize = 48.sp,
+            textAlign = TextAlign.Start,
+            letterSpacing = 2.sp,
+            color = color
+        )
+        val activeWeekdaysTextStyle = TextStyle(
+            fontFamily = FontFamily.Default,
+            fontWeight = FontWeight.Medium,
+            fontSize = 16.sp,
+            textAlign = TextAlign.Start,
+            color = activeColor
+        )
+        val activeTimeTextStyle = TextStyle(
+            fontFamily = FontFamily.Default,
+            fontWeight = FontWeight.Bold,
+            fontSize = 48.sp,
+            textAlign = TextAlign.Start,
+            letterSpacing = 2.sp,
+            color = activeColor
+        )
 
         if (alarms.isEmpty()) {
             Text(

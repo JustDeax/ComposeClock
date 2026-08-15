@@ -185,7 +185,18 @@
 
     <!-- Timer Settings -->
     <string name="timer_tips">Timer tips</string>
-    <string name="timer_tips_desc">"Tap time action:\n      Tap the time display to pause (if running), start/resume (if stopped), or reset (if finished).\n\nHold time action:\n      Long press to turn off the timer (if started) or clear input digits."</string>
+    <string name="timer_tips_desc">
+"Tap time action:
+     Tap the time display to:
+        - pause (if running)
+        - start/resume (if stopped)
+        - reset (if finished).
+
+Hold time action:
+     Long press to:
+        - turn off the timer (if started)
+        - or clear input digits."
+    </string>
     <string name="choose_timer_sound">Select timer expired sound</string>
     <string name="timer_expired">Timer expired</string>
 

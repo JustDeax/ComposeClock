@@ -84,6 +84,7 @@ import com.justdeax.composeclock.ui.AppScreenPreview
 import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateBlink
+import com.justdeax.composeclock.ui.boldMono
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedTimerWords
 import kotlinx.coroutines.launch
@@ -229,6 +230,13 @@ fun TimerScreenContent(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            if (isStarted) {
+                TimerTotalTimeText(
+                    modifier = Modifier.fillMaxWidth(),
+                    totalTime = totalTime
+                )
+            }
+
             TimerMainContent(
                 isPortrait = true,
                 modifier = timerMainContentModifier
@@ -336,6 +344,22 @@ fun TimerScreenContent(
 }
 
 @Composable
+fun TimerTotalTimeText(modifier: Modifier = Modifier, totalTime: Long) {
+    val context = LocalContext.current
+    val timerTextTotalTime = remember(totalTime) {
+        TimeF(totalTime).toLocalizedTimerWords(context)
+    }
+    Text(
+        text = timerTextTotalTime,
+        modifier = modifier.padding(top = 8.dp),
+        color = MaterialTheme.colorScheme.outline,
+        fontSize = 30.sp,
+        style = Typography.boldMono,
+        textAlign = TextAlign.Center
+    )
+}
+
+@Composable
 fun TimerMainContent(
     isPortrait: Boolean,
     modifier: Modifier,
@@ -347,10 +371,6 @@ fun TimerMainContent(
     timerText: String,
     charIndex: Int
 ) {
-    val context = LocalContext.current
-    val timerTextTotalTime = remember(totalTime) {
-        TimeF(totalTime).toLocalizedTimerWords(context)
-    }
     val targetProgress = remember(isStarted, isPortrait, elapsedTime, totalTime) {
         if (isStarted && isPortrait && totalTime > 0) {
             (elapsedTime.toFloat() / totalTime).coerceIn(0f, 1f)
@@ -377,29 +397,10 @@ fun TimerMainContent(
         animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
     )
 
-    val textStyle = remember {
-        TextStyle(
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-        )
-    }
-
     BoxWithConstraints(
         modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
-        if (isStarted) {
-            Text(
-                text = timerTextTotalTime,
-                fontSize = 36.sp,
-                style = textStyle,
-                color = MaterialTheme.colorScheme.outline,
-                modifier = Modifier
-                    .padding(top = 8.dp)
-                    .align(Alignment.TopCenter)
-            )
-        }
-
         val density = LocalDensity.current
         val timerTextLength = remember(timerText) { timerText.length }
         val calculatedFontSize = remember(density, maxWidth, timerTextLength) {
@@ -423,6 +424,11 @@ fun TimerMainContent(
                 strokeCap = StrokeCap.Round,
                 gapSize = 12.dp
             )
+        } else if (isStarted) {
+            TimerTotalTimeText(
+                modifier = Modifier.align(Alignment.TopCenter),
+                totalTime = totalTime
+            )
         }
 
         Column {
@@ -433,7 +439,7 @@ fun TimerMainContent(
                     if (isEnded) MaterialTheme.colorScheme.onSecondaryContainer
                     else MaterialTheme.colorScheme.onSurface,
                 fontSize = calculatedFontSize,
-                style = textStyle,
+                style = Typography.boldMono,
                 maxLines = 1,
                 softWrap = false
             )

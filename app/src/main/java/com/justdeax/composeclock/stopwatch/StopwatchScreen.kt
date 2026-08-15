@@ -48,8 +48,10 @@ import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.AnimatedMainButton
 import com.justdeax.composeclock.ui.AppScreenPreview
 import com.justdeax.composeclock.ui.FloatingSpacer
+import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateBlink
 import com.justdeax.composeclock.ui.animateLazyItem
+import com.justdeax.composeclock.ui.boldMono
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedStopwatchHours
 
@@ -210,18 +212,11 @@ fun StopwatchMainContent(
     val secondsText = remember(timeF) { timeF.toStopwatchSeconds() }
     val millisecondsText = remember(timeF) { timeF.cutToHundredths() }
 
-    val textStyle = remember {
-        TextStyle(
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-        )
-    }
-
     if (hoursText != null) {
         Text(
             text = hoursText,
             fontSize = 36.sp,
-            style = textStyle,
+            style = Typography.boldMono,
             color = MaterialTheme.colorScheme.outline,
             modifier = Modifier
                 .padding(top = 8.dp)
@@ -247,14 +242,14 @@ fun StopwatchMainContent(
                 maxFontSize = 200.sp,
                 stepSize = 1.sp
             ),
-            style = textStyle,
+            style = Typography.boldMono,
             maxLines = 1,
             softWrap = false
         )
         Text(
             text = millisecondsText,
             fontSize = 42.sp,
-            style = textStyle,
+            style = Typography.boldMono,
             maxLines = 1,
             modifier = Modifier.align(Alignment.Bottom)
         )

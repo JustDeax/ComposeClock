@@ -36,8 +36,14 @@ val Typography = Typography(
         fontWeight = FontWeight.SemiBold,
         fontFamily = FontFamily.Default,
         textAlign = TextAlign.Start
-    ),
+    )
 )
+
+val Typography.boldMono: TextStyle
+    get() = TextStyle(
+        fontFamily = FontFamily.Monospace,
+        fontWeight = FontWeight.Bold
+    )
 
 @Composable
 fun AppTheme(
