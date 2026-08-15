@@ -69,7 +69,10 @@ fun ScreenSaverContent(
     val context = LocalContext.current
     val is24Hour = remember { DateFormat.is24HourFormat(context) }
     val alpha = remember { Animatable(0.5f) }
-    val dateFormatter = remember { DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault()) }
+    val datePattern =
+        remember { DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEMMMMd") }
+    val dateFormatter =
+        remember { DateTimeFormatter.ofPattern(datePattern, Locale.getDefault()) }
     val holdToExitText = stringResource(R.string.hold_to_exit)
 
     var biasX by remember { mutableFloatStateOf(0f) }
@@ -84,15 +87,15 @@ fun ScreenSaverContent(
                 timeInMinutes = time.hour * 60 + time.minute,
                 is24Hour = is24Hour
             )
-
-            val date = LocalDate.now()
-            dateText = date.format(dateFormatter)
-
-            delay(5000.milliseconds)
         }
     }
     LaunchedEffect(Unit) {
         while (true) {
+            val date = LocalDate.now()
+            dateText = date.format(dateFormatter)
+
+            delay(5000.milliseconds)
+
             alpha.animateTo(
                 targetValue = 1f,
                 animationSpec = tween(

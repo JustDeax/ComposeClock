@@ -71,26 +71,26 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
                 vibrate = vibrate
             )
 
+            val scheduledDay = alarmScheduler.schedule(alarm)
             val currentList = alarms.value.toMutableList()
-            currentList.add(alarm)
-            alarmScheduler.schedule(alarm)
+            currentList.add(alarm.copy(scheduledDay = scheduledDay))
             updateAlarms(currentList)
         }
     }
 
     fun update(alarm: Alarm) {
         viewModelScope.launch {
+            val currentList = alarms.value.toMutableList()
+            val index = currentList.indexOfFirst { it.id == alarm.id }
+            if (index == -1) return@launch
+
             if (alarm.soundUri != SoundUtil.SILENT) {
                 dataStoreManager.arPreviousSoundUri.set(alarm.soundUri)
                 dataStoreManager.arPreviousVibrate.set(alarm.vibrate)
             }
 
-            val currentList = alarms.value.toMutableList()
-            val index = currentList.indexOfFirst { it.id == alarm.id }
-            if (index == -1) return@launch
-
-            currentList[index] = alarm
-            alarmScheduler.schedule(alarm)
+            val scheduledDay = alarmScheduler.schedule(alarm)
+            currentList[index] = alarm.copy(scheduledDay = scheduledDay)
             updateAlarms(currentList)
         }
     }

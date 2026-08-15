@@ -1,6 +1,7 @@
 package com.justdeax.composeclock.alarm
 
 import android.content.Context
+import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.justdeax.composeclock.R
@@ -8,6 +9,8 @@ import com.justdeax.composeclock.util.SoundUtil
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.UUID
 
 enum class AlarmAction {
@@ -60,7 +63,37 @@ data class Alarm(
 
     @SerialName("id")
     val id: String = UUID.randomUUID().toString()
-)
+) {
+    private val spacing = "   "
+
+    fun toLocalizedWeekdaysText(context: Context, weekdaysOrder: WeekdaysOrder): String {
+        if (weekdays.isEmpty()) {
+            val words = if (enable) {
+                getFormattedStringFromDate(context, scheduledDay)
+            } else {
+                context.getString(R.string.not_scheduled)
+            }
+            return "$words$spacing$name"
+        }
+
+        val sortedDays = weekdays.sortedBy { weekdaysOrder.getOrder(it) }
+        val count = sortedDays.size
+
+        val firstOrder = weekdaysOrder.getOrder(sortedDays.first())
+        val lastOrder = weekdaysOrder.getOrder(sortedDays.last())
+        val isContinuous = count >= 3 && (lastOrder - firstOrder == count - 1)
+
+        val words = if (isContinuous) {
+            val start = context.getString(sortedDays.first().titleRes)
+            val end = context.getString(sortedDays.last().titleRes)
+            "$start-$end"
+        } else {
+            sortedDays.joinToString(" ") { context.getString(it.titleRes) }
+        }
+
+        return "$words$spacing$name"
+    }
+}
 
 const val NULL_WEEKDAY = -1
 
@@ -113,36 +146,18 @@ enum class Weekday(
     )
 }
 
-private const val LIST_SPACING = "   "
+fun getFormattedStringFromDate(context: Context, date: LocalDate?): String {
+    val today = LocalDate.now()
+    return when {
+        date == null -> context.getString(R.string.schedule_alarm)
+        date.isEqual(today) -> context.getString(R.string.today)
+        date.isEqual(today.plusDays(1)) -> context.getString(R.string.tomorrow)
+        else -> {
+            val currentLocale = Locale.getDefault()
+            val pattern = DateFormat.getBestDateTimePattern(currentLocale, "MMMMd")
+            val formatter = DateTimeFormatter.ofPattern(pattern, currentLocale)
 
-fun Alarm.toLocalizedAlarmWeekdaysText(
-    context: Context,
-    order: WeekdaysOrder
-): String {
-    if (weekdays.isEmpty()) {
-        val words = if (enable) {
-            //AlarmScheduler.calculateNextDayRes(context, timeInMinutes, weekdays, selectedDay)
-            context.getString(R.string.unknown)
-        } else {
-            context.getString(R.string.not_scheduled)
+            date.format(formatter)
         }
-        return "$words$LIST_SPACING$name"
     }
-
-    val sortedDays = weekdays.sortedBy { order.getOrder(it) }
-    val count = sortedDays.size
-
-    val firstOrder = order.getOrder(sortedDays.first())
-    val lastOrder = order.getOrder(sortedDays.last())
-    val isContinuous = count >= 3 && (lastOrder - firstOrder == count - 1)
-
-    val words = if (isContinuous) {
-        val start = context.getString(sortedDays.first().titleRes)
-        val end = context.getString(sortedDays.last().titleRes)
-        "$start-$end"
-    } else {
-        sortedDays.joinToString(" ") { context.getString(it.titleRes) }
-    }
-
-    return "$words$LIST_SPACING$name"
 }

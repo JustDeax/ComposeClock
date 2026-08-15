@@ -87,6 +87,7 @@ import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.ui.dialog.AlarmSoundPickerDialog
+import com.justdeax.composeclock.ui.dialog.DatePickerDialog
 import com.justdeax.composeclock.ui.dialog.TimePickerDialog
 import com.justdeax.composeclock.ui.dialog.getArSound
 import com.justdeax.composeclock.util.SoundUtil
@@ -199,7 +200,7 @@ fun AlarmScreenContent(
             }
             items(alarms, key = { it.id }) { alarm ->
                 val weekdaysText = remember(alarm, context) {
-                    alarm.toLocalizedAlarmWeekdaysText(context, weekdaysOrder)
+                    alarm.toLocalizedWeekdaysText(context, weekdaysOrder)
                 }
                 val timeText = remember(alarm) {
                     TimeF.toLocalizedAlarmMinutes(
@@ -498,7 +499,8 @@ fun EditBottomSheet(
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
 
-    var showTmSoundPickerDialog by remember { mutableStateOf(false) }
+    var showDatePickerDialog by remember { mutableStateOf(false) }
+    var showSoundPickerDialog by remember { mutableStateOf(false) }
     var alarm by remember { mutableStateOf(currentAlarm) }
 
     ModalBottomSheet(
@@ -574,7 +576,8 @@ fun EditBottomSheet(
                             alarm = alarm.copy(
                                 weekdays =
                                     if (selected) alarm.weekdays.minus(weekday)
-                                    else alarm.weekdays.plus(weekday)
+                                    else alarm.weekdays.plus(weekday),
+                                selectedDay = null
                             )
                         }
                     }
@@ -588,6 +591,30 @@ fun EditBottomSheet(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.Start
                     ) {
+                        if (alarm.weekdays.isEmpty()) {
+                            val selectedDayOnClick = {
+                                showDatePickerDialog = true
+                            }
+                            SheetSettingsRow(
+                                text = stringResource(R.string.select_date),
+                                drawRes = R.drawable.round_date_range_24,
+                                onClick = selectedDayOnClick
+                            ) {
+                                val context = LocalContext.current
+                                ElevatedButton(onClick = selectedDayOnClick) {
+                                    Text(
+                                        text = getFormattedStringFromDate(
+                                            context,
+                                            alarm.selectedDay
+                                        ),
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                }
+                            }
+
+                            AlarmFloatingSpacer()
+                        }
+
                         SheetSettingsRow(
                             text = stringResource(R.string.alarm_name),
                             drawRes = R.drawable.round_label_24,
@@ -602,29 +629,20 @@ fun EditBottomSheet(
                             )
                         }
 
-                        Spacer(
-                            Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .background(
-                                    color = MaterialTheme.colorScheme.surfaceContainerLow.copy(
-                                        alpha = 0.98f
-                                    )
-                                )
-                        )
+                        AlarmFloatingSpacer()
 
-                        val arSoundAction = {
-                            showTmSoundPickerDialog = true
+                        val soundOnClick = {
+                            showSoundPickerDialog = true
                         }
                         SheetSettingsRow(
                             text = stringResource(R.string.sound),
                             drawRes =
                                 if (alarm.soundUri != SoundUtil.SILENT) R.drawable.round_volume_up_24
                                 else R.drawable.round_volume_off_24,
-                            onClick = arSoundAction
+                            onClick = soundOnClick
                         ) {
                             val context = LocalContext.current
-                            ElevatedButton(onClick = arSoundAction) {
+                            ElevatedButton(onClick = soundOnClick) {
                                 Text(
                                     text = getArSound(context, alarm.soundUri),
                                     style = MaterialTheme.typography.titleMedium
@@ -632,28 +650,19 @@ fun EditBottomSheet(
                             }
                         }
 
-                        Spacer(
-                            Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .background(
-                                    color = MaterialTheme.colorScheme.surfaceContainerLow.copy(
-                                        alpha = 0.98f
-                                    )
-                                )
-                        )
+                        AlarmFloatingSpacer()
 
-                        val arVibrate = {
+                        val vibrateOnClick = {
                             alarm = alarm.copy(vibrate = !alarm.vibrate)
                         }
                         SheetSettingsRow(
                             text = stringResource(R.string.vibrate),
                             drawRes = R.drawable.round_vibration_24,
-                            onClick = arVibrate
+                            onClick = vibrateOnClick
                         ) {
                             Switch(
                                 checked = alarm.vibrate,
-                                onCheckedChange = { _ -> arVibrate() }
+                                onCheckedChange = { _ -> vibrateOnClick() }
                             )
                         }
                     }
@@ -688,14 +697,26 @@ fun EditBottomSheet(
         }
     }
 
-    if (showTmSoundPickerDialog) {
+    if (showDatePickerDialog) {
+        DatePickerDialog(
+            timeInMinutes = currentAlarm.timeInMinutes,
+            onDateSelected = { date ->
+                alarm = alarm.copy(enable = true, selectedDay = date)
+            },
+            onDismiss = {
+                showDatePickerDialog = false
+            }
+        )
+    }
+
+    if (showSoundPickerDialog) {
         AlarmSoundPickerDialog(
             isPortrait = isPortrait,
             currentUri = alarm.soundUri,
-            onDismiss = { showTmSoundPickerDialog = false },
+            onDismiss = { showSoundPickerDialog = false },
             onConfirm = { i ->
                 alarm = alarm.copy(soundUri = i)
-                showTmSoundPickerDialog = false
+                showSoundPickerDialog = false
             }
         )
     }
@@ -748,6 +769,20 @@ fun WeekdayItem(
             )
         }
     }
+}
+
+@Composable
+fun AlarmFloatingSpacer() {
+    Spacer(
+        Modifier
+            .fillMaxWidth()
+            .height(6.dp)
+            .background(
+                color = MaterialTheme.colorScheme.surfaceContainerLow.copy(
+                    alpha = 0.98f
+                )
+            )
+    )
 }
 
 @Preview(

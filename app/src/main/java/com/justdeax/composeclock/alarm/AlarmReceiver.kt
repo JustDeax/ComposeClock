@@ -78,7 +78,7 @@ class AlarmReceiver : BroadcastReceiver() {
         if (index != -1) {
             val alarm = alarms[index]
             if (alarm.weekdays.isEmpty()) {
-                alarms[index] = alarm.copy(enable = false)
+                alarms[index] = alarm.copy(enable = false, selectedDay = null)
                 val newJson = AppJson.encodeToString(alarms)
                 dataStoreManager.arAlarmsJson.set(newJson)
             } else {

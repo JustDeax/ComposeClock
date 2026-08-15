@@ -106,22 +106,6 @@ class AlarmScheduler(private val context: Context) {
             return TimeF(next - now).toLocalizedAlarmElapsedTime(context)
         }
 
-//        fun calculateNextDayRes(
-//            context: Context,
-//            timeInMinutes: Int,
-//            weekdays: Set<Weekday>,
-//            selectedDay: LocalDate?,
-//        ): String {
-//            val calendar = calculateTargetDateTime(timeInMinutes, weekdays, selectedDay)
-//            val next = calendar.get(Calendar.DAY_OF_YEAR)
-//            val now = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
-//
-//            return context.getString(
-//                if (now < next) R.string.tomorrow
-//                else R.string.today
-//            )
-//        }
-
         private fun calculateTargetDateTime(
             timeInMinutes: Int,
             weekdays: Set<Weekday>,
