@@ -341,7 +341,7 @@ fun LapPad(
                         isPortrait = isPortrait,
                         indexText = "+",
                         timeText = TimeF(elapsedTime).toStopwatchFullTime(),
-                        deltaString = currentLapDelta
+                        deltaText = currentLapDelta
                     )
                 }
             }
@@ -352,8 +352,8 @@ fun LapPad(
                     LapItem(
                         isPortrait = isPortrait,
                         indexText = lap.index.toString(),
-                        timeText = TimeF(lap.elapsedTime).toStopwatchFullTime(),
-                        deltaString = lap.deltaString
+                        timeText = lap.timeText,
+                        deltaText = lap.deltaText
                     )
                 }
             }
@@ -372,7 +372,7 @@ fun LapItem(
     isPortrait: Boolean,
     indexText: String,
     timeText: String,
-    deltaString: String
+    deltaText: String
 ) {
     val textStyle = remember {
         TextStyle(
@@ -406,7 +406,7 @@ fun LapItem(
             textAlign = TextAlign.End,
         )
         Text(
-            text = deltaString,
+            text = deltaText,
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 4.dp),

@@ -30,6 +30,25 @@ enum class AlarmVolumeButtonAction(
     )
 }
 
+@Immutable
+@Serializable
+data class Alarm(
+    @SerialName("enabled")
+    val enable: Boolean = true,
+    @SerialName("name")
+    val name: String = "",
+    @SerialName("timeInMinutes")
+    val timeInMinutes: Int = 0,
+    @SerialName("weekdays")
+    val weekdays: Set<Weekday> = emptySet(),
+    @SerialName("soundUri")
+    val soundUri: String = SoundUtil.ALARM_IS_RINGING,
+    @SerialName("vibrate")
+    val vibrate: Boolean = false,
+    @SerialName("id")
+    val id: String = UUID.randomUUID().toString()
+)
+
 const val NULL_WEEKDAY = -1
 
 @Immutable
@@ -80,25 +99,6 @@ enum class Weekday(
         shortTitleRes = R.string.d7
     )
 }
-
-@Immutable
-@Serializable
-data class Alarm(
-    @SerialName("enabled")
-    val enable: Boolean = true,
-    @SerialName("name")
-    val name: String = "",
-    @SerialName("timeInMinutes")
-    val timeInMinutes: Int = 0,
-    @SerialName("weekdays")
-    val weekdays: Set<Weekday> = emptySet(),
-    @SerialName("soundUri")
-    val soundUri: String = SoundUtil.ALARM_IS_RINGING,
-    @SerialName("vibrate")
-    val vibrate: Boolean = false,
-    @SerialName("id")
-    val id: String = UUID.randomUUID().toString()
-)
 
 private const val LIST_SPACING = "   "
 

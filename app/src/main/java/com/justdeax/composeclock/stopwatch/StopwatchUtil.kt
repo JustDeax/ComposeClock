@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.util.TimeF
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -45,7 +46,9 @@ data class Lap(
     @SerialName("index")
     val index: Int = 0,
     @SerialName("elapsedTime")
-    val elapsedTime: Long = 0L,
-    @SerialName("deltaString")
-    val deltaString: String = ""
+    val elapsedTime: Long = 0,
+    @SerialName("timeText")
+    val timeText: String = TimeF(elapsedTime).toStopwatchFullTime(),
+    @SerialName("deltaText")
+    val deltaText: String = ""
 )

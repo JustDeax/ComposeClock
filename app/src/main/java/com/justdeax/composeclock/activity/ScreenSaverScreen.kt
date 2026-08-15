@@ -55,7 +55,8 @@ fun ScreenSaverScreen(
         ScreenSaverContent(innerPadding, onLongPress)
         AppToast(
             containerColor = Color.White.copy(alpha = 0.9f),
-            contentColor = Color.Black
+            contentColor = Color.Black,
+            onLongClick = onLongPress
         )
     }
 }

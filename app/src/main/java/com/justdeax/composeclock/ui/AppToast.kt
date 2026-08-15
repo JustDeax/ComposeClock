@@ -9,7 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -36,7 +36,8 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun AppToast(
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
-    contentColor: Color = MaterialTheme.colorScheme.onSurface
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    onLongClick: () -> Unit = {}
 ) {
     val visibility = ToastManager.visibility
     val message = ToastManager.messageRes
@@ -75,7 +76,10 @@ fun AppToast(
             Surface(
                 modifier = Modifier
                     .clip(RoundedCornerShape(24.dp))
-                    .clickable { ToastManager.dismiss() },
+                    .combinedClickable(
+                        onClick = { ToastManager.dismiss() },
+                        onLongClick = onLongClick
+                    ),
                 shape = RoundedCornerShape(24.dp),
                 color = containerColor,
                 contentColor = MaterialTheme.colorScheme.onSurface,

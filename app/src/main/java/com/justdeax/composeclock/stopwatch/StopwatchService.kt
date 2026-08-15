@@ -142,8 +142,7 @@ class StopwatchService : Service() {
         val currentLaps = _laps.value
         val lapItem = if (currentLaps.isEmpty()) "" else {
             val lap = currentLaps.first()
-            val elapsedTimeText = TimeF(lap.elapsedTime).toStopwatchFullTime()
-            "${lap.index}. $elapsedTimeText | ${lap.deltaString}"
+            "${lap.index}. ${lap.timeText} | ${lap.deltaText}"
         }
 
         if (_isRunning.value) {
@@ -273,15 +272,20 @@ class StopwatchService : Service() {
     fun addLap() {
         if (!_isStarted.value) return
 
-        val currentTime = _elapsedTime.value
         val currentLaps = _laps.value
-        val delta = currentTime - if (currentLaps.isEmpty()) 0 else currentLaps.first().elapsedTime
-        val deltaString = "+ ${TimeF(delta).toStopwatchFullTime()}"
-        val newLap = Lap(currentLaps.size + 1, currentTime, deltaString)
+
+        val elapsedTime = _elapsedTime.value
+        val timeText = TimeF(elapsedTime).toStopwatchFullTime()
+        val delta = elapsedTime - if (currentLaps.isEmpty()) 0 else currentLaps.first().elapsedTime
+        val deltaText = "+ ${TimeF(delta).toStopwatchFullTime()}"
+        val newLap = Lap(
+            index = currentLaps.size + 1,
+            elapsedTime = elapsedTime,
+            deltaText = deltaText
+        )
         _laps.value = listOf(newLap) + currentLaps
 
         if (isNotificationMode) {
-            val timeText = TimeF(currentTime).toStopwatchFullTime()
             updateNotification(timeText)
         }
     }
