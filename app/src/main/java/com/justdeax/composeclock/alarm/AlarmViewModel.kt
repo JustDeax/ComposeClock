@@ -9,8 +9,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.justdeax.composeclock.App
 import com.justdeax.composeclock.data.AppJson
-import com.justdeax.composeclock.data.standardStateIn
 import com.justdeax.composeclock.data.flowOnIO
+import com.justdeax.composeclock.data.standardStateIn
 import com.justdeax.composeclock.util.SoundUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
@@ -80,14 +80,14 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
 
     fun update(alarm: Alarm) {
         viewModelScope.launch {
-            val currentList = alarms.value.toMutableList()
-            val index = currentList.indexOfFirst { it.id == alarm.id }
-            if (index == -1) return@launch
-
             if (alarm.soundUri != SoundUtil.SILENT) {
                 dataStoreManager.arPreviousSoundUri.set(alarm.soundUri)
                 dataStoreManager.arPreviousVibrate.set(alarm.vibrate)
             }
+
+            val currentList = alarms.value.toMutableList()
+            val index = currentList.indexOfFirst { it.id == alarm.id }
+            if (index == -1) return@launch
 
             currentList[index] = alarm
             alarmScheduler.schedule(alarm)

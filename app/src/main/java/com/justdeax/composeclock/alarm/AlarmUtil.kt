@@ -7,6 +7,7 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.util.SoundUtil
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import java.time.LocalDate
 import java.util.UUID
 
 enum class AlarmAction {
@@ -35,16 +36,28 @@ enum class AlarmVolumeButtonAction(
 data class Alarm(
     @SerialName("enabled")
     val enable: Boolean = true,
+
     @SerialName("name")
     val name: String = "",
+
+//    @SerialName("scheduleText") @Serializable(with = LocalDateSerializer::class)
+//    val scheduledDay: LocalDate? = null,
+
     @SerialName("timeInMinutes")
     val timeInMinutes: Int = 0,
+
     @SerialName("weekdays")
     val weekdays: Set<Weekday> = emptySet(),
+
+    @SerialName("selectedDay") @Serializable(with = LocalDateSerializer::class)
+    val selectedDay: LocalDate? = null,
+
     @SerialName("soundUri")
     val soundUri: String = SoundUtil.ALARM_IS_RINGING,
+
     @SerialName("vibrate")
     val vibrate: Boolean = false,
+
     @SerialName("id")
     val id: String = UUID.randomUUID().toString()
 )
@@ -107,12 +120,12 @@ fun Alarm.toLocalizedAlarmWeekdaysText(
     order: WeekdaysOrder
 ): String {
     if (weekdays.isEmpty()) {
-        val wordRes = if (enable) {
-            AlarmScheduler.calculateNextDayRes(timeInMinutes, weekdays)
+        val words = if (enable) {
+            AlarmScheduler.calculateNextDayRes(context, timeInMinutes, weekdays, selectedDay)
         } else {
-            R.string.not_scheduled
+            context.getString(R.string.not_scheduled)
         }
-        return "${context.getString(wordRes)}$LIST_SPACING$name"
+        return "$words$LIST_SPACING$name"
     }
 
     val sortedDays = weekdays.sortedBy { order.getOrder(it) }

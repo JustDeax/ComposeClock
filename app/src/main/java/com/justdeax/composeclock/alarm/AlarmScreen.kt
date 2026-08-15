@@ -271,7 +271,8 @@ fun AlarmScreenContent(
                     AlarmScheduler.calculateElapsedTime(
                         context,
                         timeInMinutes,
-                        updatedAlarm.weekdays
+                        updatedAlarm.weekdays,
+                        updatedAlarm.selectedDay
                     )
                 )
             }
@@ -382,7 +383,8 @@ fun AlarmItem(
                                 AlarmScheduler.calculateElapsedTime(
                                     context,
                                     alarm.timeInMinutes,
-                                    alarm.weekdays
+                                    alarm.weekdays,
+                                    alarm.selectedDay
                                 )
                             )
                         }
