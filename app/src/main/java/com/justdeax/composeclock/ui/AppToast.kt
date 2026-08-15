@@ -42,7 +42,7 @@ fun AppToast(
     val message = ToastManager.messageRes
     val duration = ToastManager.duration
 
-    LaunchedEffect(visibility, message) {
+    LaunchedEffect(visibility, message, duration) {
         if (visibility) {
             delay(duration.milliseconds)
             ToastManager.dismiss()

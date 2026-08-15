@@ -42,6 +42,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -195,8 +196,10 @@ fun TimerScreenContent(
         if (isStarted) TimeF(elapsedTime).toTimerSeconds()
         else timerChars.concatToString()
     }
-    val isTimerDefined = remember(timerChars, isStarted, isEnded) {
-        timerText != TimerViewModel.DEFAULT_CHARS || (isStarted && !isEnded)
+    val isTimerDefined by remember(timerChars, isStarted, isEnded) {
+        derivedStateOf {
+            timerChars.concatToString() != TimerViewModel.DEFAULT_CHARS || (isStarted && !isEnded)
+        }
     }
     val timerMainContentModifier = Modifier
         .padding(18.dp)
@@ -398,12 +401,13 @@ fun TimerMainContent(
         }
 
         val density = LocalDensity.current
-        val calculatedFontSize = remember(density, maxWidth, timerText.length) {
+        val timerTextLength = remember(timerText) { timerText.length }
+        val calculatedFontSize = remember(density, maxWidth, timerTextLength) {
             val containerWidthInSp = with(density) { maxWidth.toSp() }
-            (containerWidthInSp.value / (timerText.length * 0.6f)).sp
+            (containerWidthInSp.value / (timerTextLength * 0.6f)).sp
         }
-        val calculatedPanelSize = remember(density, maxWidth, timerText.length) {
-            maxWidth / timerText.length
+        val calculatedPanelSize = remember(density, maxWidth, timerTextLength) {
+            maxWidth / timerTextLength
         }
 
         if (isPortrait) {

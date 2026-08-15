@@ -323,8 +323,9 @@ class TimerService : Service() {
         _isEnded.value = false
         job?.cancel()
 
-        _elapsedTime.value = if (isStop) 0L else _totalTime.value
-        onPauseTime = if (isStop) 0L else _totalTime.value
+        val resetTime = if (isStop) 0L else _totalTime.value
+        _elapsedTime.value = resetTime
+        onPauseTime = resetTime
 
         scope.coroutineContext.cancelChildren()
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -336,9 +337,10 @@ class TimerService : Service() {
         val minute = 60000L
         if (_isEnded.value) {
             _isEnded.value = false
-            val fullMinute = -1 * _elapsedTime.value + minute
-            onPauseTime += fullMinute
-            _elapsedTime.value += fullMinute
+            val addedTime = -_elapsedTime.value + minute
+            onPauseTime += addedTime
+            _elapsedTime.value += addedTime
+            _isEnded.value = false
             stopRinging()
         } else {
             _totalTime.value += minute

@@ -322,6 +322,14 @@ fun LapPad(
         )
     )
 
+    val currentLapDelta = remember(elapsedTime, laps) {
+        if (laps.isNotEmpty()) {
+            "+ ${TimeF(elapsedTime - laps.first().elapsedTime).toStopwatchFullTime()}"
+        } else {
+            "+ ${TimeF(elapsedTime).toStopwatchFullTime()}"
+        }
+    }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
@@ -331,21 +339,15 @@ fun LapPad(
         ),
     ) {
         if (sizeAnimation > 0) {
-            if (laps.isNotEmpty()) {
-                item(key = -1) {
-                    val deltaString = remember(elapsedTime, laps.first().elapsedTime) {
-                        "+ ${TimeF(elapsedTime - laps.first().elapsedTime).toStopwatchFullTime()}"
-                    }
-
-                    Column(animateLazyItem().fillMaxWidth()) {
-                        FloatingSpacer()
-                        LapItem(
-                            isPortrait = isPortrait,
-                            indexText = "+",
-                            elapsedTime = elapsedTime,
-                            deltaString = deltaString
-                        )
-                    }
+            item(key = -1) {
+                Column(animateLazyItem().fillMaxWidth()) {
+                    FloatingSpacer()
+                    LapItem(
+                        isPortrait = isPortrait,
+                        indexText = "+",
+                        timeText = TimeF(elapsedTime).toStopwatchFullTime(),
+                        deltaString = currentLapDelta
+                    )
                 }
             }
 
@@ -355,11 +357,12 @@ fun LapPad(
                     LapItem(
                         isPortrait = isPortrait,
                         indexText = lap.index.toString(),
-                        elapsedTime = lap.elapsedTime,
+                        timeText = TimeF(lap.elapsedTime).toStopwatchFullTime(),
                         deltaString = lap.deltaString
                     )
                 }
             }
+
             if (laps.isNotEmpty()) {
                 item(key = 0) {
                     FloatingSpacer(animateLazyItem())
@@ -373,12 +376,9 @@ fun LapPad(
 fun LapItem(
     isPortrait: Boolean,
     indexText: String,
-    elapsedTime: Long,
+    timeText: String,
     deltaString: String
 ) {
-    val timeText = remember(elapsedTime) {
-        TimeF(elapsedTime).toStopwatchFullTime()
-    }
     val textStyle = remember {
         TextStyle(
             fontFamily = FontFamily.Monospace,
@@ -397,11 +397,7 @@ fun LapItem(
             )
     ) {
         Text(
-            text = when (indexText.length) {
-                1 -> "  $indexText"
-                2 -> " $indexText"
-                else -> indexText
-            },
+            text = indexText.padStart(3),
             modifier = Modifier.padding(horizontal = 4.dp),
             style = textStyle,
             fontWeight = FontWeight.Bold,

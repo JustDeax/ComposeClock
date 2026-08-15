@@ -80,8 +80,9 @@ fun AnimatedMainButton(
     cornerState: Boolean,
     enabledState: Boolean = true
 ) {
+    val cornerValue = remember(cornerState) { if (cornerState) 100 else 18 }
     val roundedCornerAnimation by animateIntAsState(
-        targetValue = if (cornerState) 100 else 18,
+        targetValue = cornerValue,
         animationSpec = tween(
             durationMillis = 200,
             easing = FastOutSlowInEasing
