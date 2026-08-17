@@ -42,7 +42,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -197,10 +196,8 @@ fun TimerScreenContent(
         if (isStarted) TimeF(elapsedTime).toTimerSeconds()
         else timerChars.concatToString()
     }
-    val isTimerDefined by remember(timerChars, isStarted, isEnded) {
-        derivedStateOf {
-            timerChars.concatToString() != TimerViewModel.DEFAULT_CHARS || (isStarted && !isEnded)
-        }
+    val isTimerDefined = remember(timerChars, isStarted, isEnded) {
+        { timerChars.concatToString() != TimerViewModel.DEFAULT_CHARS || isStarted && !isEnded }
     }
     val timerMainContentModifier = Modifier
         .padding(18.dp)
@@ -470,7 +467,7 @@ fun TimerControlPad(
     pause: () -> Unit,
     reset: (Boolean) -> Unit,
     addMinute: () -> Unit,
-    isTimerDefined: Boolean,
+    isTimerDefined: () -> Boolean,
     showSavedTimerSheet: () -> Unit,
     changePomodoroMode: () -> Unit
 ) {
@@ -534,14 +531,20 @@ fun TimerControlPad(
         }
     }
 
+    val enterTimeToStart = stringResource(R.string.enter_time_to_start)
     AnimatedMainButton(
-        onClick = if (isRunning && isStarted) pause else startResume,
+        onClick = {
+            if (isTimerDefined()) {
+                if (isRunning && isStarted) pause() else startResume()
+            } else {
+                ToastManager.show(enterTimeToStart)
+            }
+        },
         modifier = modifier
             .padding(8.dp)
             .graphicsLayer { alpha = playButtonAlphaAnimation },
         iconState = isRunning,
         cornerState = isStarted && isRunning,
-        enabledState = isTimerDefined,
     )
 
     if (isStarted) {
@@ -881,7 +884,7 @@ fun SavedTimersBottomSheet(
                     }
                 }
 
-                val zeroTimeMessage = stringResource(R.string.zero_time)
+                val zeroTimeMessage = stringResource(R.string.enter_time_to_save)
                 val duplicateMessage = stringResource(R.string.duplicate)
 
                 val isDragging = state.draggingItemKey != null

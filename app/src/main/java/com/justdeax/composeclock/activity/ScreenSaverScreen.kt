@@ -48,24 +48,33 @@ import kotlin.time.Duration.Companion.milliseconds
 fun ScreenSaverScreen(
     onLongPress: () -> Unit
 ) {
+    val holdToExitText = stringResource(R.string.hold_to_exit)
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onPress = {
+                        ToastManager.show(holdToExitText)
+                    },
+                    onLongPress = {
+                        ToastManager.dismiss()
+                        onLongPress()
+                    }
+                )
+            },
         containerColor = Color.Black
     ) { innerPadding ->
-        ScreenSaverContent(innerPadding, onLongPress)
+        ScreenSaverContent(innerPadding)
         AppToast(
             containerColor = Color.White.copy(alpha = 0.9f),
-            contentColor = Color.Black,
-            onLongClick = onLongPress
+            contentColor = Color.Black
         )
     }
 }
 
 @Composable
-fun ScreenSaverContent(
-    innerPadding: PaddingValues,
-    onLongPress: () -> Unit,
-) {
+fun ScreenSaverContent(innerPadding: PaddingValues) {
     val context = LocalContext.current
     val is24Hour = remember { DateFormat.is24HourFormat(context) }
     val alpha = remember { Animatable(0.5f) }
@@ -73,7 +82,6 @@ fun ScreenSaverContent(
         val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEMMMMd")
         DateTimeFormatter.ofPattern(pattern, Locale.getDefault())
     }
-    val holdToExitText = stringResource(R.string.hold_to_exit)
 
     var biasX by remember { mutableFloatStateOf(0f) }
     var biasY by remember { mutableFloatStateOf(-1f) }
@@ -92,6 +100,9 @@ fun ScreenSaverContent(
     }
     LaunchedEffect(Unit) {
         while (true) {
+            val date = LocalDate.now()
+            dateText = date.format(dateFormatter)
+
             alpha.animateTo(
                 targetValue = 1f,
                 animationSpec = tween(
@@ -100,7 +111,7 @@ fun ScreenSaverContent(
                 )
             )
 
-            delay(15000.milliseconds)
+            delay(20000.milliseconds)
 
             alpha.animateTo(
                 targetValue = 0f,
@@ -113,9 +124,6 @@ fun ScreenSaverContent(
             biasX = Random.nextFloat() * 2f - 1f
             biasY = Random.nextFloat() * 2f - 1f
 
-            val date = LocalDate.now()
-            dateText = date.format(dateFormatter)
-
             delay(100.milliseconds)
         }
     }
@@ -123,17 +131,6 @@ fun ScreenSaverContent(
     Box(
         Modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
-                detectTapGestures(
-                    onPress = {
-                        ToastManager.show(holdToExitText)
-                    },
-                    onLongPress = {
-                        ToastManager.dismiss()
-                        onLongPress()
-                    }
-                )
-            }
             .padding(innerPadding)
             .padding(12.dp),
         contentAlignment = BiasAlignment(horizontalBias = biasX, verticalBias = biasY)

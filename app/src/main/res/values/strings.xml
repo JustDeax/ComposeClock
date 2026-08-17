@@ -136,8 +136,7 @@
     <string name="dismiss">Dismiss</string>
 
     <!-- Alarm settings -->
-    <string name="selected_date">Selected date</string>
-    <string name="schedule_alarm">Schedule alarm</string>
+    <string name="select_date">Select date</string>
 
     <string name="select_time">Select time</string>
     <string name="d1">M</string>
@@ -171,13 +170,14 @@
     <string name="add_minute">Add minute</string>
     <string name="backspace">Backspace</string>
     <string name="next_field">Next field</string>
+    <string name="enter_time_to_start">Enter time to start</string>
     <string name="open_saved_timers">Open saved timers</string>
     <string name="pomodoro_mode">Pomodoro mode</string>
     <string name="saved_timers">Saved timers</string>
     <string name="no_saved_timers">No saved timers\n\nPress the button to save the current timer (except 00:00:00)</string>
     <string name="add_saved_timer">Add saved timer</string>
     <string name="delete_saved_timer">Delete saved timer</string>
-    <string name="zero_time">Enter time to save</string>
+    <string name="enter_time_to_save">Enter time to save</string>
     <string name="duplicate">There is already a saved timer like this</string>
     <string name="pomodoro_timer_not_available">Pomodoro mode not available now</string>
 

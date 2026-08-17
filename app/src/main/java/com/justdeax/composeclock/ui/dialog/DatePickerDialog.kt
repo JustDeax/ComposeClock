@@ -86,7 +86,7 @@ fun DatePickerDialog(
 fun getFormattedStringFromDate(context: Context, date: LocalDate?): String {
     val today = LocalDate.now()
     return when {
-        date == null -> context.getString(R.string.schedule_alarm)
+        date == null -> context.getString(R.string.not_scheduled)
         date.isEqual(today) -> context.getString(R.string.today)
         date.isEqual(today.plusDays(1)) -> context.getString(R.string.tomorrow)
         else -> {

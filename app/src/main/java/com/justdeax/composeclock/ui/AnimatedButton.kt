@@ -30,8 +30,8 @@ import kotlin.time.Duration.Companion.milliseconds
 fun AnimatedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
-    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     roundedCornerStart: Int = 100,
     roundedCornerEnd: Int = 18,
     content: @Composable () -> Unit

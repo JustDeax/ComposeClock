@@ -156,8 +156,8 @@ fun AlarmScreenContent(
     ) {
         val background = MaterialTheme.colorScheme.surfaceContainer
         val color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-        val activeBackground = MaterialTheme.colorScheme.secondaryContainer
-        val activeColor = MaterialTheme.colorScheme.onSecondaryContainer
+        val activeBackground = MaterialTheme.colorScheme.primaryContainer
+        val activeColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
         val weekdaysTextStyle = TextStyle(
             fontFamily = FontFamily.Default,
             fontWeight = FontWeight.Normal,
@@ -211,7 +211,7 @@ fun AlarmScreenContent(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                GreetingSurface(context, isVolumeLow)
+                GreetingSurface(context, activeColor, activeBackground, isVolumeLow)
             }
             items(alarms, key = { it.id }) { alarm ->
                 val weekdaysText = remember(alarm, context) {
@@ -398,6 +398,8 @@ fun AlarmItem(
 @Composable
 fun GreetingSurface(
     context: Context,
+    color: Color,
+    background: Color,
     isVolumeLow: Boolean
 ) {
     val openVolumeSettings = {
@@ -424,7 +426,7 @@ fun GreetingSurface(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer
+        color = background
     ) {
         Column {
             val greetingRes = remember {
@@ -444,7 +446,7 @@ fun GreetingSurface(
                     fontWeight = FontWeight.Medium,
                     fontSize = 16.sp,
                     textAlign = TextAlign.Start,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                    color = color
                 ),
                 fontSize = 32.sp,
                 modifier = Modifier
@@ -505,14 +507,25 @@ fun EditBottomSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
         tonalElevation = 8.dp
     ) {
+        val context = LocalContext.current
         val launchDismiss = {
             scope.launch { bottomSheetState.hide() }
                 .invokeOnCompletion {
                     if (!bottomSheetState.isVisible) onDismissRequest()
                 }
         }
-        val textText = remember(currentAlarm) {
+        val timeText = remember(currentAlarm) {
             TimeF.toLocalizedAlarmMinutes(currentAlarm.timeInMinutes, is24Hour)
+        }
+        val scheduleText = remember(alarm) {
+            getFormattedStringFromDate(
+                context,
+                when {
+                    alarm.enable && alarm.selectedDay != null -> alarm.selectedDay
+                    alarm.enable -> alarm.scheduledDay
+                    else -> null
+                }
+            )
         }
 
         Box(
@@ -536,7 +549,7 @@ fun EditBottomSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = textText,
+                        text = timeText,
                         style = TextStyle(
                             fontFamily = FontFamily.Default,
                             fontWeight = FontWeight.Bold,
@@ -570,6 +583,7 @@ fun EditBottomSheet(
                             selected = selected
                         ) {
                             alarm = alarm.copy(
+                                enable = true,
                                 weekdays =
                                     if (selected) alarm.weekdays.minus(weekday)
                                     else alarm.weekdays.plus(weekday),
@@ -578,6 +592,34 @@ fun EditBottomSheet(
                         }
                     }
                 }
+
+                val selectDayOnClick = {
+                    if (alarm.selectedDay == null) {
+                        showDatePickerDialog = true
+                    } else {
+                        alarm = alarm.copy(enable = false, selectedDay = null)
+                    }
+                }
+                SettingsRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 6.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable(onClick = selectDayOnClick)
+                ) {
+                    Text(
+                        text = scheduleText,
+                        maxLines = 1,
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    Button(onClick = selectDayOnClick) {
+                        Text(
+                            text = stringResource(if (alarm.selectedDay == null) R.string.select_date else R.string.cancel),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+                }
+
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
@@ -587,30 +629,6 @@ fun EditBottomSheet(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.Start
                     ) {
-                        if (alarm.weekdays.isEmpty()) {
-                            val selectedDayOnClick = {
-                                showDatePickerDialog = true
-                            }
-                            SheetSettingsRow(
-                                text = stringResource(R.string.selected_date),
-                                drawRes = R.drawable.round_date_range_24,
-                                onClick = selectedDayOnClick
-                            ) {
-                                val context = LocalContext.current
-                                ElevatedButton(onClick = selectedDayOnClick) {
-                                    Text(
-                                        text = getFormattedStringFromDate(
-                                            context,
-                                            alarm.selectedDay
-                                        ),
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                }
-                            }
-
-                            AlarmFloatingSpacer()
-                        }
-
                         SheetSettingsRow(
                             text = stringResource(R.string.name),
                             drawRes = R.drawable.round_label_24,
@@ -697,7 +715,7 @@ fun EditBottomSheet(
         DatePickerDialog(
             timeInMinutes = currentAlarm.timeInMinutes,
             onDateSelected = { date ->
-                alarm = alarm.copy(enable = true, selectedDay = date)
+                alarm = alarm.copy(enable = true, weekdays = emptySet(), selectedDay = date)
             },
             onDismiss = {
                 showDatePickerDialog = false

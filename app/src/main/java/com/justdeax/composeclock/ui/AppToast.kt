@@ -9,7 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,8 +37,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun AppToast(
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.90f),
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    onLongClick: () -> Unit = {}
+    contentColor: Color = MaterialTheme.colorScheme.onSurface
 ) {
     val visibility = ToastManager.visibility
     val message = ToastManager.messageRes
@@ -76,13 +76,13 @@ fun AppToast(
             Surface(
                 modifier = Modifier
                     .clip(RoundedCornerShape(24.dp))
-                    .combinedClickable(
-                        onClick = { ToastManager.dismiss() },
-                        onLongClick = {
-                            ToastManager.dismiss()
-                            onLongClick()
-                        }
-                    ),
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onPress = {
+                                ToastManager.dismiss()
+                            }
+                        )
+                    },
                 shape = RoundedCornerShape(24.dp),
                 color = containerColor,
                 contentColor = MaterialTheme.colorScheme.onSurface,
