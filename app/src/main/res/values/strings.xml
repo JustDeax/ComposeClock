@@ -136,7 +136,7 @@
     <string name="dismiss">Dismiss</string>
 
     <!-- Alarm settings -->
-    <string name="select_date">Select date</string>
+    <string name="selected_date">Selected date</string>
     <string name="schedule_alarm">Schedule alarm</string>
 
     <string name="select_time">Select time</string>
@@ -149,6 +149,7 @@
     <string name="d7">S</string>
 
     <string name="edit">Edit</string>
+    <string name="name">Name</string>
     <string name="alarm_name">Alarm name</string>
     <string name="delete">Delete</string>
     <string name="save">Save</string>

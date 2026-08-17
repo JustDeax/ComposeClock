@@ -35,7 +35,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun AppToast(
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.90f),
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     onLongClick: () -> Unit = {}
 ) {
@@ -78,7 +78,10 @@ fun AppToast(
                     .clip(RoundedCornerShape(24.dp))
                     .combinedClickable(
                         onClick = { ToastManager.dismiss() },
-                        onLongClick = onLongClick
+                        onLongClick = {
+                            ToastManager.dismiss()
+                            onLongClick()
+                        }
                     ),
                 shape = RoundedCornerShape(24.dp),
                 color = containerColor,

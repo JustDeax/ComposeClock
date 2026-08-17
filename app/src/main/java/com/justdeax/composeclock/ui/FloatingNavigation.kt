@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -89,14 +90,17 @@ fun RowScope.FloatingNavigationBarItem(
 }
 
 @Composable
-fun FloatingNavigationRail(content: @Composable ColumnScope.() -> Unit) {
+fun FloatingNavigationRail(
+    paddingValues: PaddingValues = PaddingValues(0.dp),
+    content: @Composable ColumnScope.() -> Unit
+) {
     Box(
         Modifier
             .padding(
                 start = 8.dp,
-                top = 0.dp,
+                top = paddingValues.calculateTopPadding(),
                 end = 0.dp,
-                bottom = 0.dp
+                bottom = paddingValues.calculateBottomPadding()
             )
     ) {
         Surface(
@@ -134,15 +138,18 @@ fun ColumnScope.FloatingNavigationRailItem(
 }
 
 @Composable
-fun FloatingPage(content: @Composable () -> Unit) {
+fun FloatingPage(
+    paddingValues: PaddingValues = PaddingValues(0.dp),
+    content: @Composable () -> Unit
+) {
     Box(
         Modifier
             .fillMaxSize()
             .padding(
                 start = 8.dp,
-                top = 0.dp,
+                top = paddingValues.calculateTopPadding(),
                 end = 8.dp,
-                bottom = 0.dp
+                bottom = paddingValues.calculateBottomPadding()
             )
     ) {
         Surface(

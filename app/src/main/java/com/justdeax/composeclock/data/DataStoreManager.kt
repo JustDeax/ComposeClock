@@ -13,7 +13,6 @@ import com.justdeax.composeclock.alarm.AlarmVolumeButtonAction
 import com.justdeax.composeclock.alarm.NULL_WEEKDAY
 import com.justdeax.composeclock.stopwatch.StopwatchTapAction
 import com.justdeax.composeclock.util.SoundUtil
-import com.materialkolor.PaletteStyle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -36,7 +35,7 @@ class DataStoreManager(context: Context) {
     val appThemeMode = preference(intPreferencesKey("A_TM"), AppThemeMode.System.ordinal)
     val appThemeColor = preference(intPreferencesKey("A_TC"), AppThemeColor.STANDARD.hex)
     val appThemePaletteStyle =
-        preference(intPreferencesKey("AT_PS"), PaletteStyle.TonalSpot.ordinal)
+        preference(intPreferencesKey("AT_PS"), AppThemePaletteStyle.TonalSpot.ordinal)
     val appStartPage = preference(intPreferencesKey("A_SP"), DEFAULT_PAGE.ordinal)
     val appScreenAlwaysOn = preference(booleanPreferencesKey("A_SAO"), false)
 

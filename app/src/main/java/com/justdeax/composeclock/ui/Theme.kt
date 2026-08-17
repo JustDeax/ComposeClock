@@ -39,6 +39,7 @@ val Typography = Typography(
     )
 )
 
+@Suppress("UnusedReceiverParameter")
 val Typography.boldMono: TextStyle
     get() = TextStyle(
         fontFamily = FontFamily.Monospace,
@@ -69,10 +70,14 @@ fun AppTheme(
                     if (isDarkTheme) dynamicDarkColorScheme(context)
                     else dynamicLightColorScheme(context)
                 } else {
+                    val paletteStyle =
+                        AppThemePaletteStyle.entries.getOrElse(appThemePaletteStyle) {
+                            AppThemePaletteStyle.TonalSpot
+                        }.paletteStyle
                     dynamicColorScheme(
                         seedColor = Color(appThemeColor),
                         isDark = isDarkTheme,
-                        style = AppThemePaletteStyle.entries[appThemePaletteStyle].paletteStyle
+                        style = paletteStyle
                     )
                 }
 

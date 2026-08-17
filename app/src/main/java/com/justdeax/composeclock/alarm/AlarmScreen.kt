@@ -90,6 +90,7 @@ import com.justdeax.composeclock.ui.dialog.AlarmSoundPickerDialog
 import com.justdeax.composeclock.ui.dialog.DatePickerDialog
 import com.justdeax.composeclock.ui.dialog.TimePickerDialog
 import com.justdeax.composeclock.ui.dialog.getArSound
+import com.justdeax.composeclock.ui.dialog.getFormattedStringFromDate
 import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.util.TimeF
 import kotlinx.coroutines.launch
@@ -97,20 +98,34 @@ import kotlinx.coroutines.launch
 @Composable
 fun AlarmScreen(
     isPortrait: Boolean,
-    alarm: AlarmViewModel,
+    alarm: AlarmViewModel
 ) {
     val alarms by alarm.alarms.collectAsStateWithLifecycle()
     val weekdaysOrder by alarm.weekdaysOrderState.collectAsStateWithLifecycle()
     val isVolumeLow by alarm.isVolumeLow.collectAsStateWithLifecycle()
+
+    val add = remember(alarm) {
+        { timeInMinutes: Int, onResult: (String?) -> Unit ->
+            alarm.add(timeInMinutes, onResult)
+        }
+    }
+    val update = remember(alarm) {
+        { updatedAlarm: Alarm, onResult: (String?) -> Unit ->
+            alarm.update(updatedAlarm, onResult)
+        }
+    }
+    val remove = remember(alarm) {
+        { removedAlarm: Alarm -> alarm.remove(removedAlarm) }
+    }
 
     AlarmScreenContent(
         isPortrait = isPortrait,
         alarms = alarms,
         weekdaysOrder = weekdaysOrder,
         isVolumeLow = isVolumeLow,
-        add = alarm::add,
-        update = alarm::update,
-        remove = alarm::remove
+        add = add,
+        update = update,
+        remove = remove
     )
 }
 
@@ -121,8 +136,8 @@ fun AlarmScreenContent(
     alarms: List<Alarm>,
     weekdaysOrder: WeekdaysOrder,
     isVolumeLow: Boolean,
-    add: (Int) -> Unit,
-    update: (Alarm) -> Unit,
+    add: (Int, (String?) -> Unit) -> Unit,
+    update: (Alarm, (String?) -> Unit) -> Unit,
     remove: (Alarm) -> Unit
 ) {
     val context = LocalContext.current
@@ -213,11 +228,10 @@ fun AlarmScreenContent(
                 AlarmItem(
                     alarm = alarm,
                     modifier = animateLazyItem(),
-                    context = context,
                     weekdaysText = weekdaysText,
                     timeText = timeText,
-                    remove = remove,
                     update = update,
+                    remove = remove,
                     timePickerAction = { timePickerAlarmId = alarm.id },
                     editBottomSheetAction = { editBottomSheetAlarmId = alarm.id },
                     background =
@@ -259,25 +273,16 @@ fun AlarmScreenContent(
             onDismiss = { timePickerAlarmId = null }
         ) { hour, minute ->
             val timeInMinutes = hour * 60 + minute
-            val updatedAlarm = if (currentAlarm == null) {
-                add(timeInMinutes)
-                Alarm()
+
+            if (currentAlarm == null) {
+                add(timeInMinutes) { text ->
+                    if (text != null) ToastManager.show(text)
+                }
             } else {
-                update(currentAlarm.copy(timeInMinutes = timeInMinutes))
-                currentAlarm
+                update(currentAlarm.copy(timeInMinutes = timeInMinutes)) { text ->
+                    if (currentAlarm.enable && text != null) ToastManager.show(text)
+                }
             }
-
-            if (updatedAlarm.enable) {
-                ToastManager.show(
-                    AlarmScheduler.calculateElapsedTime(
-                        context,
-                        timeInMinutes,
-                        updatedAlarm.weekdays,
-                        updatedAlarm.selectedDay
-                    )
-                )
-            }
-
             timePickerAlarmId = null
         }
     }
@@ -304,11 +309,10 @@ fun AlarmScreenContent(
 fun AlarmItem(
     alarm: Alarm,
     modifier: Modifier,
-    context: Context,
     weekdaysText: String,
     timeText: AnnotatedString,
+    update: (Alarm, (String?) -> Unit) -> Unit,
     remove: (Alarm) -> Unit,
-    update: (Alarm) -> Unit,
     timePickerAction: () -> Unit,
     editBottomSheetAction: () -> Unit,
     background: Color,
@@ -378,16 +382,8 @@ fun AlarmItem(
                 Switch(
                     checked = alarm.enable,
                     onCheckedChange = { enable ->
-                        update(alarm.copy(enable = enable))
-                        if (enable) {
-                            ToastManager.show(
-                                AlarmScheduler.calculateElapsedTime(
-                                    context,
-                                    alarm.timeInMinutes,
-                                    alarm.weekdays,
-                                    alarm.selectedDay
-                                )
-                            )
+                        update(alarm.copy(enable = enable)) { text ->
+                            if (enable && text != null) ToastManager.show(text)
                         }
                     },
                     modifier = Modifier
@@ -490,7 +486,7 @@ fun EditBottomSheet(
     is24Hour: Boolean,
     weekdaysOrder: WeekdaysOrder,
     currentAlarm: Alarm,
-    update: (Alarm) -> Unit,
+    update: (Alarm, (String?) -> Unit) -> Unit,
     updateTime: () -> Unit,
     remove: (Alarm) -> Unit,
     onDismissRequest: () -> Unit,
@@ -596,7 +592,7 @@ fun EditBottomSheet(
                                 showDatePickerDialog = true
                             }
                             SheetSettingsRow(
-                                text = stringResource(R.string.select_date),
+                                text = stringResource(R.string.selected_date),
                                 drawRes = R.drawable.round_date_range_24,
                                 onClick = selectedDayOnClick
                             ) {
@@ -616,7 +612,7 @@ fun EditBottomSheet(
                         }
 
                         SheetSettingsRow(
-                            text = stringResource(R.string.alarm_name),
+                            text = stringResource(R.string.name),
                             drawRes = R.drawable.round_label_24,
                             onClick = {}
                         ) {
@@ -684,7 +680,7 @@ fun EditBottomSheet(
 
             Button(
                 onClick = {
-                    update(alarm.copy(timeInMinutes = currentAlarm.timeInMinutes))
+                    update(alarm.copy(timeInMinutes = currentAlarm.timeInMinutes)) {}
                     launchDismiss()
                 },
                 modifier = Modifier.align(Alignment.BottomEnd)
@@ -841,8 +837,8 @@ fun AlarmAppScreenPreview() {
             alarms = alarms,
             weekdaysOrder = WeekdaysOrder(Weekday.MONDAY.ordinal),
             isVolumeLow = false,
-            add = { _ -> },
-            update = { _ -> },
+            add = { _, _ -> },
+            update = { _, _ -> },
             remove = { _ -> }
         )
     }

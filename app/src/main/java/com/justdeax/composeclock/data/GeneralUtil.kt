@@ -16,7 +16,7 @@ val AppJson = Json {
 data class AppThemeData(
     val mode: Int = AppThemeMode.System.ordinal,
     val color: Int = AppThemeColor.STANDARD.hex,
-    val paletteStyle: Int = PaletteStyle.TonalSpot.ordinal
+    val paletteStyle: Int = AppThemePaletteStyle.TonalSpot.ordinal
 )
 
 enum class AppThemeMode(@StringRes val titleRes: Int) {

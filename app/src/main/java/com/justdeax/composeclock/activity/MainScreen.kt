@@ -1,6 +1,7 @@
 package com.justdeax.composeclock.activity
 
 import android.content.res.Configuration
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -27,6 +28,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.alarm.AlarmScreen
@@ -169,8 +171,8 @@ fun MainScreen(
             }
         } else {
             Scaffold(Modifier.fillMaxSize()) { innerPadding ->
-                Row(Modifier.padding(innerPadding)) {
-                    FloatingNavigationRail {
+                Row {
+                    FloatingNavigationRail(innerPadding) {
                         Page.entries.forEach { page ->
                             val isSelected = currentPage == page
                             FloatingNavigationRailItem(
@@ -199,6 +201,7 @@ fun MainScreen(
                         modifier = Modifier.weight(1f)
                     ) { i ->
                         MainScreenContent(
+                            paddingValues = innerPadding,
                             page = Page.entries[i],
                             alarm = alarm,
                             timer = timer,
@@ -215,13 +218,14 @@ fun MainScreen(
 
 @Composable
 fun MainScreenContent(
+    paddingValues: PaddingValues = PaddingValues(0.dp),
     page: Page,
     alarm: AlarmViewModel,
     timer: TimerViewModel,
     stopwatch: StopwatchViewModel,
 ) {
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
-    FloatingPage {
+    FloatingPage(paddingValues) {
         when (page) {
             Page.Alarm -> AlarmScreen(isPortrait, alarm)
             Page.Timer -> TimerScreen(isPortrait, timer)

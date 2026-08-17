@@ -87,6 +87,6 @@ fun ScreenContentPreview(innerPadding: PaddingValues, content: @Composable () ->
             .fillMaxSize()
             .padding(innerPadding)
     ) {
-        FloatingPage(content)
+        FloatingPage(content = content)
     }
 }

@@ -1,5 +1,7 @@
 package com.justdeax.composeclock.ui.dialog
 
+import android.content.Context
+import android.text.format.DateFormat
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -16,6 +18,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,5 +80,21 @@ fun DatePickerDialog(
         }
     ) {
         DatePicker(state = datePickerState)
+    }
+}
+
+fun getFormattedStringFromDate(context: Context, date: LocalDate?): String {
+    val today = LocalDate.now()
+    return when {
+        date == null -> context.getString(R.string.schedule_alarm)
+        date.isEqual(today) -> context.getString(R.string.today)
+        date.isEqual(today.plusDays(1)) -> context.getString(R.string.tomorrow)
+        else -> {
+            val currentLocale = Locale.getDefault()
+            val pattern = DateFormat.getBestDateTimePattern(currentLocale, "MMMMd")
+            val formatter = DateTimeFormatter.ofPattern(pattern, currentLocale)
+
+            date.format(formatter)
+        }
     }
 }

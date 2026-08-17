@@ -51,6 +51,7 @@ import com.justdeax.composeclock.BuildConfig
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.AppThemeColor
 import com.justdeax.composeclock.data.AppThemeMode
+import com.justdeax.composeclock.data.AppThemePaletteStyle
 import com.justdeax.composeclock.data.SettingsViewModel
 import com.justdeax.composeclock.ui.AppTheme
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
@@ -78,7 +79,6 @@ import com.justdeax.composeclock.ui.dialog.getAppThemeMode
 import com.justdeax.composeclock.ui.dialog.getAppThemePaletteStyle
 import com.justdeax.composeclock.ui.dialog.getArFirstWeekday
 import com.justdeax.composeclock.ui.dialog.getTmSound
-import com.materialkolor.PaletteStyle
 
 @Composable
 fun SettingsScreen(
@@ -716,7 +716,7 @@ fun SettingsScreenPreview() {
     AppTheme(
         appThemeMode = AppThemeMode.Dark.ordinal,
         appThemeColor = AppThemeColor.STANDARD.hex,
-        appThemePaletteStyle = PaletteStyle.TonalSpot.ordinal
+        appThemePaletteStyle = AppThemePaletteStyle.TonalSpot.ordinal
     ) {
         Scaffold(
             topBar = {

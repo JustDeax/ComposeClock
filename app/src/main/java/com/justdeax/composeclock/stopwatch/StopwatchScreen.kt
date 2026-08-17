@@ -334,15 +334,17 @@ fun LapPad(
         ),
     ) {
         if (sizeAnimation > 0) {
-            item(key = -1) {
-                Column(animateLazyItem().fillMaxWidth()) {
-                    FloatingSpacer()
-                    LapItem(
-                        isPortrait = isPortrait,
-                        indexText = "+",
-                        timeText = TimeF(elapsedTime).toStopwatchFullTime(),
-                        deltaText = currentLapDelta
-                    )
+            if (laps.isNotEmpty()) {
+                item(key = -1) {
+                    Column(animateLazyItem().fillMaxWidth()) {
+                        FloatingSpacer()
+                        LapItem(
+                            isPortrait = isPortrait,
+                            indexText = "+",
+                            timeText = TimeF(elapsedTime).toStopwatchFullTime(),
+                            deltaText = currentLapDelta
+                        )
+                    }
                 }
             }
 

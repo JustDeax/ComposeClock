@@ -29,8 +29,7 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
         .flowOnIO<List<Alarm>>(default = emptyList())
         .standardStateIn(viewModelScope, emptyList())
 
-    val weekdaysOrderState = dataStoreManager.arFirstWeekday
-        .flow
+    val weekdaysOrderState = dataStoreManager.arFirstWeekday.flow
         .map { WeekdaysOrder(it) }
         .standardStateIn(viewModelScope, WeekdaysOrder(NULL_WEEKDAY))
 
@@ -60,7 +59,7 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
         dataStoreManager.arAlarmsJson.set(newJson)
     }
 
-    fun add(timeInMinutes: Int) {
+    fun add(timeInMinutes: Int, onResult: (String?) -> Unit) {
         viewModelScope.launch {
             val soundUri = dataStoreManager.arPreviousSoundUri.flow.first()
             val vibrate = dataStoreManager.arPreviousVibrate.flow.first()
@@ -72,13 +71,17 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
             )
 
             val scheduledDay = alarmScheduler.schedule(alarm)
+            if (scheduledDay != null) {
+                onResult(alarmScheduler.getLocalizedElapsedTime(scheduledDay, timeInMinutes))
+            }
+
             val currentList = alarms.value.toMutableList()
             currentList.add(alarm.copy(scheduledDay = scheduledDay))
             updateAlarms(currentList)
         }
     }
 
-    fun update(alarm: Alarm) {
+    fun update(alarm: Alarm, onResult: (String?) -> Unit) {
         viewModelScope.launch {
             val currentList = alarms.value.toMutableList()
             val index = currentList.indexOfFirst { it.id == alarm.id }
@@ -90,6 +93,10 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             val scheduledDay = alarmScheduler.schedule(alarm)
+            if (scheduledDay != null) {
+                onResult(alarmScheduler.getLocalizedElapsedTime(scheduledDay, alarm.timeInMinutes))
+            }
+
             currentList[index] = alarm.copy(scheduledDay = scheduledDay)
             updateAlarms(currentList)
         }

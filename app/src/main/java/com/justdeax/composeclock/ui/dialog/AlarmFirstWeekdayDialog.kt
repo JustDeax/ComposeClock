@@ -5,6 +5,7 @@ import androidx.compose.ui.res.stringResource
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.alarm.NULL_WEEKDAY
 import com.justdeax.composeclock.alarm.Weekday
+import com.justdeax.composeclock.alarm.WeekdaysOrder
 
 @Composable
 fun AlarmFirstWeekdayDialog(
@@ -25,7 +26,7 @@ fun AlarmFirstWeekdayDialog(
 
 fun getArFirstWeekday(arFirstWeekday: Int): Int {
     return if (arFirstWeekday == NULL_WEEKDAY) {
-        R.string.unknown
+        Weekday.entries[WeekdaysOrder.getSystemFirstDayIndex()].titleRes
     } else {
         Weekday.entries[arFirstWeekday].titleRes
     }

@@ -89,22 +89,23 @@ class AlarmScheduler(private val context: Context) {
         )
     }
 
+    fun getLocalizedElapsedTime(
+        scheduledDay: LocalDate,
+        timeInMinutes: Int
+    ): String? {
+        val now = LocalDateTime.now()
+        val targetTime = LocalTime.of(timeInMinutes / 60, timeInMinutes % 60)
+        val targetDateTime = LocalDateTime.of(scheduledDay, targetTime)
+        val elapsedTime = targetDateTime.timeInMillis - now.timeInMillis
+
+        val elapsedTimeHours = (elapsedTime / (1000 * 60 * 60)).toInt()
+        return if (elapsedTime <= 0 || elapsedTimeHours > 48) null
+        else TimeF(elapsedTime).toLocalizedAlarmElapsedTime(context)
+    }
+
     companion object {
         val LocalDateTime.timeInMillis
             get() = atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-
-        fun calculateElapsedTime(
-            context: Context,
-            timeInMinutes: Int,
-            weekdays: Set<Weekday>,
-            selectedDay: LocalDate?
-        ): String {
-            val targetDateTime = calculateTargetDateTime(timeInMinutes, weekdays, selectedDay)
-            val now = LocalDateTime.now().timeInMillis
-            val next = targetDateTime.timeInMillis
-
-            return TimeF(next - now).toLocalizedAlarmElapsedTime(context)
-        }
 
         private fun calculateTargetDateTime(
             timeInMinutes: Int,
@@ -113,33 +114,22 @@ class AlarmScheduler(private val context: Context) {
         ): LocalDateTime {
             val now = LocalDateTime.now()
             val targetTime = LocalTime.of(timeInMinutes / 60, timeInMinutes % 60)
-            val targetDate = selectedDay ?: now.toLocalDate()
-            var targetDateTime = LocalDateTime.of(targetDate, targetTime)
 
-            when {
-                selectedDay != null -> {
-                    if (targetDateTime.isBefore(now) || targetDateTime == now) {
-                        targetDateTime = targetDateTime.plusDays(1)
-                    }
-                }
+            if (selectedDay != null) {
+                return LocalDateTime.of(selectedDay, targetTime)
+            }
 
-                weekdays.isNotEmpty() -> {
-                    if (targetDateTime.isBefore(now) || targetDateTime == now) {
-                        targetDateTime = targetDateTime.plusDays(1)
-                    }
+            var targetDateTime = LocalDateTime.of(now.toLocalDate(), targetTime)
 
-                    var daysChecked = 0
-                    while (!weekdays.contains(targetDateTime.dayOfWeek.toWeekday())) {
-                        targetDateTime = targetDateTime.plusDays(1)
-                        daysChecked++
-                        if (daysChecked > 7) break
-                    }
-                }
+            if (!targetDateTime.isAfter(now)) {
+                targetDateTime = targetDateTime.plusDays(1)
+            }
 
-                else -> {
-                    if (targetDateTime.isBefore(now) || targetDateTime == now) {
-                        targetDateTime = targetDateTime.plusDays(1)
-                    }
+            if (weekdays.isNotEmpty()) {
+                var daysChecked = 0
+                while (!weekdays.contains(targetDateTime.dayOfWeek.toWeekday()) && daysChecked < 7) {
+                    targetDateTime = targetDateTime.plusDays(1)
+                    daysChecked++
                 }
             }
 

@@ -1,16 +1,14 @@
 package com.justdeax.composeclock.alarm
 
 import android.content.Context
-import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.ui.dialog.getFormattedStringFromDate
 import com.justdeax.composeclock.util.SoundUtil
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import java.util.UUID
 
 enum class AlarmAction {
@@ -144,20 +142,4 @@ enum class Weekday(
         titleRes = R.string.sun,
         shortTitleRes = R.string.d7
     )
-}
-
-fun getFormattedStringFromDate(context: Context, date: LocalDate?): String {
-    val today = LocalDate.now()
-    return when {
-        date == null -> context.getString(R.string.schedule_alarm)
-        date.isEqual(today) -> context.getString(R.string.today)
-        date.isEqual(today.plusDays(1)) -> context.getString(R.string.tomorrow)
-        else -> {
-            val currentLocale = Locale.getDefault()
-            val pattern = DateFormat.getBestDateTimePattern(currentLocale, "MMMMd")
-            val formatter = DateTimeFormatter.ofPattern(pattern, currentLocale)
-
-            date.format(formatter)
-        }
-    }
 }
