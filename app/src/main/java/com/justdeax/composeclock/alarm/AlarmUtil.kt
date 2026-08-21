@@ -3,6 +3,7 @@ package com.justdeax.composeclock.alarm
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.text.AnnotatedString
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.ui.dialog.getFormattedStringFromDate
 import com.justdeax.composeclock.util.SoundUtil
@@ -92,6 +93,13 @@ data class Alarm(
         return "$words$spacing$name"
     }
 }
+
+data class AlarmUiModel(
+    val id: String,
+    val rawAlarm: Alarm,
+    val weekdaysText: String,
+    val timeText: AnnotatedString
+)
 
 const val NULL_WEEKDAY = -1
 

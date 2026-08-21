@@ -72,7 +72,7 @@
     <string name="reset_all_settings">Reset all settings?</string>
 
     <string name="by_justdeax">by JustDeax</string>
-    <string name="check_update_value">%s\nCheck update</string>
+    <string name="app_version_value">Version: %s\nCheck update</string>
     <string name="app_name_value">Compose Clock %s\nby JustDeax</string>
     <string name="application_github">Application\nGithub</string>
     <string name="author_github">Author\nGithub</string>

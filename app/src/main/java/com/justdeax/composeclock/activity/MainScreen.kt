@@ -355,7 +355,6 @@ fun MainDropdownMenu(
 
                 val tmSoundOnClick = {
                     showTmSoundPickerDialog = true
-                    showMenu = false
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(
@@ -435,7 +434,6 @@ fun MainDropdownMenu(
 
                 val swTapTimeActionOnClick = {
                     showSwTapTimeActionDialog = true
-                    showMenu = false
                 }
                 FloatingDropdownMenuItem(
                     text = stringResource(R.string.tap_time_action),

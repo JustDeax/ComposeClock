@@ -40,7 +40,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -49,6 +48,7 @@ import androidx.compose.material3.SwipeToDismissBoxDefaults
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
@@ -61,7 +61,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -79,6 +78,7 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.ScreenSaverActivity
 import com.justdeax.composeclock.data.EMPTY_LIST
 import com.justdeax.composeclock.data.Page
+import com.justdeax.composeclock.ui.AppBottomSheet
 import com.justdeax.composeclock.ui.AppScreenPreview
 import com.justdeax.composeclock.ui.FloatingStandardDoubleActionButton
 import com.justdeax.composeclock.ui.SettingsRow
@@ -142,6 +142,20 @@ fun AlarmScreenContent(
 ) {
     val context = LocalContext.current
     val is24Hour = remember(context) { DateFormat.is24HourFormat(context) }
+    val uiAlarms = remember(alarms, is24Hour, weekdaysOrder) {
+        alarms.map { alarm ->
+            AlarmUiModel(
+                id = alarm.id,
+                rawAlarm = alarm,
+                weekdaysText = alarm.toLocalizedWeekdaysText(context, weekdaysOrder),
+                timeText = TimeF.toLocalizedAlarmMinutes(
+                    alarm.timeInMinutes,
+                    is24Hour,
+                    alarm.soundUri == SoundUtil.SILENT
+                )
+            )
+        }
+    }
 
     var timePickerAlarmId by remember { mutableStateOf<String?>(null) }
     var editBottomSheetAlarmId by remember { mutableStateOf<String?>(null) }
@@ -154,41 +168,6 @@ fun AlarmScreenContent(
                 else MaterialTheme.colorScheme.background
             )
     ) {
-        val background = MaterialTheme.colorScheme.surfaceContainer
-        val color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-        val activeBackground = MaterialTheme.colorScheme.primaryContainer
-        val activeColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
-        val weekdaysTextStyle = TextStyle(
-            fontFamily = FontFamily.Default,
-            fontWeight = FontWeight.Normal,
-            fontSize = 16.sp,
-            textAlign = TextAlign.Start,
-            color = color
-        )
-        val timeTextStyle = TextStyle(
-            fontFamily = FontFamily.Default,
-            fontWeight = FontWeight.Light,
-            fontSize = 48.sp,
-            textAlign = TextAlign.Start,
-            letterSpacing = 2.sp,
-            color = color
-        )
-        val activeWeekdaysTextStyle = TextStyle(
-            fontFamily = FontFamily.Default,
-            fontWeight = FontWeight.Medium,
-            fontSize = 16.sp,
-            textAlign = TextAlign.Start,
-            color = activeColor
-        )
-        val activeTimeTextStyle = TextStyle(
-            fontFamily = FontFamily.Default,
-            fontWeight = FontWeight.Bold,
-            fontSize = 48.sp,
-            textAlign = TextAlign.Start,
-            letterSpacing = 2.sp,
-            color = activeColor
-        )
-
         if (alarms.isEmpty()) {
             Text(
                 text = stringResource(R.string.no_alarms),
@@ -211,38 +190,18 @@ fun AlarmScreenContent(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                GreetingSurface(context, activeColor, activeBackground, isVolumeLow)
+                GreetingSurface(context, isVolumeLow)
             }
-            items(alarms, key = { it.id }) { alarm ->
-                val weekdaysText = remember(alarm, context) {
-                    alarm.toLocalizedWeekdaysText(context, weekdaysOrder)
-                }
-                val timeText = remember(alarm) {
-                    TimeF.toLocalizedAlarmMinutes(
-                        alarm.timeInMinutes,
-                        is24Hour,
-                        alarm.soundUri == SoundUtil.SILENT
-                    )
-                }
-
+            items(uiAlarms, key = { it.id }) { uiAlarm ->
                 AlarmItem(
-                    alarm = alarm,
+                    alarm = uiAlarm.rawAlarm,
                     modifier = animateLazyItem(),
-                    weekdaysText = weekdaysText,
-                    timeText = timeText,
+                    weekdaysText = uiAlarm.weekdaysText,
+                    timeText = uiAlarm.timeText,
                     update = update,
                     remove = remove,
-                    timePickerAction = { timePickerAlarmId = alarm.id },
-                    editBottomSheetAction = { editBottomSheetAlarmId = alarm.id },
-                    background =
-                        if (alarm.enable) activeBackground
-                        else background,
-                    weekdaysTextStyle =
-                        if (alarm.enable) activeWeekdaysTextStyle
-                        else weekdaysTextStyle,
-                    timeTextStyle =
-                        if (alarm.enable) activeTimeTextStyle
-                        else timeTextStyle
+                    timePickerAction = { timePickerAlarmId = uiAlarm.id },
+                    editBottomSheetAction = { editBottomSheetAlarmId = uiAlarm.id }
                 )
             }
         }
@@ -314,10 +273,7 @@ fun AlarmItem(
     update: (Alarm, (String?) -> Unit) -> Unit,
     remove: (Alarm) -> Unit,
     timePickerAction: () -> Unit,
-    editBottomSheetAction: () -> Unit,
-    background: Color,
-    weekdaysTextStyle: TextStyle,
-    timeTextStyle: TextStyle,
+    editBottomSheetAction: () -> Unit
 ) {
     val dismissState = rememberSwipeToDismissBoxState(
         SwipeToDismissBoxValue.Settled,
@@ -327,6 +283,47 @@ fun AlarmItem(
     LaunchedEffect(dismissState.currentValue) {
         if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) remove(alarm)
     }
+
+    val background = MaterialTheme.colorScheme.surfaceContainer
+    val color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+    val activeBackground = MaterialTheme.colorScheme.primaryContainer
+    val activeColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
+
+    val weekdaysTextStyle = if (alarm.enable)
+        TextStyle(
+            fontFamily = FontFamily.Default,
+            fontWeight = FontWeight.Normal,
+            fontSize = 16.sp,
+            textAlign = TextAlign.Start,
+            color = color
+        )
+    else
+        TextStyle(
+            fontFamily = FontFamily.Default,
+            fontWeight = FontWeight.Medium,
+            fontSize = 16.sp,
+            textAlign = TextAlign.Start,
+            color = activeColor
+        )
+
+    val timeTextStyle = if (alarm.enable)
+        TextStyle(
+            fontFamily = FontFamily.Default,
+            fontWeight = FontWeight.Light,
+            fontSize = 48.sp,
+            textAlign = TextAlign.Start,
+            letterSpacing = 2.sp,
+            color = color
+        )
+    else
+        TextStyle(
+            fontFamily = FontFamily.Default,
+            fontWeight = FontWeight.Bold,
+            fontSize = 48.sp,
+            textAlign = TextAlign.Start,
+            letterSpacing = 2.sp,
+            color = activeColor
+        )
 
     SwipeToDismissBox(
         state = dismissState,
@@ -360,7 +357,9 @@ fun AlarmItem(
                 .clip(RoundedCornerShape(24.dp))
                 .clickable { editBottomSheetAction() },
             shape = RoundedCornerShape(24.dp),
-            color = background
+            color =
+                if (alarm.enable) activeBackground
+                else background
         ) {
             Box(Modifier.padding(16.dp)) {
                 Column {
@@ -398,10 +397,10 @@ fun AlarmItem(
 @Composable
 fun GreetingSurface(
     context: Context,
-    color: Color,
-    background: Color,
     isVolumeLow: Boolean
 ) {
+    val background = MaterialTheme.colorScheme.primaryContainer
+    val color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
     val openVolumeSettings = {
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
 
@@ -499,13 +498,11 @@ fun EditBottomSheet(
 
     var showDatePickerDialog by remember { mutableStateOf(false) }
     var showSoundPickerDialog by remember { mutableStateOf(false) }
-    var alarm by remember { mutableStateOf(currentAlarm) }
+    var uiAlarm by remember { mutableStateOf(currentAlarm) }
 
-    ModalBottomSheet(
+    AppBottomSheet(
         onDismissRequest = onDismissRequest,
-        sheetState = bottomSheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
-        tonalElevation = 8.dp
+        sheetState = bottomSheetState
     ) {
         val context = LocalContext.current
         val launchDismiss = {
@@ -517,12 +514,12 @@ fun EditBottomSheet(
         val timeText = remember(currentAlarm) {
             TimeF.toLocalizedAlarmMinutes(currentAlarm.timeInMinutes, is24Hour)
         }
-        val scheduleText = remember(alarm) {
+        val scheduleText = remember(uiAlarm) {
             getFormattedStringFromDate(
                 context,
                 when {
-                    alarm.enable && alarm.selectedDay != null -> alarm.selectedDay
-                    alarm.enable -> alarm.scheduledDay
+                    uiAlarm.enable && uiAlarm.selectedDay != null -> uiAlarm.selectedDay
+                    uiAlarm.enable -> uiAlarm.scheduledDay
                     else -> null
                 }
             )
@@ -573,7 +570,7 @@ fun EditBottomSheet(
                 ) {
                     val sortedWeekdays = remember { weekdaysOrder.getSortedWeekdays() }
                     sortedWeekdays.forEach { weekday ->
-                        val selected = alarm.weekdays.contains(weekday)
+                        val selected = uiAlarm.weekdays.contains(weekday)
 
                         WeekdayItem(
                             weekday = weekday,
@@ -582,11 +579,11 @@ fun EditBottomSheet(
                                 .aspectRatio(1f),
                             selected = selected
                         ) {
-                            alarm = alarm.copy(
+                            uiAlarm = uiAlarm.copy(
                                 enable = true,
                                 weekdays =
-                                    if (selected) alarm.weekdays.minus(weekday)
-                                    else alarm.weekdays.plus(weekday),
+                                    if (selected) uiAlarm.weekdays.minus(weekday)
+                                    else uiAlarm.weekdays.plus(weekday),
                                 selectedDay = null
                             )
                         }
@@ -594,10 +591,10 @@ fun EditBottomSheet(
                 }
 
                 val selectDayOnClick = {
-                    if (alarm.selectedDay == null) {
+                    if (uiAlarm.selectedDay == null) {
                         showDatePickerDialog = true
                     } else {
-                        alarm = alarm.copy(enable = false, selectedDay = null)
+                        uiAlarm = uiAlarm.copy(enable = false, selectedDay = null)
                     }
                 }
                 SettingsRow(
@@ -612,9 +609,9 @@ fun EditBottomSheet(
                         maxLines = 1,
                         style = MaterialTheme.typography.titleLarge
                     )
-                    Button(onClick = selectDayOnClick) {
+                    TextButton(onClick = selectDayOnClick) {
                         Text(
-                            text = stringResource(if (alarm.selectedDay == null) R.string.select_date else R.string.cancel),
+                            text = stringResource(if (uiAlarm.selectedDay == null) R.string.select_date else R.string.cancel),
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
@@ -635,8 +632,8 @@ fun EditBottomSheet(
                             onClick = {}
                         ) {
                             OutlinedTextField(
-                                value = alarm.name,
-                                onValueChange = { alarm = alarm.copy(name = it) },
+                                value = uiAlarm.name,
+                                onValueChange = { uiAlarm = uiAlarm.copy(name = it) },
                                 placeholder = { Text(stringResource(R.string.alarm_name)) },
                                 singleLine = false,
                                 shape = RoundedCornerShape(24.dp)
@@ -651,14 +648,14 @@ fun EditBottomSheet(
                         SheetSettingsRow(
                             text = stringResource(R.string.sound),
                             drawRes =
-                                if (alarm.soundUri != SoundUtil.SILENT) R.drawable.round_volume_up_24
+                                if (uiAlarm.soundUri != SoundUtil.SILENT) R.drawable.round_volume_up_24
                                 else R.drawable.round_volume_off_24,
                             onClick = soundOnClick
                         ) {
                             val context = LocalContext.current
                             ElevatedButton(onClick = soundOnClick) {
                                 Text(
-                                    text = getArSound(context, alarm.soundUri),
+                                    text = getArSound(context, uiAlarm.soundUri),
                                     style = MaterialTheme.typography.titleMedium
                                 )
                             }
@@ -667,7 +664,7 @@ fun EditBottomSheet(
                         AlarmFloatingSpacer()
 
                         val vibrateOnClick = {
-                            alarm = alarm.copy(vibrate = !alarm.vibrate)
+                            uiAlarm = uiAlarm.copy(vibrate = !uiAlarm.vibrate)
                         }
                         SheetSettingsRow(
                             text = stringResource(R.string.vibrate),
@@ -675,7 +672,7 @@ fun EditBottomSheet(
                             onClick = vibrateOnClick
                         ) {
                             Switch(
-                                checked = alarm.vibrate,
+                                checked = uiAlarm.vibrate,
                                 onCheckedChange = { _ -> vibrateOnClick() }
                             )
                         }
@@ -698,7 +695,7 @@ fun EditBottomSheet(
 
             Button(
                 onClick = {
-                    update(alarm.copy(timeInMinutes = currentAlarm.timeInMinutes)) {}
+                    update(uiAlarm.copy(timeInMinutes = currentAlarm.timeInMinutes)) {}
                     launchDismiss()
                 },
                 modifier = Modifier.align(Alignment.BottomEnd)
@@ -715,7 +712,7 @@ fun EditBottomSheet(
         DatePickerDialog(
             timeInMinutes = currentAlarm.timeInMinutes,
             onDateSelected = { date ->
-                alarm = alarm.copy(enable = true, weekdays = emptySet(), selectedDay = date)
+                uiAlarm = uiAlarm.copy(enable = true, weekdays = emptySet(), selectedDay = date)
             },
             onDismiss = {
                 showDatePickerDialog = false
@@ -726,10 +723,10 @@ fun EditBottomSheet(
     if (showSoundPickerDialog) {
         AlarmSoundPickerDialog(
             isPortrait = isPortrait,
-            currentUri = alarm.soundUri,
+            currentUri = uiAlarm.soundUri,
             onDismiss = { showSoundPickerDialog = false },
             onConfirm = { i ->
-                alarm = alarm.copy(soundUri = i)
+                uiAlarm = uiAlarm.copy(soundUri = i)
                 showSoundPickerDialog = false
             }
         )

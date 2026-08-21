@@ -35,7 +35,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -79,6 +78,7 @@ import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.AnimatedMainButton
+import com.justdeax.composeclock.ui.AppBottomSheet
 import com.justdeax.composeclock.ui.AppScreenPreview
 import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.Typography
@@ -759,11 +759,9 @@ fun SavedTimersBottomSheet(
     val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
 
-    ModalBottomSheet(
+    AppBottomSheet(
         onDismissRequest = onDismissRequest,
-        sheetState = bottomSheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
-        tonalElevation = 8.dp
+        sheetState = bottomSheetState
     ) {
         val timers = remember { mutableStateListOf<SavedTimer>() }
         var trashCanBounds by remember { mutableStateOf<Rect?>(null) }
@@ -812,7 +810,7 @@ fun SavedTimersBottomSheet(
                 text = stringResource(R.string.saved_timers),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 12.dp),
+                    .padding(12.dp),
                 style = Typography.headlineMedium
             )
 

@@ -22,6 +22,7 @@ import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +31,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -529,6 +532,8 @@ fun SettingsScreenContent(
 fun AboutApplication() {
     val uriHandler = LocalUriHandler.current
 
+    var showDonationDialog by remember { mutableStateOf(false) }
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -563,50 +568,79 @@ fun AboutApplication() {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(8.dp)
+            .padding(top = 8.dp)
     ) {
         TextActionButton(
-            text = stringResource(R.string.check_update_value, BuildConfig.VERSION_NAME),
-            modifier = Modifier
-                .weight(1f)
-                .padding(8.dp),
-            onClick = {
-                uriHandler.openUri("https://github.com/JustDeax/ComposeClock/releases/latest")
-            }
-        )
+            text = stringResource(R.string.app_version_value, BuildConfig.VERSION_NAME),
+            modifier = Modifier.weight(1f)
+        ) {
+            uriHandler.openUri("https://github.com/JustDeax/ComposeClock/releases/latest")
+        }
+        TextActionButton(
+            text = "Thank the developer (Donate)",
+            modifier = Modifier.weight(1f),
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.round_favorite_24),
+                    contentDescription = null
+                )
+            },
+            containerColor = MaterialTheme.colorScheme.surfaceTint
+        ) {
+            showDonationDialog = true
+        }
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
+    ) {
         TextActionButton(
             text = stringResource(R.string.application_github),
-            modifier = Modifier
-                .weight(1f)
-                .padding(8.dp),
-            onClick = {
-                uriHandler.openUri("https://github.com/JustDeax/ComposeClock")
-            }
-        )
+            modifier = Modifier.weight(1f)
+        ) {
+            uriHandler.openUri("https://github.com/JustDeax/ComposeClock")
+        }
         TextActionButton(
             text = stringResource(R.string.author_github),
-            modifier = Modifier
-                .weight(1f)
-                .padding(8.dp),
-            onClick = {
-                uriHandler.openUri("https://github.com/JustDeax")
-            }
-        )
+            modifier = Modifier.weight(1f)
+        ) {
+            uriHandler.openUri("https://github.com/JustDeax")
+        }
     }
+
+//    if (showDonationDialog) {
+//        FloatingDialog(
+//
+//        ) { }
+//    }
 }
 
 @Composable
-fun TextActionButton(text: String, modifier: Modifier, onClick: () -> Unit) {
+fun TextActionButton(
+    text: String,
+    modifier: Modifier,
+    containerColor: Color = FloatingActionButtonDefaults.containerColor,
+    icon: @Composable (RowScope.() -> Unit) = {},
+    onClick: () -> Unit
+) {
     FloatingActionButton(
         onClick = onClick,
-        modifier = modifier
+        modifier = modifier.padding(4.dp),
+        containerColor = containerColor,
+        contentColor = contentColorFor(containerColor)
     ) {
-        Text(
-            text = text,
+        Row(
             modifier = Modifier.padding(8.dp),
-            softWrap = true,
-            textAlign = TextAlign.Center
-        )
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            icon()
+            Text(
+                text = text,
+                softWrap = true,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 
