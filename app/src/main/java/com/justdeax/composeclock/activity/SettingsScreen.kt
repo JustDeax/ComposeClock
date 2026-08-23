@@ -5,15 +5,18 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -30,9 +33,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -143,6 +148,7 @@ fun SettingsScreenContent(
     var showArStartWeekdayDialog by remember { mutableStateOf(false) }
     var showTmSoundPickerDialog by remember { mutableStateOf(false) }
     var showSwTapTimeActionDialog by remember { mutableStateOf(false) }
+    var showDonationDialog by remember { mutableStateOf(false) }
 
     val appThemeMode by settings.appThemeMode
         .flow.collectAsStateWithLifecycle(settings.initialThemeMode.value)
@@ -154,6 +160,8 @@ fun SettingsScreenContent(
         .flow.collectAsStateWithLifecycle(0)
     val appScreenAlwaysOn by settings.appScreenAlwaysOn
         .flow.collectAsStateWithLifecycle(false)
+    val appSettingsLaunchedTimes by settings.appSettingsLaunchedTimes
+        .flow.collectAsStateWithLifecycle(0)
     val arGraduallyIncreaseVolume by settings.arGraduallyIncreaseVolume
         .flow.collectAsStateWithLifecycle(false)
     val arSnoozeLength by settings.arSnoozeLength
@@ -173,7 +181,16 @@ fun SettingsScreenContent(
     val swTapTimeAction by settings.swTapTimeAction
         .flow.collectAsStateWithLifecycle(0)
 
-    AboutApplication()
+    LaunchedEffect(appSettingsLaunchedTimes) {
+        showDonationDialog = when (appSettingsLaunchedTimes) {
+            3, 10, 30 -> true
+            else -> false
+        }
+    }
+
+    AboutApplication(
+        showDonationDialog = { showDonationDialog = true }
+    )
 
     FloatingSpacer()
 
@@ -419,6 +436,75 @@ fun SettingsScreenContent(
         textAlign = TextAlign.Center
     )
 
+    if (showDonationDialog) {
+        val uriHandler = LocalUriHandler.current
+
+        FloatingDialog(
+            isPortrait = isPortrait,
+            title = {
+                Text(
+                    text = "If you want to support the developer you can choose service for donation",
+                    style = Typography.headlineMedium
+                )
+            },
+            text = {
+                val state = rememberScrollState()
+                Column(Modifier.verticalScroll(state)) {
+                    TextActionButton(
+                        text = "",
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = Color(0xFFFF5A16),
+                        icon = {
+                            Image(
+                                painter = painterResource(R.drawable.kofi_symbol),
+                                contentDescription = null
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                text = "Support me on Ko-Fi",
+                                color = Color(0xFF202020),
+                                fontWeight = FontWeight.Bold,
+                                softWrap = true,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    ) {
+                        uriHandler.openUri("https://github.com/JustDeax")
+                    }
+                    TextActionButton(
+                        text = "",
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = Color(0xFFF6F6F6),
+                        icon = {
+                            Image(
+                                painter = painterResource(R.drawable.boosty_symbol),
+                                contentDescription = null
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                text = "Support me on Boosty",
+                                color = Color(0xFF242B2C),
+                                fontWeight = FontWeight.Bold,
+                                softWrap = true,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    ) {
+                        uriHandler.openUri("https://github.com/JustDeax")
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showDonationDialog = false }
+                ) {
+                    Text("No, maybe later")
+                }
+            },
+            onDismissRequest = {}
+        )
+    }
+
     if (showAppThemeModeDialog) {
         ThemeModeDialog(
             isPortrait = isPortrait,
@@ -529,10 +615,8 @@ fun SettingsScreenContent(
 }
 
 @Composable
-fun AboutApplication() {
+fun AboutApplication(showDonationDialog: () -> Unit) {
     val uriHandler = LocalUriHandler.current
-
-    var showDonationDialog by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -587,7 +671,7 @@ fun AboutApplication() {
             },
             containerColor = MaterialTheme.colorScheme.surfaceTint
         ) {
-            showDonationDialog = true
+            showDonationDialog()
         }
     }
     Row(
@@ -608,12 +692,6 @@ fun AboutApplication() {
             uriHandler.openUri("https://github.com/JustDeax")
         }
     }
-
-//    if (showDonationDialog) {
-//        FloatingDialog(
-//
-//        ) { }
-//    }
 }
 
 @Composable
@@ -766,7 +844,9 @@ fun SettingsScreenPreview() {
             ) {
                 FloatingPage {
                     Column(Modifier.fillMaxSize()) {
-                        AboutApplication()
+                        AboutApplication(
+                            showDonationDialog = {}
+                        )
 
                         FloatingSpacer()
 

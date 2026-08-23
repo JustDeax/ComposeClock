@@ -99,28 +99,16 @@ fun ThemeColorPickerDialog(
                     .verticalScroll(scrollState),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (isPortrait) {
-                    Column {
-                        defaultColors.forEach { (text, colorHex, color) ->
-                            ColorBlockSurface(
-                                onClick = { onConfirm(colorHex) },
-                                color = color,
-                                text = text,
-                                isBorder = colorHex == currentColor
-                            )
-                        }
-                    }
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        defaultColors.forEach { (text, colorHex, color) ->
-                            ColorBlockSurface(
-                                onClick = { onConfirm(colorHex) },
-                                modifier = Modifier.weight(1f),
-                                color = color,
-                                text = text,
-                                isBorder = colorHex == currentColor
-                            )
-                        }
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow {
+                    defaultColors.forEach { (text, colorHex, color) ->
+                        ColorBlockSurface(
+                            onClick = { onConfirm(colorHex) },
+                            modifier = Modifier.weight(1f),
+                            color = color,
+                            text = text,
+                            isBorder = colorHex == currentColor
+                        )
                     }
                 }
 

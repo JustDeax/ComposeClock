@@ -105,7 +105,8 @@ class StopwatchViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             dataStoreManager.apply {
                 val data = userPreferences.first()
-                if (!(data[swNotificationMode.key] ?: swNotificationMode.default)) {
+                val notificationMode = data[swNotificationMode.key] ?: swNotificationMode.default
+                if (!notificationMode) {
                     val stopwatchState = StopwatchState(
                         elapsedTimeBeforePause = data[swElapsedTimeBeforePause.key]
                             ?: swElapsedTimeBeforePause.default,

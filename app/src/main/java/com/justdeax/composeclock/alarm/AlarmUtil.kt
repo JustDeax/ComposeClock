@@ -33,6 +33,8 @@ enum class AlarmVolumeButtonAction(
     )
 }
 
+const val SPACING = "   "
+
 @Immutable
 @Serializable
 data class Alarm(
@@ -63,8 +65,6 @@ data class Alarm(
     @SerialName("id")
     val id: String = UUID.randomUUID().toString()
 ) {
-    private val spacing = "   "
-
     fun toLocalizedWeekdaysText(context: Context, weekdaysOrder: WeekdaysOrder): String {
         if (weekdays.isEmpty()) {
             val words = if (enable) {
@@ -72,7 +72,7 @@ data class Alarm(
             } else {
                 context.getString(R.string.not_scheduled)
             }
-            return "$words$spacing$name"
+            return "$words$SPACING$name"
         }
 
         val sortedDays = weekdays.sortedBy { weekdaysOrder.getOrder(it) }
@@ -90,7 +90,7 @@ data class Alarm(
             sortedDays.joinToString(" ") { context.getString(it.titleRes) }
         }
 
-        return "$words$spacing$name"
+        return "$words$SPACING$name"
     }
 }
 

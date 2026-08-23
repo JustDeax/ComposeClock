@@ -22,6 +22,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val appThemePaletteStyle = dataStoreManager.appThemePaletteStyle
     val appStartPage = dataStoreManager.appStartPage
     val appScreenAlwaysOn = dataStoreManager.appScreenAlwaysOn
+    val appSettingsLaunchedTimes = dataStoreManager.appSettingsLaunchedTimes
 
     val arGraduallyIncreaseVolume = dataStoreManager.arGraduallyIncreaseVolume
     val arSnoozeLength = dataStoreManager.arSnoozeLength
@@ -51,6 +52,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             dataStoreManager.clearSettingsDataStore()
             updateArFirstWeekday()
+        }
+    }
+
+    fun appSettingsLaunchedTimesIncrease() {
+        viewModelScope.launch {
+            appSettingsLaunchedTimes.set(appSettingsLaunchedTimes.flow.first() + 1)
         }
     }
 

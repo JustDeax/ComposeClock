@@ -129,6 +129,7 @@
     <string name="tomorrow">Tomorrow</string>
     <string name="not_scheduled">Not scheduled</string>
     <string name="time_left_until_alarm_value">Time left until alarm: %s</string>
+    <string name="swipe_to_delete_the_alarm">Swipe to delete the alarm</string>
 
     <string name="ar_channel">Alarm Channel</string>
     <string name="ar_notification">Alarm is ringing</string>
@@ -190,16 +191,14 @@
     <!-- Timer Settings -->
     <string name="timer_tips">Timer tips</string>
     <string name="timer_tips_desc">
-"Tap time action:
-     Tap the time display to:
-        - pause (if running)
-        - start/resume (if stopped)
-        - reset (if finished).
+"Tap time action, tap the time display to:
+• pause (if running)
+• start/resume (if stopped)
+• reset (if finished)
 
-Hold time action:
-     Long press to:
-        - turn off the timer (if started)
-        - or clear input digits."
+Hold time action, long press to:
+• turn off the timer (if started)
+• or clear input digits"
     </string>
     <string name="choose_timer_sound">Select timer expired sound</string>
     <string name="timer_expired">Timer expired</string>

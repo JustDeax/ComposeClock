@@ -38,6 +38,7 @@ class DataStoreManager(context: Context) {
         preference(intPreferencesKey("AT_PS"), AppThemePaletteStyle.TonalSpot.ordinal)
     val appStartPage = preference(intPreferencesKey("A_SP"), DEFAULT_PAGE.ordinal)
     val appScreenAlwaysOn = preference(booleanPreferencesKey("A_SAO"), false)
+    val appSettingsLaunchedTimes = userPreference(intPreferencesKey("A_SLT"), 0)
 
     //Alarm (ar)
     val arGraduallyIncreaseVolume = preference(booleanPreferencesKey("AR_GIV"), false)
@@ -62,7 +63,7 @@ class DataStoreManager(context: Context) {
     //WITHOUT LONG BREAK TIME
 
     //Stopwatch (sw)
-    val swNotificationMode = preference(booleanPreferencesKey("SW_NM"), true)
+    val swNotificationMode = userPreference(booleanPreferencesKey("SW_NM"), true)
     val swTapTimeAction =
         preference(intPreferencesKey("SW_TTA"), StopwatchTapAction.RESUME_PAUSE.ordinal)
     val swElapsedTimeBeforePause = userPreference(longPreferencesKey("SW_ETP"), 0L)

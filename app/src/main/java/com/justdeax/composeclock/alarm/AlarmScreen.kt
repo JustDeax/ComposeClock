@@ -12,6 +12,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -351,11 +352,19 @@ fun AlarmItem(
             }
         },
     ) {
+        val swipeToDelete = stringResource(R.string.swipe_to_delete_the_alarm)
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
-                .clickable { editBottomSheetAction() },
+                .combinedClickable(
+                    onClick = {
+                        editBottomSheetAction()
+                    },
+                    onLongClick = {
+                        ToastManager.show(swipeToDelete)
+                    }
+                ),
             shape = RoundedCornerShape(24.dp),
             color =
                 if (alarm.enable) activeBackground
