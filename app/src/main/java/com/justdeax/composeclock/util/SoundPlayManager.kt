@@ -20,11 +20,17 @@ class SoundPlayManager(private val context: Context) {
     private var vibrator: Vibrator? = null
 
     fun start(
-        soundUri: String,
+        stringSoundUri: String,
         gradually: Boolean,
         vibrate: Boolean,
         @RawRes standardSoundRawRes: Int
     ) {
+        if (vibrate) {
+            startVibration()
+        }
+
+        if (stringSoundUri == SoundUtil.SILENT) return
+
         val attributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -37,18 +43,14 @@ class SoundPlayManager(private val context: Context) {
         val defaultSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             ?: standardSoundUri
-        val uri = when (soundUri) {
+        val uri = when (stringSoundUri) {
             SoundUtil.ALARM_IS_RINGING, SoundUtil.TIMER_EXPIRED -> standardSoundUri
             SoundUtil.ALARM_SYSTEM_DEFAULT, SoundUtil.TIMER_SYSTEM_DEFAULT -> defaultSoundUri
-            else -> soundUri.toUri()
+            else -> stringSoundUri.toUri()
         }
 
         if (!playUri(uri, attributes, gradually)) {
             playUri(standardSoundUri, attributes, gradually)
-        }
-
-        if (vibrate) {
-            startVibration()
         }
     }
 
@@ -109,7 +111,7 @@ class SoundPlayManager(private val context: Context) {
             context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
         }
         val pattern = longArrayOf(0, 500, 250, 500)
-        vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
+        vibrator?.vibrate(VibrationEffect.createWaveform(pattern, Int.MAX_VALUE))
     }
 
     fun stop() {
