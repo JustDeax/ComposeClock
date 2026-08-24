@@ -429,10 +429,12 @@ fun SettingsScreenContent(settings: SettingsViewModel) {
     )
 
     if (showDonationDialog) {
+        val bigThanksForTheDonate = stringResource(R.string.big_thanks_for_the_donate)
         DonationDialog(
             disableAutoShowDonationDialog = {
+                showDonationDialog = false
                 ToastManager.show(
-                    message = "\n\uD83C\uDF89Thanks a lot for the donation; I hope you enjoy my projects\n", //TODO
+                    message = bigThanksForTheDonate,
                     duration = 5000
                 )
                 settings.set(settings.appSettingsLaunchCount, Int.MIN_VALUE)
@@ -603,7 +605,7 @@ fun AboutApplication(showDonationDialog: () -> Unit) {
                 contentDescription = null
             )
             Text(
-                text = "Support Development (Donate)", //TODO
+                text = stringResource(R.string.support_development_donate),
                 softWrap = true,
                 textAlign = TextAlign.Center
             )

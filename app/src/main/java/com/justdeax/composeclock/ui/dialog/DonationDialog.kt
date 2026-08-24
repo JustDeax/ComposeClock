@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -84,7 +86,7 @@ fun DonationDialog(
                     contentDescription = null
                 )
                 Text(
-                    text = "Support Development", //TODO
+                    text = stringResource(R.string.support_development),
                     style = Typography.headlineMedium
                 )
             }
@@ -92,12 +94,13 @@ fun DonationDialog(
         text = {
             Column(Modifier.verticalScroll(scrollState)) {
                 Text(
-                    text = "Compose Clock is a free, ad-free, open-source app built in my free time. Your support fuels future high-quality open-source projects!",
-                    fontSize = 14.sp, //TODO
+                    text = stringResource(R.string.support_development_desc),
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Normal
                 )
+                Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "\nRecommend:", //TODO
+                    text = stringResource(R.string.recommend),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -116,14 +119,15 @@ fun DonationDialog(
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        text = "Support me on Ko-Fi", //TODO
+                        text = stringResource(R.string.kofi),
                         style = titleTextStyle,
                         color = Color(0xFF202020),
                         softWrap = true
                     )
                 }
+                Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "\nOther method:", //TODO
+                    text = stringResource(R.string.other_method),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -139,7 +143,7 @@ fun DonationDialog(
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        text = "Support me on Boosty", //TODO
+                        text = stringResource(R.string.boost_y),
                         style = titleTextStyle,
                         color = Color(0xFF242B2C),
                         softWrap = true
@@ -151,7 +155,7 @@ fun DonationDialog(
             TextButton(
                 onClick = onDismiss
             ) {
-                Text("No, maybe later") //TODO
+                Text(stringResource(R.string.no_maybe_later))
             }
         },
         onDismissRequest = {}
