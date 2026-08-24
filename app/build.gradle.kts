@@ -13,7 +13,7 @@ android {
         applicationId = "com.justdeax.composeclock"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
+        versionCode = 5
         versionName = "1.0 RC"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
