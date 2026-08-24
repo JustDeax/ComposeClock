@@ -35,7 +35,7 @@ class RingingActivity : ComponentActivity() {
         return when (keyCode) {
             KeyEvent.KEYCODE_VOLUME_UP,
             KeyEvent.KEYCODE_VOLUME_DOWN -> {
-                false //false if volume button action
+                false //false if volume button action not using
             }
 
             else -> super.onKeyDown(keyCode, event)

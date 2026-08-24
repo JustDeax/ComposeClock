@@ -7,13 +7,11 @@ import com.justdeax.composeclock.data.AppThemePaletteStyle
 
 @Composable
 fun ThemePaletteStyleDialog(
-    isPortrait: Boolean,
     currentIndex: Int,
     onDismiss: () -> Unit,
     onConfirm: (Int) -> Unit
 ) {
     RadioDialog(
-        isPortrait = isPortrait,
         title = stringResource(R.string.choose_app_palette_style),
         currentIndex = currentIndex,
         options = AppThemePaletteStyle.entries.map { stringResource(it.titleRes) }

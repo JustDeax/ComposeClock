@@ -243,4 +243,3 @@ fun canUseFullScreenIntent(context: Context): Boolean {
         true
     }
 }
-

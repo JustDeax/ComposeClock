@@ -1,7 +1,6 @@
 package com.justdeax.composeclock.activity
 
 import android.content.Intent
-import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -17,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,11 +38,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
@@ -59,12 +59,14 @@ import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.AppThemePaletteStyle
 import com.justdeax.composeclock.data.SettingsViewModel
 import com.justdeax.composeclock.ui.AppTheme
+import com.justdeax.composeclock.ui.AppToast
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
 import com.justdeax.composeclock.ui.FloatingDropdownMenu
 import com.justdeax.composeclock.ui.FloatingDropdownMenuItem
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.FloatingSpacer
 import com.justdeax.composeclock.ui.ScreenSettingsRow
+import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.dialog.AlarmFirstWeekdayDialog
 import com.justdeax.composeclock.ui.dialog.AlarmSnoozeLengthDialog
@@ -72,7 +74,6 @@ import com.justdeax.composeclock.ui.dialog.AlarmVolumeButtonActionDialog
 import com.justdeax.composeclock.ui.dialog.AppStartPageDialog
 import com.justdeax.composeclock.ui.dialog.ColorSurface
 import com.justdeax.composeclock.ui.dialog.DonationDialog
-import com.justdeax.composeclock.ui.dialog.FloatingDialog
 import com.justdeax.composeclock.ui.dialog.StopwatchTapActionIcon
 import com.justdeax.composeclock.ui.dialog.StopwatchTapTimeActionDialog
 import com.justdeax.composeclock.ui.dialog.ThemeColorPickerDialog
@@ -92,7 +93,6 @@ fun SettingsScreen(
     onExit: () -> Unit
 ) {
     val scrollState = rememberScrollState()
-    val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
 
     val appThemeMode by settings.appThemeMode
         .flow.collectAsStateWithLifecycle(settings.initialThemeMode.value)
@@ -106,7 +106,7 @@ fun SettingsScreen(
             modifier = Modifier.fillMaxSize(),
             topBar = {
                 SettingsTopAppBar(onExit = onExit) {
-                    SettingsDropdownMenu(isPortrait, settings)
+                    SettingsDropdownMenu(settings)
                 }
             }
         ) { innerPadding ->
@@ -121,32 +121,27 @@ fun SettingsScreen(
                             .fillMaxWidth()
                             .verticalScroll(scrollState)
                     ) {
-                        SettingsScreenContent(
-                            isPortrait = isPortrait,
-                            settings = settings
-                        )
+                        SettingsScreenContent(settings = settings)
                     }
                 }
             }
         }
+        AppToast()
     }
 }
 
 @Composable
-fun SettingsScreenContent(
-    isPortrait: Boolean,
-    settings: SettingsViewModel
-) {
-    var showAppThemeModeDialog by remember { mutableStateOf(false) }
-    var showAppThemeColorDialog by remember { mutableStateOf(false) }
-    var showAppThemePaletteStyleDialog by remember { mutableStateOf(false) }
-    var showAppStartPageDialog by remember { mutableStateOf(false) }
-    var showArSnoozeLengthDialog by remember { mutableStateOf(false) }
-    var showArVolumeButtonActionDialog by remember { mutableStateOf(false) }
-    var showArStartWeekdayDialog by remember { mutableStateOf(false) }
-    var showTmSoundPickerDialog by remember { mutableStateOf(false) }
-    var showSwTapTimeActionDialog by remember { mutableStateOf(false) }
-    var showDonationDialog by remember { mutableStateOf(false) }
+fun SettingsScreenContent(settings: SettingsViewModel) {
+    var showAppThemeModeDialog by rememberSaveable { mutableStateOf(false) }
+    var showAppThemeColorDialog by rememberSaveable { mutableStateOf(false) }
+    var showAppThemePaletteStyleDialog by rememberSaveable { mutableStateOf(false) }
+    var showAppStartPageDialog by rememberSaveable { mutableStateOf(false) }
+    var showArSnoozeLengthDialog by rememberSaveable { mutableStateOf(false) }
+    var showArVolumeButtonActionDialog by rememberSaveable { mutableStateOf(false) }
+    var showArStartWeekdayDialog by rememberSaveable { mutableStateOf(false) }
+    var showTmSoundPickerDialog by rememberSaveable { mutableStateOf(false) }
+    var showSwTapTimeActionDialog by rememberSaveable { mutableStateOf(false) }
+    var showDonationDialog by rememberSaveable { mutableStateOf(false) }
 
     val appThemeMode by settings.appThemeMode
         .flow.collectAsStateWithLifecycle(settings.initialThemeMode.value)
@@ -158,7 +153,7 @@ fun SettingsScreenContent(
         .flow.collectAsStateWithLifecycle(0)
     val appScreenAlwaysOn by settings.appScreenAlwaysOn
         .flow.collectAsStateWithLifecycle(false)
-    val appSettingsLaunchedTimes by settings.appSettingsLaunchedTimes
+    val appSettingsLaunchCount by settings.appSettingsLaunchCount
         .flow.collectAsStateWithLifecycle(0)
     val arGraduallyIncreaseVolume by settings.arGraduallyIncreaseVolume
         .flow.collectAsStateWithLifecycle(false)
@@ -179,19 +174,15 @@ fun SettingsScreenContent(
     val swTapTimeAction by settings.swTapTimeAction
         .flow.collectAsStateWithLifecycle(0)
 
-    LaunchedEffect(appSettingsLaunchedTimes) {
-        showDonationDialog = when (appSettingsLaunchedTimes) {
-            3, 10, 30 -> true
+    LaunchedEffect(appSettingsLaunchCount) {
+        showDonationDialog = when (appSettingsLaunchCount) {
+            3, 15, 40 -> true
             else -> false
         }
     }
 
-    AboutApplication(
-        showDonationDialog = { showDonationDialog = true }
-    )
-
+    AboutApplication(showDonationDialog = { showDonationDialog = true })
     FloatingSpacer()
-
     SettingsTitle(stringResource(R.string.general))
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -436,7 +427,13 @@ fun SettingsScreenContent(
 
     if (showDonationDialog) {
         DonationDialog(
-            isPortrait = isPortrait,
+            disableAutoShowDonationDialog = {
+                ToastManager.show(
+                    message = "\n\uD83C\uDF89Thanks a lot for the donation; I hope you enjoy my projects\n",
+                    duration = 5000
+                )
+                settings.set(settings.appSettingsLaunchCount, Int.MIN_VALUE)
+            },
             onDismiss = {
                 showDonationDialog = false
             }
@@ -445,7 +442,6 @@ fun SettingsScreenContent(
 
     if (showAppThemeModeDialog) {
         ThemeModeDialog(
-            isPortrait = isPortrait,
             currentIndex = appThemeMode,
             onDismiss = { showAppThemeModeDialog = false },
             onConfirm = { i ->
@@ -457,7 +453,6 @@ fun SettingsScreenContent(
 
     if (showAppThemeColorDialog) {
         ThemeColorPickerDialog(
-            isPortrait = isPortrait,
             currentColor = appThemeColor,
             onDismiss = { showAppThemeColorDialog = false },
             onConfirm = { i ->
@@ -469,7 +464,6 @@ fun SettingsScreenContent(
 
     if (showAppThemePaletteStyleDialog) {
         ThemePaletteStyleDialog(
-            isPortrait = isPortrait,
             currentIndex = appThemePaletteStyle,
             onDismiss = { showAppThemePaletteStyleDialog = false },
             onConfirm = { i ->
@@ -481,7 +475,6 @@ fun SettingsScreenContent(
 
     if (showAppStartPageDialog) {
         AppStartPageDialog(
-            isPortrait = isPortrait,
             currentIndex = appStartPage,
             onDismiss = { showAppStartPageDialog = false },
             onConfirm = { i ->
@@ -493,7 +486,6 @@ fun SettingsScreenContent(
 
     if (showArSnoozeLengthDialog) {
         AlarmSnoozeLengthDialog(
-            isPortrait = isPortrait,
             current = arSnoozeLength,
             onDismiss = { showArSnoozeLengthDialog = false },
             onConfirm = { i ->
@@ -505,7 +497,6 @@ fun SettingsScreenContent(
 
     if (showArVolumeButtonActionDialog) {
         AlarmVolumeButtonActionDialog(
-            isPortrait = isPortrait,
             currentIndex = arVolumeButtonAction,
             onDismiss = { showArVolumeButtonActionDialog = false },
             onConfirm = { i ->
@@ -517,7 +508,6 @@ fun SettingsScreenContent(
 
     if (showArStartWeekdayDialog) {
         AlarmFirstWeekdayDialog(
-            isPortrait = isPortrait,
             currentIndex = arFirstWeekday,
             onDismiss = { showArStartWeekdayDialog = false },
             onConfirm = { i ->
@@ -529,7 +519,6 @@ fun SettingsScreenContent(
 
     if (showTmSoundPickerDialog) {
         TimerSoundPickerDialog(
-            isPortrait = isPortrait,
             currentUri = tmSoundUri,
             onDismiss = { showTmSoundPickerDialog = false },
             onConfirm = { i ->
@@ -541,7 +530,6 @@ fun SettingsScreenContent(
 
     if (showSwTapTimeActionDialog) {
         StopwatchTapTimeActionDialog(
-            isPortrait = isPortrait,
             currentIndex = swTapTimeAction,
             onDismiss = { showSwTapTimeActionDialog = false },
             onConfirm = { i ->
@@ -702,10 +690,7 @@ fun SettingsTopAppBar(
 }
 
 @Composable
-fun SettingsDropdownMenu(
-    isPortrait: Boolean,
-    settings: SettingsViewModel
-) {
+fun SettingsDropdownMenu(settings: SettingsViewModel) {
     var showTopAppBarMenu by remember { mutableStateOf(false) }
     var showResetSettingsDialog by remember { mutableStateOf(false) }
 
@@ -728,8 +713,7 @@ fun SettingsDropdownMenu(
     }
 
     if (showResetSettingsDialog) {
-        FloatingDialog(
-            isPortrait = isPortrait,
+        AlertDialog(
             title = {
                 Text(stringResource(R.string.reset_all_settings))
             },

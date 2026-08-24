@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,7 +43,6 @@ import com.justdeax.composeclock.ui.Typography
 
 @Composable
 fun ThemeColorPickerDialog(
-    isPortrait: Boolean,
     currentColor: Int,
     onDismiss: () -> Unit,
     onConfirm: (Int) -> Unit
@@ -66,8 +66,7 @@ fun ThemeColorPickerDialog(
             .map { (h, s, l) -> Color.hsl(h, s, l) }
     }
 
-    FloatingDialog(
-        isPortrait = isPortrait,
+    AlertDialog(
         title = {
             Text(
                 text = stringResource(R.string.choose_app_color),

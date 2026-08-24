@@ -98,10 +98,7 @@ import com.justdeax.composeclock.util.TimeF
 import kotlinx.coroutines.launch
 
 @Composable
-fun AlarmScreen(
-    isPortrait: Boolean,
-    alarm: AlarmViewModel
-) {
+fun AlarmScreen(alarm: AlarmViewModel) {
     val alarms by alarm.alarms.collectAsStateWithLifecycle()
     val weekdaysOrder by alarm.weekdaysOrderState.collectAsStateWithLifecycle()
     val isVolumeLow by alarm.isVolumeLow.collectAsStateWithLifecycle()
@@ -121,7 +118,6 @@ fun AlarmScreen(
     }
 
     AlarmScreenContent(
-        isPortrait = isPortrait,
         alarms = alarms,
         weekdaysOrder = weekdaysOrder,
         isVolumeLow = isVolumeLow,
@@ -134,7 +130,6 @@ fun AlarmScreen(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AlarmScreenContent(
-    isPortrait: Boolean,
     alarms: List<Alarm>,
     weekdaysOrder: WeekdaysOrder,
     isVolumeLow: Boolean,
@@ -228,7 +223,6 @@ fun AlarmScreenContent(
         }
 
         TimePickerDialog(
-            isPortrait = isPortrait,
             timeInMinutes = currentAlarm?.timeInMinutes ?: 0,
             is24Hour = is24Hour,
             onDismiss = { timePickerAlarmId = null }
@@ -254,7 +248,6 @@ fun AlarmScreenContent(
         } ?: return
 
         EditBottomSheet(
-            isPortrait = isPortrait,
             is24Hour = is24Hour,
             weekdaysOrder = weekdaysOrder,
             alarm = currentAlarm,
@@ -489,7 +482,6 @@ fun GreetingSurface(isVolumeLow: Boolean) {
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun EditBottomSheet(
-    isPortrait: Boolean,
     is24Hour: Boolean,
     weekdaysOrder: WeekdaysOrder,
     alarm: Alarm,
@@ -736,7 +728,6 @@ fun EditBottomSheet(
 
     if (showSoundPickerDialog) {
         AlarmSoundPickerDialog(
-            isPortrait = isPortrait,
             currentUri = uiAlarm.soundUri,
             onDismiss = { showSoundPickerDialog = false },
             onConfirm = { i ->
@@ -862,7 +853,6 @@ fun AlarmAppScreenPreview() {
         page = Page.Alarm
     ) {
         AlarmScreenContent(
-            isPortrait = true,
             alarms = alarms,
             weekdaysOrder = WeekdaysOrder(Weekday.MONDAY.ordinal),
             isVolumeLow = false,

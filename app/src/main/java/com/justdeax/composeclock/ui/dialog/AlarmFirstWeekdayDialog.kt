@@ -9,13 +9,11 @@ import com.justdeax.composeclock.alarm.WeekdaysOrder
 
 @Composable
 fun AlarmFirstWeekdayDialog(
-    isPortrait: Boolean,
     currentIndex: Int,
     onDismiss: () -> Unit,
     onConfirm: (Int) -> Unit
 ) {
     RadioDialog(
-        isPortrait = isPortrait,
         title = stringResource(R.string.choose_first_weekday),
         currentIndex = currentIndex,
         options = Weekday.entries.map { stringResource(it.titleRes) }.toTypedArray(),

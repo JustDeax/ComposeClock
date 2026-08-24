@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -29,7 +30,6 @@ import com.justdeax.composeclock.ui.Typography
 
 @Composable
 fun RadioDialog(
-    isPortrait: Boolean,
     title: String,
     options: Array<String>,
     currentIndex: Int,
@@ -40,8 +40,7 @@ fun RadioDialog(
     var selectedIndex by remember(currentIndex) { mutableIntStateOf(currentIndex) }
     val scrollState = rememberScrollState()
 
-    FloatingDialog(
-        isPortrait = isPortrait,
+    AlertDialog(
         title = {
             Text(
                 text = title,

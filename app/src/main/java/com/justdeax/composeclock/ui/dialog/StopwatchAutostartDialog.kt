@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,8 +28,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun StopwatchAutostartDialog(
-    isPortrait: Boolean,
-    startStopwatch: () -> Unit
+    startStopwatch: () -> Unit,
+    onDismiss: () -> Unit
 ) {
     var timeLeft by remember { mutableIntStateOf(5) }
     var isFinished by remember { mutableStateOf(false) }
@@ -43,8 +44,7 @@ fun StopwatchAutostartDialog(
         }
     }
 
-    FloatingDialog(
-        isPortrait = isPortrait,
+    AlertDialog(
         title = { Text(stringResource(R.string.autostart)) },
         text = {
             val scrollState = rememberScrollState()
@@ -77,6 +77,6 @@ fun StopwatchAutostartDialog(
                 )
             }
         },
-        onDismissRequest = startStopwatch
+        onDismissRequest = onDismiss
     )
 }

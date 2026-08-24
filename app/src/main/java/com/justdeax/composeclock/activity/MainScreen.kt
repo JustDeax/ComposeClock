@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -126,7 +127,6 @@ fun MainScreen(
                         },
                         actions = {
                             MainDropdownMenu(
-                                isPortrait = true,
                                 settings = settings,
                                 appThemeData = appThemeData,
                                 swIsStarted = stopwatch.isStarted.collectAsStateWithLifecycle().value,
@@ -186,7 +186,6 @@ fun MainScreen(
                             }
                         }
                         MainDropdownMenu(
-                            isPortrait = false,
                             settings = settings,
                             appThemeData = appThemeData,
                             swIsStarted = stopwatch.isStarted.collectAsStateWithLifecycle().value,
@@ -227,7 +226,7 @@ fun MainScreenContent(
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
     FloatingPage(paddingValues) {
         when (page) {
-            Page.Alarm -> AlarmScreen(isPortrait, alarm)
+            Page.Alarm -> AlarmScreen(alarm)
             Page.Timer -> TimerScreen(isPortrait, timer)
             Page.Stopwatch -> StopwatchScreen(isPortrait, stopwatch)
             Page.WorldClock -> WorldClockScreen()
@@ -237,7 +236,6 @@ fun MainScreenContent(
 
 @Composable
 fun MainDropdownMenu(
-    isPortrait: Boolean,
     settings: SettingsViewModel,
     appThemeData: AppThemeData,
     swIsStarted: Boolean,
@@ -245,14 +243,14 @@ fun MainDropdownMenu(
     page: Page
 ) {
     val context = LocalContext.current
-    var showMenu by remember { mutableStateOf(false) }
 
-    var showArSnoozeLengthDialog by remember { mutableStateOf(false) }
-    var showArVolumeButtonActionDialog by remember { mutableStateOf(false) }
-    var showTmTipsDialog by remember { mutableStateOf(false) }
-    var showTmSoundPickerDialog by remember { mutableStateOf(false) }
-    var showSwAutostartDialog by remember { mutableStateOf(false) }
-    var showSwTapTimeActionDialog by remember { mutableStateOf(false) }
+    var showMenu by rememberSaveable { mutableStateOf(false) }
+    var showArSnoozeLengthDialog by rememberSaveable { mutableStateOf(false) }
+    var showArVolumeButtonActionDialog by rememberSaveable { mutableStateOf(false) }
+    var showTmTipsDialog by rememberSaveable { mutableStateOf(false) }
+    var showTmSoundPickerDialog by rememberSaveable { mutableStateOf(false) }
+    var showSwAutostartDialog by rememberSaveable { mutableStateOf(false) }
+    var showSwTapTimeActionDialog by rememberSaveable { mutableStateOf(false) }
 
     val arGraduallyIncreaseVolume by settings.arGraduallyIncreaseVolume
         .flow.collectAsStateWithLifecycle(false)
@@ -453,7 +451,6 @@ fun MainDropdownMenu(
 
     if (showArSnoozeLengthDialog) {
         AlarmSnoozeLengthDialog(
-            isPortrait = isPortrait,
             current = arSnoozeLength,
             onDismiss = { showArSnoozeLengthDialog = false },
             onConfirm = { i ->
@@ -465,7 +462,6 @@ fun MainDropdownMenu(
 
     if (showArVolumeButtonActionDialog) {
         AlarmVolumeButtonActionDialog(
-            isPortrait = isPortrait,
             currentIndex = arVolumeButtonAction,
             onDismiss = { showArVolumeButtonActionDialog = false },
             onConfirm = { i ->
@@ -476,14 +472,13 @@ fun MainDropdownMenu(
     }
 
     if (showTmTipsDialog) {
-        TimerTipsDialog(isPortrait) {
-            showTmTipsDialog = false
-        }
+        TimerTipsDialog(
+            onDismiss = { showTmTipsDialog = false }
+        )
     }
 
     if (showTmSoundPickerDialog) {
         TimerSoundPickerDialog(
-            isPortrait = isPortrait,
             currentUri = tmSoundUri,
             onDismiss = { showTmSoundPickerDialog = false },
             onConfirm = { i ->
@@ -494,15 +489,19 @@ fun MainDropdownMenu(
     }
 
     if (showSwAutostartDialog) {
-        StopwatchAutostartDialog(isPortrait) {
-            showSwAutostartDialog = false
-            swAutostart()
-        }
+        StopwatchAutostartDialog(
+            startStopwatch = {
+                showSwAutostartDialog = false
+                swAutostart()
+            },
+            onDismiss = {
+                showSwAutostartDialog = false
+            }
+        )
     }
 
     if (showSwTapTimeActionDialog) {
         StopwatchTapTimeActionDialog(
-            isPortrait = isPortrait,
             currentIndex = swTapTimeAction,
             onDismiss = { showSwTapTimeActionDialog = false },
             onConfirm = { i ->

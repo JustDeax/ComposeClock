@@ -38,7 +38,7 @@ class DataStoreManager(context: Context) {
         preference(intPreferencesKey("AT_PS"), AppThemePaletteStyle.TonalSpot.ordinal)
     val appStartPage = preference(intPreferencesKey("A_SP"), DEFAULT_PAGE.ordinal)
     val appScreenAlwaysOn = preference(booleanPreferencesKey("A_SAO"), false)
-    val appSettingsLaunchedTimes = userPreference(intPreferencesKey("A_SLT"), 0)
+    val appSettingsLaunchCount = userPreference(intPreferencesKey("A_SLC"), 0)
 
     //Alarm (ar)
     val arGraduallyIncreaseVolume = preference(booleanPreferencesKey("AR_GIV"), false)

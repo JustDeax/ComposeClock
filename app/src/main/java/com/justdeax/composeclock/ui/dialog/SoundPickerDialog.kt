@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +24,6 @@ import com.justdeax.composeclock.util.SoundUtil
 
 @Composable
 fun SoundPickerDialog(
-    isPortrait: Boolean,
     @StringRes titleRes: Int,
     presets: Set<String>,
     currentUri: String,
@@ -46,8 +46,7 @@ fun SoundPickerDialog(
     }
     val intentTitle = stringResource(titleRes)
 
-    FloatingDialog(
-        isPortrait = isPortrait,
+    AlertDialog(
         title = {
             Text(
                 text = stringResource(titleRes),

@@ -13,7 +13,7 @@ class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settingsViewModel.setupActivityData(intent)
-        settingsViewModel.appSettingsLaunchedTimesIncrease()
+        settingsViewModel.appSettingsLaunchCountIncrease()
         enableEdgeToEdge()
         setContent {
             SettingsScreen(
