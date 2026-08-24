@@ -1,0 +1,249 @@
+<resources>
+    <string name="app_name">Compose Clock</string>
+
+    <!-- Common -->
+    <string name="ok">Aceptar</string>
+    <string name="close">Cerrar</string>
+    <string name="apply">Aplicar</string>
+    <string name="cancel">Cancelar</string>
+
+    <!-- Sound -->
+    <string name="sound">Sonido</string>
+    <string name="sound_value">Sonido: %s</string>
+
+    <string name="silent">Silencioso</string>
+    <string name="system_default">Predeterminado del sistema</string>
+    <string name="custom">Añadir personalizado…</string>
+    <string name="unknown">Desconocido</string>
+
+    <!-- TimeF -->
+    <plurals name="days">
+        <item quantity="one">%d día</item>
+        <item quantity="many">%d de días</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d hora</item>
+        <item quantity="many">%d de horas</item>
+        <item quantity="other">%d horas</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="many">%d de minutos</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="many">%d de segundos</item>
+        <item quantity="other">%d segundos</item>
+    </plurals>
+    <string name="h_">"%1$d h "</string>
+    <string name="m_">"%1$d min "</string>
+    <string name="s_">"%1$d s "</string>
+
+    <!-- Permission -->
+    <string name="permissions_required">Permisos requeridos</string>
+    <string name="permissions_notification">Notificaciones</string>
+    <string name="permissions_notification_required">Necesario para el funcionamiento de alarmas, temporizador y cronómetro. Por favor, concede este permiso.</string>
+    <string name="permissions_alarm">Alarmas y recordatorios</string>
+    <string name="permissions_alarm_required">Necesario para las alarmas. Por favor, concede este permiso.</string>
+    <string name="permissions_full_screen_intent">Pantalla completa</string>
+    <string name="permissions_full_screen_intent_required">Necesario para mostrar la alarma sonando y la pantalla de temporizador finalizado sobre la pantalla de bloqueo. Por favor, concede este permiso.</string>
+    <string name="grant">Conceder</string>
+
+    <!-- Donation -->
+    <string name="support_development">Apoyar el desarrollo</string>
+    <string name="support_development_donate">Apoyar el desarrollo (Donar)</string>
+    <string name="support_development_desc">Compose Clock es una aplicación gratuita, sin anuncios y de código abierto creada en mi tiempo libre. ¡Tu apoyo impulsa futuros proyectos!</string>
+    <string name="recommend">Recomendado:</string>
+    <string name="kofi">Apóyame en Ko-Fi</string>
+    <string name="other_method">Otro método:</string>
+    <string name="boost_y">Apóyame en Boosty</string>
+    <string name="no_maybe_later">Tal vez más tarde</string>
+
+    <string name="big_thanks_for_the_donate">\n🎉 ¡Muchas gracias por la donación! Espero que disfrutes de mis proyectos.\n</string>
+
+    <!-- Page -->
+    <string name="alarm">Alarma</string>
+    <string name="timer">Temporizador</string>
+    <string name="stopwatch">Cronómetro</string>
+    <string name="world_clock">Reloj mundial</string>
+
+    <!-- Alarm and World clock -->
+    <string name="open_screen_saver">Salvapantallas</string>
+    <string name="add">Añadir alarma o reloj</string>
+    <string name="open_menu">Abrir menú</string>
+    <string name="hold_to_exit">Mantén pulsado para salir del salvapantallas</string>
+
+    <!-- Timer and Stopwatch -->
+    <string name="start">Iniciar</string>
+    <string name="resume">Reanudar</string>
+    <string name="pause">Pausa</string>
+    <string name="stop">Detener</string>
+
+    <!-- Settings Screen -->
+    <string name="settings">Todos los ajustes</string>
+
+    <string name="reset">Restablecer</string>
+    <string name="reset_all_settings">¿Restablecer todos los ajustes?</string>
+
+    <string name="by_justdeax">por JustDeax</string>
+    <string name="app_version_value">Versión: %s\nBuscar actualizaciones</string>
+    <string name="app_name_value">Compose Clock %s\npor JustDeax</string>
+    <string name="application_github">GitHub de\nla aplicación</string>
+    <string name="author_github">GitHub del\nautor</string>
+
+    <!-- General Settings -->
+    <string name="general">General</string>
+
+    <string name="language">Idioma</string>
+    <string name="choose">Seleccionar</string>
+    <string name="theme">Tema</string>
+    <string name="choose_app_theme">Seleccionar tema</string>
+    <string name="system">Predeterminado del sistema</string>
+    <string name="amoled">AMOLED</string>
+    <string name="dark">Oscuro</string>
+    <string name="light">Claro</string>
+
+    <string name="app_color">Color de la aplicación</string>
+    <string name="choose_app_color">Seleccionar color de la aplicación</string>
+    <string name="standard_color">Color estándar</string>
+    <string name="dynamic_color">Basado en el fondo de pantalla</string>
+
+    <string name="app_palette_style">Estilo de paleta</string>
+    <string name="choose_app_palette_style">Seleccionar estilo de paleta</string>
+    <string name="tonal_spot">Predeterminado (Tonal Spot)</string>
+    <string name="expressive">Expresivo 🆕</string>
+    <string name="vibrant">Vibrante</string>
+    <string name="monochrome">Monocromo</string>
+
+    <string name="start_page">Pantalla de inicio</string>
+    <string name="choose_app_start_page">Seleccionar pantalla de inicio</string>
+
+    <string name="screen_always_on">Pantalla siempre encendida</string>
+
+    <string name="gradually_increase_volume">Aumentar volumen gradualmente</string>
+    <string name="vibrate">Vibración</string>
+
+    <!-- Alarm Screen -->
+    <string name="good_morning">Buenos días</string>
+    <string name="good_afternoon">Buenas tardes</string>
+    <string name="good_evening">Buenas noches</string>
+    <string name="good_night">Buenas noches</string>
+    <string name="alarm_volume_is_low">El volumen de la alarma es bajo</string>
+    <string name="open_settings">Abrir ajustes</string>
+
+    <string name="no_alarms">No hay alarmas\n\nPulsa «+» para crear una nueva alarma</string>
+    <string name="mon">Lun</string>
+    <string name="tue">Mar</string>
+    <string name="wed">Mié</string>
+    <string name="thu">Jue</string>
+    <string name="fri">Vie</string>
+    <string name="sat">Sáb</string>
+    <string name="sun">Dom</string>
+    <string name="today">Hoy</string>
+    <string name="tomorrow">Mañana</string>
+    <string name="not_scheduled">No programado</string>
+    <string name="remove_date">Quitar fecha</string>
+    <string name="time_left_until_alarm_value">Tiempo restante para la alarma: %s</string>
+    <string name="swipe_to_delete_the_alarm">Desliza para eliminar la alarma</string>
+
+    <string name="ar_channel">Canal de alarma</string>
+    <string name="ar_notification">La alarma está sonando</string>
+    <string name="snooze_value">Posponer %d min</string>
+    <string name="dismiss">Descartar</string>
+
+    <!-- Alarm settings -->
+    <string name="select_date">Seleccionar fecha</string>
+
+    <string name="select_time">Seleccionar hora</string>
+    <string name="d1">L</string>
+    <string name="d2">M</string>
+    <string name="d3">X</string>
+    <string name="d4">J</string>
+    <string name="d5">V</string>
+    <string name="d6">S</string>
+    <string name="d7">D</string>
+
+    <string name="edit">Editar</string>
+    <string name="name">Nombre</string>
+    <string name="alarm_name">Nombre de la alarma</string>
+    <string name="delete">Eliminar</string>
+    <string name="save">Guardar</string>
+
+    <string name="choose_alarm_sound">Seleccionar sonido de alarma</string>
+    <string name="alarm_ringing">Tono de alarma</string>
+
+    <string name="snooze_length">Duración de posposición</string>
+    <string name="choose_snooze_length">Seleccionar duración de posposición</string>
+    <string name="volume_button_action">Acción del botón de volumen</string>
+    <string name="choose_volume_button_action">Seleccionar acción del botón de volumen</string>
+    <string name="control_volume">Controlar volumen</string>
+    <string name="snooze">Posponer</string>
+    <string name="nothing">Sin acción</string>
+    <string name="first_weekday">Primer día de la semana</string>
+    <string name="choose_first_weekday">Seleccionar primer día de la semana</string>
+
+    <!-- Timer Screen -->
+    <string name="add_minute">+1 minuto</string>
+    <string name="backspace">Borrar</string>
+    <string name="next_field">Sig. campo</string>
+    <string name="enter_time_to_start">Ingresa el tiempo para iniciar</string>
+    <string name="open_saved_timers">Temporizadores guardados</string>
+    <string name="pomodoro_mode">Modo Pomodoro</string>
+    <string name="saved_timers">Temporizadores guardados</string>
+    <string name="no_saved_timers">No hay temporizadores guardados\n\nPresiona el botón para guardar el temporizador actual (excepto 00:00:00)</string>
+    <string name="add_saved_timer">Guardar temporizador</string>
+    <string name="delete_saved_timer">Eliminar temporizador</string>
+    <string name="enter_time_to_save">Ingresa el tiempo para guardar</string>
+    <string name="duplicate">Este temporizador ya está guardado</string>
+    <string name="pomodoro_timer_not_available">El modo Pomodoro no está disponible ahora</string>
+
+    <string name="tm_channel">Canal del temporizador</string>
+    <string name="tm_finish_channel">Canal de temporizador finalizado</string>
+    <string name="tm_notification">Temporizador %s</string>
+    <string name="tm_notification_paused">Temporizador %s en pausa</string>
+    <string name="tm_notification_expired">Temporizador %s finalizado</string>
+
+    <!-- Timer Settings -->
+    <string name="timer_tips">Consejos del temporizador</string>
+    <string name="timer_tips_desc">
+"Tocar la hora:
+• pausar (si está en marcha)
+• iniciar/reanudar (si está detenido)
+• restablecer (si ha finalizado)
+
+Mantener pulsada la hora:
+• apagar el temporizador (si está iniciado)
+• borrar los dígitos ingresados"
+    </string>
+    <string name="choose_timer_sound">Seleccionar sonido de finalización</string>
+    <string name="timer_expired">Tiempo agotado</string>
+
+    <!-- Stopwatch Screen -->
+    <string name="add_lap">Vuelta</string>
+    <string name="none">Ninguna</string>
+    <string name="resume_or_pause">Reanudar o Pausar</string>
+    <string name="resume_or_stop">Reanudar o Detener</string>
+    <string name="resume_or_add_lap">Reanudar o Vuelta</string>
+
+    <string name="sw_channel">Canal del cronómetro</string>
+    <string name="sw_notification">Cronómetro %s</string>
+    <string name="sw_notification_paused">Cronómetro %s en pausa</string>
+
+    <!-- Stopwatch Settings -->
+    <string name="autostart">Inicio automático</string>
+    <string name="autostart_desc">El inicio automático del cronómetro comenzará tras</string>
+    <string name="autostart_now">Iniciar ahora</string>
+
+    <string name="notification">Notificación</string>
+    <string name="restart_stopwatch_to_apply">Reinicia el cronómetro para aplicar los cambios</string>
+
+    <string name="tap_time_action">Acción al tocar la hora</string>
+    <string name="change_tap_time_action">Cambiar acción al tocar</string>
+    <string name="change_tap_time_action_desc">Puedes elegir qué acción se ejecuta al pulsar sobre el tiempo</string>
+
+    <!-- World Clock Screen -->
+    <string name="no_world_clocks">La función de reloj mundial aún no está disponible, pero se añadirá próximamente.</string>
+
+</resources>

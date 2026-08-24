@@ -1,0 +1,245 @@
+<resources>
+    <string name="app_name">Compose Clock</string>
+
+    <!-- Common -->
+    <string name="ok">ОК</string>
+    <string name="close">Жабу</string>
+    <string name="apply">Қолдану</string>
+    <string name="cancel">Бас тарту</string>
+
+    <!-- Sound -->
+    <string name="sound">Дыбыс</string>
+    <string name="sound_value">Дыбыс: %s</string>
+
+    <string name="silent">Дыбыссыз</string>
+    <string name="system_default">Жүйелік әдепкі</string>
+    <string name="custom">Өз дыбысыңды қосу…</string>
+    <string name="unknown">Белгісіз</string>
+
+    <!-- TimeF -->
+    <plurals name="days">
+        <item quantity="one">%d күн</item>
+        <item quantity="other">%d күн</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d сағат</item>
+        <item quantity="other">%d сағат</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d минут</item>
+        <item quantity="other">%d минут</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d секунд</item>
+        <item quantity="other">%d секунд</item>
+    </plurals>
+    <string name="h_">"%1$d сағ "</string>
+    <string name="m_">"%1$d мин "</string>
+    <string name="s_">"%1$d с "</string>
+
+    <!-- Permission -->
+    <string name="permissions_required">Рұқсаттар қажет</string>
+    <string name="permissions_notification">Хабарландырулар</string>
+    <string name="permissions_notification_required">Будильник, таймер және секундомердің дұрыс жұмыс істеуі үшін қажет. Қолданбаны пайдалануды жалғастыру үшін осы рұқсатты беріңіз.</string>
+    <string name="permissions_alarm">Будильник және ескертулер</string>
+    <string name="permissions_alarm_required">Будильник үшін өте маңызды. Қолданбаны пайдалануды жалғастыру үшін осы рұқсатты беріңіз.</string>
+    <string name="permissions_full_screen_intent">Толық экран режимі</string>
+    <string name="permissions_full_screen_intent_required">Будильник шырылдағанда және таймер аяқталғанда экран құлыптаулы болса да көрсету үшін қажет. Қолданбаны пайдалануды жалғастыру үшін осы рұқсатты беріңіз.</string>
+    <string name="grant">Рұқсат беру</string>
+
+    <!-- Donation -->
+    <string name="support_development">Әзірлеуді қолдау</string>
+    <string name="support_development_donate">Әзірлеуді қолдау (Донат)</string>
+    <string name="support_development_desc">Compose Clock — бұл менің бос уақытымда жасалған тегін, жарнамасыз, ашық бастапқы коды бар қолданба. Сіздің қолдауыңыз жаңа жобаларға дем береді!</string>
+    <string name="recommend">Ұсынылады:</string>
+    <string name="kofi">Ko-Fi арқылы қолдау</string>
+    <string name="other_method">Басқа әдіс:</string>
+    <string name="boost_y">Boosty арқылы қолдау</string>
+    <string name="no_maybe_later">Жоқ, кейінірек</string>
+
+    <string name="big_thanks_for_the_donate">\n🎉 Донатыңызға үлкен рақмет! Жобаларым ұнайды деп үміттенемін.\n</string>
+
+    <!-- Page -->
+    <string name="alarm">Будильник</string>
+    <string name="timer">Таймер</string>
+    <string name="stopwatch">Секундомер</string>
+    <string name="world_clock">Әлемдік уақыт</string>
+
+    <!-- Alarm and World clock -->
+    <string name="open_screen_saver">Экран сақтағыш</string>
+    <string name="add">Будильник немесе Сағат қосу</string>
+    <string name="open_menu">Мәзірді ашу</string>
+    <string name="hold_to_exit">Экран сақтағыштан шығу үшін басып тұрыңыз</string>
+
+    <!-- Timer and Stopwatch -->
+    <string name="start">Бастау</string>
+    <string name="resume">Жалғастыру</string>
+    <string name="pause">Кідірту</string>
+    <string name="stop">Тоқтату</string>
+
+    <!-- Settings Screen -->
+    <string name="settings">Барлық баптаулар</string>
+
+    <string name="reset">Қайтару</string>
+    <string name="reset_all_settings">Барлық баптауларды қайтару керек пе?</string>
+
+    <string name="by_justdeax">авторы: JustDeax</string>
+    <string name="app_version_value">Нұсқасы: %s\nЖаңартуды тексеру</string>
+    <string name="app_name_value">Compose Clock %s\nавторы: JustDeax</string>
+    <string name="application_github">Қолданбаның\nGitHub беті</string>
+    <string name="author_github">Автордың\nGitHub беті</string>
+
+    <!-- General Settings -->
+    <string name="general">Жалпы</string>
+
+    <string name="language">Тіл</string>
+    <string name="choose">Таңдау</string>
+    <string name="theme">Тақырып</string>
+    <string name="choose_app_theme">Қолданба тақырыбын таңдаңыз</string>
+    <string name="system">Жүйелік</string>
+    <string name="amoled">AMOLED</string>
+    <string name="dark">Күңгірт</string>
+    <string name="light">Жарық</string>
+
+    <string name="app_color">Қолданба түсі</string>
+    <string name="choose_app_color">Қолданба түсін таңдаңыз</string>
+    <string name="standard_color">Стандартты түс</string>
+    <string name="dynamic_color">Тұсқағазға негізделген түс</string>
+
+    <string name="app_palette_style">Палитра стилі</string>
+    <string name="choose_app_palette_style">Палитра стилін таңдаңыз</string>
+    <string name="tonal_spot">Әдепкі (Tonal Spot)</string>
+    <string name="expressive">Экспрессивті 🆕</string>
+    <string name="vibrant">Жанды</string>
+    <string name="monochrome">Монохромды</string>
+
+    <string name="start_page">Бастапқы бет</string>
+    <string name="choose_app_start_page">Бастапқы бетті таңдаңыз</string>
+
+    <string name="screen_always_on">Экран әрқашан қосулы</string>
+
+    <string name="gradually_increase_volume">Дыбыс деңгейін біртіндеп арттыру</string>
+    <string name="vibrate">Діріл</string>
+
+    <!-- Alarm Screen -->
+    <string name="good_morning">Қайырлы таң</string>
+    <string name="good_afternoon">Қайырлы күн</string>
+    <string name="good_evening">Қайырлы кеш</string>
+    <string name="good_night">Қайырлы түн</string>
+    <string name="alarm_volume_is_low">Будильник дыбысы төмен</string>
+    <string name="open_settings">Баптауларды ашу</string>
+
+    <string name="no_alarms">Будильниктер жоқ\n\nЖаңа будильник жасау үшін «+» түймесін басыңыз</string>
+    <string name="mon">Дс</string>
+    <string name="tue">Сс</string>
+    <string name="wed">Ср</string>
+    <string name="thu">Бс</string>
+    <string name="fri">Жм</string>
+    <string name="sat">Сн</string>
+    <string name="sun">Жк</string>
+    <string name="today">Бүгін</string>
+    <string name="tomorrow">Ертең</string>
+    <string name="not_scheduled">Жоспарланбаған</string>
+    <string name="remove_date">Күнді алып тастау</string>
+    <string name="time_left_until_alarm_value">Сигналға дейін қалған уақыт: %s</string>
+    <string name="swipe_to_delete_the_alarm">Будильникті жою үшін сипаңыз</string>
+
+    <string name="ar_channel">Будильник арнасы</string>
+    <string name="ar_notification">Будильник шырылдап жатыр</string>
+    <string name="snooze_value">%d минутқа кейінге қалдыру</string>
+    <string name="dismiss">Өшіру</string>
+
+    <!-- Alarm settings -->
+    <string name="select_date">Күнді таңдаңыз</string>
+
+    <string name="select_time">Уақытты таңдаңыз</string>
+    <string name="d1">Д</string>
+    <string name="d2">С</string>
+    <string name="d3">С</string>
+    <string name="d4">Б</string>
+    <string name="d5">Ж</string>
+    <string name="d6">С</string>
+    <string name="d7">Ж</string>
+
+    <string name="edit">Өңдеу</string>
+    <string name="name">Атауы</string>
+    <string name="alarm_name">Будильник атауы</string>
+    <string name="delete">Жою</string>
+    <string name="save">Сақтау</string>
+
+    <string name="choose_alarm_sound">Будильник дыбысын таңдаңыз</string>
+    <string name="alarm_ringing">Будильник шырылы</string>
+
+    <string name="snooze_length">Кейінге қалдыру ұзақтығы</string>
+    <string name="choose_snooze_length">Кейінге қалдыру ұзақтығын таңдаңыз</string>
+    <string name="volume_button_action">Дыбыс батырмасының әрекеті</string>
+    <string name="choose_volume_button_action">Дыбыс батырмасының әрекетін таңдаңыз</string>
+    <string name="control_volume">Дыбысты реттеу</string>
+    <string name="snooze">Кейінге қалдыру</string>
+    <string name="nothing">Ештеңе істемеу</string>
+    <string name="first_weekday">Аптаның бірінші күні</string>
+    <string name="choose_first_weekday">Аптаның бірінші күнін таңдаңыз</string>
+
+    <!-- Timer Screen -->
+    <string name="add_minute">+1 минут</string>
+    <string name="backspace">Өшіру</string>
+    <string name="next_field">Келесі өріс</string>
+    <string name="enter_time_to_start">Бастау үшін уақытты енгізіңіз</string>
+    <string name="open_saved_timers">Сақталған таймерлер</string>
+    <string name="pomodoro_mode">Pomodoro режимі</string>
+    <string name="saved_timers">Сақталған таймерлер</string>
+    <string name="no_saved_timers">Сақталған таймерлер жоқ\n\nАғымдағы таймерді сақтау үшін батырманы басыңыз (00:00:00 қоспағанда)</string>
+    <string name="add_saved_timer">Таймерді сақтау</string>
+    <string name="delete_saved_timer">Таймерді жою</string>
+    <string name="enter_time_to_save">Сақтау үшін уақытты енгізіңіз</string>
+    <string name="duplicate">Мұндай таймер бұрыннан бар</string>
+    <string name="pomodoro_timer_not_available">Pomodoro режимі қазір қолжетімді емес</string>
+
+    <string name="tm_channel">Таймер арнасы</string>
+    <string name="tm_finish_channel">Таймер аяқталу арнасы</string>
+    <string name="tm_notification">Таймер %s</string>
+    <string name="tm_notification_paused">Таймер %s кідіртілді</string>
+    <string name="tm_notification_expired">%s таймері аяқталды</string>
+
+    <!-- Timer Settings -->
+    <string name="timer_tips">Таймер бойынша кеңестер</string>
+    <string name="timer_tips_desc">
+"Уақытты жылдам басу:
+• кідірту (іске қосылған болса)
+• бастау/жалғастыру (тоқтатылған болса)
+• қайтару (аяқталған болса)
+
+Уақытты ұзақ басып тұру:
+• таймерді өшіру (іске қосылған болса)
+• немесе енгізілген цифрларды тазалау"
+    </string>
+    <string name="choose_timer_sound">Таймер аяқталу дыбысын таңдаңыз</string>
+    <string name="timer_expired">Уақыт аяқталды</string>
+
+    <!-- Stopwatch Screen -->
+    <string name="add_lap">Айналым</string>
+    <string name="none">Жоқ</string>
+    <string name="resume_or_pause">Жалғастыру немесе Кідірту</string>
+    <string name="resume_or_stop">Жалғастыру немесе Тоқтату</string>
+    <string name="resume_or_add_lap">Жалғастыру немесе Айналым</string>
+
+    <string name="sw_channel">Секундомер арнасы</string>
+    <string name="sw_notification">Секундомер %s</string>
+    <string name="sw_notification_paused">Секундомер %s кідіртілді</string>
+
+    <!-- Stopwatch Settings -->
+    <string name="autostart">Автобастау</string>
+    <string name="autostart_desc">Секундомердің автоматты іске қосылуы мына уақыттан кейін болады</string>
+    <string name="autostart_now">Қазір бастау</string>
+
+    <string name="notification">Хабарландыру</string>
+    <string name="restart_stopwatch_to_apply">Параметрлерді қолдану үшін секундомерді қайта іске қосыңыз</string>
+
+    <string name="tap_time_action">Уақытты басу әрекеті</string>
+    <string name="change_tap_time_action">Басу әрекетін өзгерту</string>
+    <string name="change_tap_time_action_desc">Уақыт дисплейін басқанда орындалатын әрекетті таңдай аласыз</string>
+
+    <!-- World Clock Screen -->
+    <string name="no_world_clocks">Әлемдік уақыт функциясы әлі қолжетімсіз, бірақ болашақта қосылады.</string>
+
+</resources>

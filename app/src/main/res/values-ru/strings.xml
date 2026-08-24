@@ -1,0 +1,253 @@
+<resources>
+    <string name="app_name">Compose Clock</string>
+
+    <!-- Common -->
+    <string name="ok">ОК</string>
+    <string name="close">Закрыть</string>
+    <string name="apply">Применить</string>
+    <string name="cancel">Отмена</string>
+
+    <!-- Sound -->
+    <string name="sound">Звук</string>
+    <string name="sound_value">Звук: %s</string>
+
+    <string name="silent">Без звука</string>
+    <string name="system_default">По умолчанию</string>
+    <string name="custom">Добавить свой…</string>
+    <string name="unknown">Неизвестно</string>
+
+    <!-- TimeF -->
+    <plurals name="days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дней</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d час</item>
+        <item quantity="few">%d часа</item>
+        <item quantity="many">%d часов</item>
+        <item quantity="other">%d часов</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d минута</item>
+        <item quantity="few">%d минуты</item>
+        <item quantity="many">%d минут</item>
+        <item quantity="other">%d минут</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d секунда</item>
+        <item quantity="few">%d секунды</item>
+        <item quantity="many">%d секунд</item>
+        <item quantity="other">%d секунд</item>
+    </plurals>
+    <string name="h_">"%1$d ч "</string>
+    <string name="m_">"%1$d мин "</string>
+    <string name="s_">"%1$d с "</string>
+
+    <!-- Permission -->
+    <string name="permissions_required">Требуются разрешения</string>
+    <string name="permissions_notification">Уведомления</string>
+    <string name="permissions_notification_required">Необходимо для корректной работы будильника, таймера и секундомера. Пожалуйста, предоставьте разрешение.</string>
+    <string name="permissions_alarm">Будильники и напоминания</string>
+    <string name="permissions_alarm_required">Необходимо для работы будильников. Пожалуйста, предоставьте разрешение.</string>
+    <string name="permissions_full_screen_intent">Полноэкранный режим</string>
+    <string name="permissions_full_screen_intent_required">Необходимо для отображения экрана срабатывания будильника и завершения таймера поверх экрана блокировки. Пожалуйста, предоставьте разрешение.</string>
+    <string name="grant">Предоставить</string>
+
+    <!-- Donation -->
+    <string name="support_development">Поддержать разработку</string>
+    <string name="support_development_donate">Поддержать разработку (Донат)</string>
+    <string name="support_development_desc">Compose Clock — это бесплатное открытое приложение без рекламы, созданное в свободное время. Ваша поддержка вдохновляет на создание новых проектов!</string>
+    <string name="recommend">Рекомендуем:</string>
+    <string name="kofi">Поддержать на Ko-Fi</string>
+    <string name="other_method">Другой способ:</string>
+    <string name="boost_y">Поддержать на Boosty</string>
+    <string name="no_maybe_later">Возможно позже</string>
+
+    <string name="big_thanks_for_the_donate">\n🎉 Огромное спасибо за пожертвование! Надеюсь, вам понравятся мои проекты.\n</string>
+
+    <!-- Page -->
+    <string name="alarm">Будильник</string>
+    <string name="timer">Таймер</string>
+    <string name="stopwatch">Секундомер</string>
+    <string name="world_clock">Мировые часы</string>
+
+    <!-- Alarm and World clock -->
+    <string name="open_screen_saver">Заставка</string>
+    <string name="add">Добавить будильник или часы</string>
+    <string name="open_menu">Открыть меню</string>
+    <string name="hold_to_exit">Удерживайте для выхода из заставки</string>
+
+    <!-- Timer and Stopwatch -->
+    <string name="start">Старт</string>
+    <string name="resume">Продолжить</string>
+    <string name="pause">Пауза</string>
+    <string name="stop">Стоп</string>
+
+    <!-- Settings Screen -->
+    <string name="settings">Все настройки</string>
+
+    <string name="reset">Сброс</string>
+    <string name="reset_all_settings">Сбросить все настройки?</string>
+
+    <string name="by_justdeax">от JustDeax</string>
+    <string name="app_version_value">Версия: %s\nПроверить обновления</string>
+    <string name="app_name_value">Compose Clock %s\nот JustDeax</string>
+    <string name="application_github">GitHub\nприложения</string>
+    <string name="author_github">GitHub\nавтора</string>
+
+    <!-- General Settings -->
+    <string name="general">Основные</string>
+
+    <string name="language">Язык</string>
+    <string name="choose">Выбрать</string>
+    <string name="theme">Тема</string>
+    <string name="choose_app_theme">Выберите тему приложения</string>
+    <string name="system">Системная</string>
+    <string name="amoled">AMOLED</string>
+    <string name="dark">Тёмная</string>
+    <string name="light">Светлая</string>
+
+    <string name="app_color">Цвет приложения</string>
+    <string name="choose_app_color">Выберите цвет приложения</string>
+    <string name="standard_color">Стандартный цвет</string>
+    <string name="dynamic_color">Цвет на основе обоев</string>
+
+    <string name="app_palette_style">Стиль палитры</string>
+    <string name="choose_app_palette_style">Выберите стиль палитры</string>
+    <string name="tonal_spot">По умолчанию (Tonal Spot)</string>
+    <string name="expressive">Экспрессивный 🆕</string>
+    <string name="vibrant">Яркий</string>
+    <string name="monochrome">Монохромный</string>
+
+    <string name="start_page">Стартовая страница</string>
+    <string name="choose_app_start_page">Выберите стартовую страницу</string>
+
+    <string name="screen_always_on">Экран всегда включён</string>
+
+    <string name="gradually_increase_volume">Плавное нарастание громкости</string>
+    <string name="vibrate">Вибрация</string>
+
+    <!-- Alarm Screen -->
+    <string name="good_morning">Доброе утро</string>
+    <string name="good_afternoon">Добрый день</string>
+    <string name="good_evening">Добрый вечер</string>
+    <string name="good_night">Доброй ночи</string>
+    <string name="alarm_volume_is_low">Громкость будильника низкая</string>
+    <string name="open_settings">Открыть настройки</string>
+
+    <string name="no_alarms">Нет будильников\n\nНажмите «+», чтобы создать новый будильник</string>
+    <string name="mon">Пн</string>
+    <string name="tue">Вт</string>
+    <string name="wed">Ср</string>
+    <string name="thu">Чт</string>
+    <string name="fri">Пт</string>
+    <string name="sat">Сб</string>
+    <string name="sun">Вс</string>
+    <string name="today">Сегодня</string>
+    <string name="tomorrow">Завтра</string>
+    <string name="not_scheduled">Не запланировано</string>
+    <string name="remove_date">Удалить дату</string>
+    <string name="time_left_until_alarm_value">Осталось до сигнала: %s</string>
+    <string name="swipe_to_delete_the_alarm">Смахните для удаления будильника</string>
+
+    <string name="ar_channel">Канал будильника</string>
+    <string name="ar_notification">Будильник звонит</string>
+    <string name="snooze_value">Отложить на %d мин</string>
+    <string name="dismiss">Отклонить</string>
+
+    <!-- Alarm settings -->
+    <string name="select_date">Выберите дату</string>
+
+    <string name="select_time">Выберите время</string>
+    <string name="d1">П</string>
+    <string name="d2">В</string>
+    <string name="d3">С</string>
+    <string name="d4">Ч</string>
+    <string name="d5">П</string>
+    <string name="d6">С</string>
+    <string name="d7">В</string>
+
+    <string name="edit">Редактировать</string>
+    <string name="name">Название</string>
+    <string name="alarm_name">Название будильника</string>
+    <string name="delete">Удалить</string>
+    <string name="save">Сохранить</string>
+
+    <string name="choose_alarm_sound">Выберите звук будильника</string>
+    <string name="alarm_ringing">Сигнал будильника</string>
+
+    <string name="snooze_length">Длительность повтора</string>
+    <string name="choose_snooze_length">Выберите длительность повтора</string>
+    <string name="volume_button_action">Кнопка громкости</string>
+    <string name="choose_volume_button_action">Выберите действие для кнопки громкости</string>
+    <string name="control_volume">Регулировать громкость</string>
+    <string name="snooze">Отложить</string>
+    <string name="nothing">Ничего не делать</string>
+    <string name="first_weekday">Первый день недели</string>
+    <string name="choose_first_weekday">Выберите первый день недели</string>
+
+    <!-- Timer Screen -->
+    <string name="add_minute">+1 минута</string>
+    <string name="backspace">Стереть</string>
+    <string name="next_field">След. поле</string>
+    <string name="enter_time_to_start">Введите время для старта</string>
+    <string name="open_saved_timers">Сохранённые таймеры</string>
+    <string name="pomodoro_mode">Режим Pomodoro</string>
+    <string name="saved_timers">Сохранённые таймеры</string>
+    <string name="no_saved_timers">Нет сохранённых таймеров\n\nНажмите кнопку, чтобы сохранить текущий таймер (кроме 00:00:00)</string>
+    <string name="add_saved_timer">Сохранить таймер</string>
+    <string name="delete_saved_timer">Удалить таймер</string>
+    <string name="enter_time_to_save">Введите время для сохранения</string>
+    <string name="duplicate">Такой таймер уже существует</string>
+    <string name="pomodoro_timer_not_available">Режим Pomodoro сейчас недоступен</string>
+
+    <string name="tm_channel">Канал таймера</string>
+    <string name="tm_finish_channel">Канал завершения таймера</string>
+    <string name="tm_notification">Таймер %s</string>
+    <string name="tm_notification_paused">Таймер %s на паузе</string>
+    <string name="tm_notification_expired">Таймер %s завершён</string>
+
+    <!-- Timer Settings -->
+    <string name="timer_tips">Подсказки по таймеру</string>
+    <string name="timer_tips_desc">
+"Быстрое нажатие на время:
+• пауза (если запущен)
+• запуск/продолжить (если остановлен)
+• сброс (если завершён)
+
+Долгое нажатие на время:
+• выключить таймер (если запущен)
+• очистить введённое время"
+    </string>
+    <string name="choose_timer_sound">Выберите звук окончания таймера</string>
+    <string name="timer_expired">Время истекло</string>
+
+    <!-- Stopwatch Screen -->
+    <string name="add_lap">Круг</string>
+    <string name="none">Нет</string>
+    <string name="resume_or_pause">Продолжить или Пауза</string>
+    <string name="resume_or_stop">Продолжить или Стоп</string>
+    <string name="resume_or_add_lap">Продолжить или Круг</string>
+
+    <string name="sw_channel">Канал секундомера</string>
+    <string name="sw_notification">Секундомер %s</string>
+    <string name="sw_notification_paused">Секундомер %s на паузе</string>
+
+    <!-- Stopwatch Settings -->
+    <string name="autostart">Автостарт</string>
+    <string name="autostart_desc">Автоматический запуск секундомера начнётся через</string>
+    <string name="autostart_now">Начать сейчас</string>
+
+    <string name="notification">Уведомление</string>
+    <string name="restart_stopwatch_to_apply">Перезапустите секундомер для применения настроек</string>
+
+    <string name="tap_time_action">Действие по нажатию на время</string>
+    <string name="change_tap_time_action">Изменить действие по нажатию</string>
+    <string name="change_tap_time_action_desc">Вы можете выбрать действие при нажатии на отображаемое время</string>
+
+    <!-- World Clock Screen -->
+    <string name="no_world_clocks">Функция мирового времени пока недоступна, но будет добавлена в будущих обновлениях.</string>
+
+</resources>
