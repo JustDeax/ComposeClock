@@ -65,24 +65,6 @@ fun ThemeColorPickerDialog(
             .sortedBy { it.first }
             .map { (h, s, l) -> Color.hsl(h, s, l) }
     }
-    val defaultColors = buildList {
-        add(
-            Triple(
-                stringResource(R.string.standard_color),
-                AppThemeColor.STANDARD.hex,
-                StandardColor
-            )
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            add(
-                Triple(
-                    stringResource(R.string.dynamic_color),
-                    AppThemeColor.DYNAMIC.hex,
-                    rememberAnimatedRainbowColor()
-                )
-            )
-        }
-    }
 
     FloatingDialog(
         isPortrait = isPortrait,
@@ -101,13 +83,20 @@ fun ThemeColorPickerDialog(
             ) {
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow {
-                    defaultColors.forEach { (text, colorHex, color) ->
+                    ColorBlockSurface(
+                        onClick = { onConfirm(AppThemeColor.STANDARD.hex) },
+                        modifier = Modifier.weight(1f),
+                        color = StandardColor,
+                        text = stringResource(R.string.standard_color),
+                        isBorder = currentColor == AppThemeColor.STANDARD.hex
+                    )
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         ColorBlockSurface(
-                            onClick = { onConfirm(colorHex) },
+                            onClick = { onConfirm(AppThemeColor.DYNAMIC.hex) },
                             modifier = Modifier.weight(1f),
-                            color = color,
-                            text = text,
-                            isBorder = colorHex == currentColor
+                            color = rememberAnimatedRainbowColor(),
+                            text = stringResource(R.string.dynamic_color),
+                            isBorder = currentColor == AppThemeColor.DYNAMIC.hex
                         )
                     }
                 }
@@ -123,7 +112,7 @@ fun ThemeColorPickerDialog(
                             onClick = { onConfirm(color.toArgb()) },
                             modifier = Modifier.size(52.dp),
                             color = color,
-                            isBorder = color.toArgb() == currentColor
+                            isBorder = currentColor == color.toArgb()
                         )
                     }
                 }

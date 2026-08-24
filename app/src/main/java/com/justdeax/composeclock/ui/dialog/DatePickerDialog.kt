@@ -83,12 +83,13 @@ fun DatePickerDialog(
     }
 }
 
-fun getFormattedStringFromDate(context: Context, date: LocalDate?): String {
+fun getFormattedStringFromDate(context: Context, date: LocalDate?, isNamedDate: Boolean): String {
+    if (date == null) return context.getString(R.string.not_scheduled)
+
     val today = LocalDate.now()
     return when {
-        date == null -> context.getString(R.string.not_scheduled)
-        date.isEqual(today) -> context.getString(R.string.today)
-        date.isEqual(today.plusDays(1)) -> context.getString(R.string.tomorrow)
+        isNamedDate && date.isEqual(today) -> context.getString(R.string.today)
+        isNamedDate && date.isEqual(today.plusDays(1)) -> context.getString(R.string.tomorrow)
         else -> {
             val currentLocale = Locale.getDefault()
             val pattern = DateFormat.getBestDateTimePattern(currentLocale, "MMMMd")

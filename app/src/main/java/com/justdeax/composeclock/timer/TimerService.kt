@@ -160,12 +160,17 @@ class TimerService : Service() {
     }
 
     private fun getNotification(timeText: String): Notification {
+        @SuppressLint("FullScreenIntentPolicy")
         val builder = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.hourglass_24dp_e3e3e3_fill0_wght500_grad0_opsz24)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setFullScreenIntent(appIntent, false)
             .setContentIntent(appIntent)
             .setAutoCancel(false)
             .setOngoing(true)
             .setSilent(true)
+            .setRequestPromotedOngoing(true)
 
         if (_isRunning.value) {
             builder
@@ -194,7 +199,7 @@ class TimerService : Service() {
 
         @SuppressLint("FullScreenIntentPolicy")
         val builder = NotificationCompat.Builder(this, EXPIRED_NOTIF_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.hourglass_24dp_e3e3e3_fill1_wght500_grad0_opsz24)
             .setContentTitle(
                 getString(
                     R.string.tm_notification_expired,

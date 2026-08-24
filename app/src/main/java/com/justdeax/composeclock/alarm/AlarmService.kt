@@ -97,21 +97,21 @@ class AlarmService : Service() {
         }
         notificationManager.createNotificationChannel(channel)
 
-        val fullScreenIntent = createPendingIntentActivity(alarmId, alarmName, snoozeLength)
+        val appIntent = createPendingIntentActivity(alarmId, alarmName, snoozeLength)
         val snoozeIntent =
             createPendingIntentService(REQUEST_CODE + 1, AlarmAction.SNOOZE, alarmId)
         val dismissIntent =
             createPendingIntentService(REQUEST_CODE + 2, AlarmAction.DISMISS, alarmId)
 
         @SuppressLint("FullScreenIntentPolicy")
-        val notification = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+        val builder = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
+            .setSmallIcon(R.drawable.alarm_24dp_e3e3e3_fill1_wght500_grad0_opsz24)
             .setContentTitle(getString(R.string.ar_notification))
             .setContentText(alarmName)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setFullScreenIntent(fullScreenIntent, true)
-            .setContentIntent(fullScreenIntent)
+            .setFullScreenIntent(appIntent, true)
+            .setContentIntent(appIntent)
             .setColorized(true)
             .setAutoCancel(false)
             .setOngoing(true)
@@ -121,8 +121,7 @@ class AlarmService : Service() {
                 snoozeIntent
             )
             .addAction(R.drawable.round_stop_24, getString(R.string.dismiss), dismissIntent)
-            .build()
-
+        val notification = builder.build()
         startForeground(NOTIF_ID, notification)
     }
 

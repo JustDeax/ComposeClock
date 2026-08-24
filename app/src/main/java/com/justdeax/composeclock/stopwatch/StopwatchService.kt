@@ -1,5 +1,6 @@
 package com.justdeax.composeclock.stopwatch
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -132,12 +133,17 @@ class StopwatchService : Service() {
     }
 
     private fun getNotification(timeText: String): Notification {
+        @SuppressLint("FullScreenIntentPolicy")
         val builder = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.alarm_24dp_e3e3e3_fill0_wght500_grad0_opsz24)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setFullScreenIntent(appIntent, false)
             .setContentIntent(appIntent)
             .setAutoCancel(false)
             .setOngoing(true)
             .setSilent(true)
+            .setRequestPromotedOngoing(true)
 
         val currentLaps = _laps.value
         val lapItem = if (currentLaps.isEmpty()) "" else {

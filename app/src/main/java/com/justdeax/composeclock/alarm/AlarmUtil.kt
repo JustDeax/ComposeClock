@@ -67,11 +67,11 @@ data class Alarm(
 ) {
     fun toLocalizedWeekdaysText(context: Context, weekdaysOrder: WeekdaysOrder): String {
         if (weekdays.isEmpty()) {
-            val words = if (enable) {
-                getFormattedStringFromDate(context, scheduledDay)
-            } else {
-                context.getString(R.string.not_scheduled)
-            }
+            val words = getFormattedStringFromDate(
+                context = context,
+                date = scheduledDay,
+                isNamedDate = true
+            )
             return "$words$SPACING$name"
         }
 

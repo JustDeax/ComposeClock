@@ -26,6 +26,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.FloatingActionButtonElevation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -50,10 +51,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.BuildConfig
 import com.justdeax.composeclock.R
@@ -437,60 +440,80 @@ fun SettingsScreenContent(
     )
 
     if (showDonationDialog) {
-        val uriHandler = LocalUriHandler.current
-
         FloatingDialog(
             isPortrait = isPortrait,
             title = {
-                Text(
-                    text = "If you want to support the developer you can choose service for donation",
-                    style = Typography.headlineMedium
-                )
+                Row {
+                    Icon(
+                        painter = painterResource(R.drawable.round_favorite_24),
+                        contentDescription = null
+                    )
+                    Text(
+                        text = "Support Development",
+                        style = Typography.headlineMedium
+                    )
+                }
             },
             text = {
                 val state = rememberScrollState()
+                val uriHandler = LocalUriHandler.current
+                val titleTextStyle = TextStyle(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+
                 Column(Modifier.verticalScroll(state)) {
+                    Text(
+                        text = "Compose Clock is a free, ad-free, open-source app built in my free time. Your support fuels future high-quality open-source projects!",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Normal
+                    )
+                    Text(
+                        text = "\nRecommend:",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    )
                     TextActionButton(
-                        text = "",
+                        onClick = { uriHandler.openUri("https://github.com/JustDeax") },
                         modifier = Modifier.fillMaxWidth(),
                         containerColor = Color(0xFFFF5A16),
-                        icon = {
-                            Image(
-                                painter = painterResource(R.drawable.kofi_symbol),
-                                contentDescription = null
-                            )
-                            Spacer(Modifier.width(12.dp))
-                            Text(
-                                text = "Support me on Ko-Fi",
-                                color = Color(0xFF202020),
-                                fontWeight = FontWeight.Bold,
-                                softWrap = true,
-                                textAlign = TextAlign.Center
-                            )
-                        }
+                        elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp)
                     ) {
-                        uriHandler.openUri("https://github.com/JustDeax")
+                        Image(
+                            painter = painterResource(R.drawable.kofi_symbol),
+                            contentDescription = null
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            text = "Support me on Ko-Fi",
+                            style = titleTextStyle,
+                            color = Color(0xFF202020),
+                            softWrap = true
+                        )
                     }
+                    Text(
+                        text = "\nOther method:",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    )
                     TextActionButton(
-                        text = "",
+                        onClick = { uriHandler.openUri("https://github.com/JustDeax") },
                         modifier = Modifier.fillMaxWidth(),
                         containerColor = Color(0xFFF6F6F6),
-                        icon = {
-                            Image(
-                                painter = painterResource(R.drawable.boosty_symbol),
-                                contentDescription = null
-                            )
-                            Spacer(Modifier.width(12.dp))
-                            Text(
-                                text = "Support me on Boosty",
-                                color = Color(0xFF242B2C),
-                                fontWeight = FontWeight.Bold,
-                                softWrap = true,
-                                textAlign = TextAlign.Center
-                            )
-                        }
+                        elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp)
                     ) {
-                        uriHandler.openUri("https://github.com/JustDeax")
+                        Image(
+                            painter = painterResource(R.drawable.boosty_symbol),
+                            contentDescription = null
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            text = "Support me on Boosty",
+                            style = titleTextStyle,
+                            color = Color(0xFF242B2C),
+                            softWrap = true
+                        )
                     }
                 }
             },
@@ -655,23 +678,29 @@ fun AboutApplication(showDonationDialog: () -> Unit) {
             .padding(top = 8.dp)
     ) {
         TextActionButton(
-            text = stringResource(R.string.app_version_value, BuildConfig.VERSION_NAME),
+            onClick = { uriHandler.openUri("https://github.com/JustDeax/ComposeClock/releases/latest") },
             modifier = Modifier.weight(1f)
         ) {
-            uriHandler.openUri("https://github.com/JustDeax/ComposeClock/releases/latest")
+            Text(
+                text = stringResource(R.string.app_version_value, BuildConfig.VERSION_NAME),
+                softWrap = true,
+                textAlign = TextAlign.Center
+            )
         }
         TextActionButton(
-            text = "Thank the developer (Donate)",
+            onClick = showDonationDialog,
             modifier = Modifier.weight(1f),
-            icon = {
-                Icon(
-                    painter = painterResource(R.drawable.round_favorite_24),
-                    contentDescription = null
-                )
-            },
             containerColor = MaterialTheme.colorScheme.surfaceTint
         ) {
-            showDonationDialog()
+            Icon(
+                painter = painterResource(R.drawable.round_favorite_24),
+                contentDescription = null
+            )
+            Text(
+                text = "Support Development (Donate)",
+                softWrap = true,
+                textAlign = TextAlign.Center
+            )
         }
     }
     Row(
@@ -680,44 +709,48 @@ fun AboutApplication(showDonationDialog: () -> Unit) {
             .padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
     ) {
         TextActionButton(
-            text = stringResource(R.string.application_github),
+            onClick = { uriHandler.openUri("https://github.com/JustDeax/ComposeClock") },
             modifier = Modifier.weight(1f)
         ) {
-            uriHandler.openUri("https://github.com/JustDeax/ComposeClock")
+            Text(
+                text = stringResource(R.string.application_github),
+                softWrap = true,
+                textAlign = TextAlign.Center
+            )
         }
         TextActionButton(
-            text = stringResource(R.string.author_github),
+            onClick = { uriHandler.openUri("https://github.com/JustDeax") },
             modifier = Modifier.weight(1f)
         ) {
-            uriHandler.openUri("https://github.com/JustDeax")
+            Text(
+                text = stringResource(R.string.author_github),
+                softWrap = true,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
 
 @Composable
 fun TextActionButton(
-    text: String,
+    onClick: () -> Unit,
     modifier: Modifier,
     containerColor: Color = FloatingActionButtonDefaults.containerColor,
-    icon: @Composable (RowScope.() -> Unit) = {},
-    onClick: () -> Unit
+    elevation: FloatingActionButtonElevation = FloatingActionButtonDefaults.elevation(),
+    content: @Composable (RowScope.() -> Unit)
 ) {
     FloatingActionButton(
         onClick = onClick,
         modifier = modifier.padding(4.dp),
         containerColor = containerColor,
-        contentColor = contentColorFor(containerColor)
+        contentColor = contentColorFor(containerColor),
+        elevation = elevation
     ) {
         Row(
             modifier = Modifier.padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            icon()
-            Text(
-                text = text,
-                softWrap = true,
-                textAlign = TextAlign.Center
-            )
+            content()
         }
     }
 }

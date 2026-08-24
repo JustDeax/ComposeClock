@@ -6,6 +6,7 @@ import android.icu.util.Calendar
 import android.media.AudioManager
 import android.provider.Settings
 import android.text.format.DateFormat
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
@@ -191,7 +192,7 @@ fun AlarmScreenContent(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                GreetingSurface(context, isVolumeLow)
+                GreetingSurface(isVolumeLow)
             }
             items(uiAlarms, key = { it.id }) { uiAlarm ->
                 AlarmItem(
@@ -256,7 +257,7 @@ fun AlarmScreenContent(
             isPortrait = isPortrait,
             is24Hour = is24Hour,
             weekdaysOrder = weekdaysOrder,
-            currentAlarm = currentAlarm,
+            alarm = currentAlarm,
             update = update,
             updateTime = { timePickerAlarmId = editBottomSheetAlarmId },
             remove = remove,
@@ -290,15 +291,12 @@ fun AlarmItem(
     val activeBackground = MaterialTheme.colorScheme.primaryContainer
     val activeColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
 
+    val animatedBackground by animateColorAsState(
+        targetValue = if (alarm.enable) activeBackground else background,
+        animationSpec = tween(durationMillis = 200)
+    )
+
     val weekdaysTextStyle = if (alarm.enable)
-        TextStyle(
-            fontFamily = FontFamily.Default,
-            fontWeight = FontWeight.Normal,
-            fontSize = 16.sp,
-            textAlign = TextAlign.Start,
-            color = color
-        )
-    else
         TextStyle(
             fontFamily = FontFamily.Default,
             fontWeight = FontWeight.Medium,
@@ -306,17 +304,16 @@ fun AlarmItem(
             textAlign = TextAlign.Start,
             color = activeColor
         )
-
-    val timeTextStyle = if (alarm.enable)
+    else
         TextStyle(
             fontFamily = FontFamily.Default,
-            fontWeight = FontWeight.Light,
-            fontSize = 48.sp,
+            fontWeight = FontWeight.Normal,
+            fontSize = 16.sp,
             textAlign = TextAlign.Start,
-            letterSpacing = 2.sp,
             color = color
         )
-    else
+
+    val timeTextStyle = if (alarm.enable)
         TextStyle(
             fontFamily = FontFamily.Default,
             fontWeight = FontWeight.Bold,
@@ -324,6 +321,15 @@ fun AlarmItem(
             textAlign = TextAlign.Start,
             letterSpacing = 2.sp,
             color = activeColor
+        )
+    else
+        TextStyle(
+            fontFamily = FontFamily.Default,
+            fontWeight = FontWeight.Light,
+            fontSize = 48.sp,
+            textAlign = TextAlign.Start,
+            letterSpacing = 2.sp,
+            color = color
         )
 
     SwipeToDismissBox(
@@ -366,9 +372,7 @@ fun AlarmItem(
                     }
                 ),
             shape = RoundedCornerShape(24.dp),
-            color =
-                if (alarm.enable) activeBackground
-                else background
+            color = animatedBackground
         ) {
             Box(Modifier.padding(16.dp)) {
                 Column {
@@ -404,10 +408,8 @@ fun AlarmItem(
 }
 
 @Composable
-fun GreetingSurface(
-    context: Context,
-    isVolumeLow: Boolean
-) {
+fun GreetingSurface(isVolumeLow: Boolean) {
+    val context = LocalContext.current
     val background = MaterialTheme.colorScheme.primaryContainer
     val color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
     val openVolumeSettings = {
@@ -449,13 +451,8 @@ fun GreetingSurface(
 
             Text(
                 text = stringResource(greetingRes),
-                style = TextStyle(
-                    fontFamily = FontFamily.Default,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 16.sp,
-                    textAlign = TextAlign.Start,
-                    color = color
-                ),
+                color = color,
+                fontWeight = FontWeight.Medium,
                 fontSize = 32.sp,
                 modifier = Modifier
                     .padding(16.dp)
@@ -495,7 +492,7 @@ fun EditBottomSheet(
     isPortrait: Boolean,
     is24Hour: Boolean,
     weekdaysOrder: WeekdaysOrder,
-    currentAlarm: Alarm,
+    alarm: Alarm,
     update: (Alarm, (String?) -> Unit) -> Unit,
     updateTime: () -> Unit,
     remove: (Alarm) -> Unit,
@@ -507,7 +504,7 @@ fun EditBottomSheet(
 
     var showDatePickerDialog by remember { mutableStateOf(false) }
     var showSoundPickerDialog by remember { mutableStateOf(false) }
-    var uiAlarm by remember { mutableStateOf(currentAlarm) }
+    var uiAlarm by remember { mutableStateOf(alarm) }
 
     AppBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -520,19 +517,23 @@ fun EditBottomSheet(
                     if (!bottomSheetState.isVisible) onDismissRequest()
                 }
         }
-        val timeText = remember(currentAlarm) {
-            TimeF.toLocalizedAlarmMinutes(currentAlarm.timeInMinutes, is24Hour)
+        val timeText = remember(alarm) {
+            TimeF.toLocalizedAlarmMinutes(alarm.timeInMinutes, is24Hour)
         }
         val scheduleText = remember(uiAlarm) {
             getFormattedStringFromDate(
                 context,
                 when {
-                    uiAlarm.enable && uiAlarm.selectedDay != null -> uiAlarm.selectedDay
+                    uiAlarm.selectedDay != null -> uiAlarm.selectedDay
                     uiAlarm.enable -> uiAlarm.scheduledDay
                     else -> null
-                }
+                },
+                isNamedDate = false
             )
         }
+        val scheduleButtonText = stringResource(
+            if (uiAlarm.selectedDay == null) R.string.select_date else R.string.remove_date
+        )
 
         Box(
             Modifier
@@ -620,7 +621,7 @@ fun EditBottomSheet(
                     )
                     TextButton(onClick = selectDayOnClick) {
                         Text(
-                            text = stringResource(if (uiAlarm.selectedDay == null) R.string.select_date else R.string.cancel),
+                            text = scheduleButtonText,
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
@@ -691,7 +692,7 @@ fun EditBottomSheet(
 
             FilledTonalButton(
                 onClick = {
-                    remove(currentAlarm)
+                    remove(alarm)
                     launchDismiss()
                 },
                 modifier = Modifier.align(Alignment.BottomStart)
@@ -704,7 +705,7 @@ fun EditBottomSheet(
 
             Button(
                 onClick = {
-                    update(uiAlarm.copy(timeInMinutes = currentAlarm.timeInMinutes)) {}
+                    update(uiAlarm.copy(timeInMinutes = alarm.timeInMinutes)) {}
                     launchDismiss()
                 },
                 modifier = Modifier.align(Alignment.BottomEnd)
@@ -719,9 +720,13 @@ fun EditBottomSheet(
 
     if (showDatePickerDialog) {
         DatePickerDialog(
-            timeInMinutes = currentAlarm.timeInMinutes,
+            timeInMinutes = alarm.timeInMinutes,
             onDateSelected = { date ->
-                uiAlarm = uiAlarm.copy(enable = true, weekdays = emptySet(), selectedDay = date)
+                uiAlarm = uiAlarm.copy(
+                    enable = true,
+                    weekdays = emptySet(),
+                    selectedDay = date
+                )
             },
             onDismiss = {
                 showDatePickerDialog = false
