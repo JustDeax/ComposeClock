@@ -58,6 +58,9 @@ import com.justdeax.composeclock.data.AppThemeColor
 import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.AppThemePaletteStyle
 import com.justdeax.composeclock.data.SettingsViewModel
+import com.justdeax.composeclock.data.appGithubReleaseUri
+import com.justdeax.composeclock.data.appGithubUri
+import com.justdeax.composeclock.data.authorGithubUri
 import com.justdeax.composeclock.ui.AppTheme
 import com.justdeax.composeclock.ui.AppToast
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
@@ -176,7 +179,7 @@ fun SettingsScreenContent(settings: SettingsViewModel) {
 
     LaunchedEffect(appSettingsLaunchCount) {
         showDonationDialog = when (appSettingsLaunchCount) {
-            3, 15, 40 -> true
+            3, 10, 30 -> true
             else -> false
         }
     }
@@ -429,7 +432,7 @@ fun SettingsScreenContent(settings: SettingsViewModel) {
         DonationDialog(
             disableAutoShowDonationDialog = {
                 ToastManager.show(
-                    message = "\n\uD83C\uDF89Thanks a lot for the donation; I hope you enjoy my projects\n",
+                    message = "\n\uD83C\uDF89Thanks a lot for the donation; I hope you enjoy my projects\n", //TODO
                     duration = 5000
                 )
                 settings.set(settings.appSettingsLaunchCount, Int.MIN_VALUE)
@@ -581,7 +584,7 @@ fun AboutApplication(showDonationDialog: () -> Unit) {
             .padding(top = 8.dp)
     ) {
         TextActionButton(
-            onClick = { uriHandler.openUri("https://github.com/JustDeax/ComposeClock/releases/latest") },
+            onClick = { uriHandler.openUri(appGithubReleaseUri) },
             modifier = Modifier.weight(1f)
         ) {
             Text(
@@ -600,7 +603,7 @@ fun AboutApplication(showDonationDialog: () -> Unit) {
                 contentDescription = null
             )
             Text(
-                text = "Support Development (Donate)",
+                text = "Support Development (Donate)", //TODO
                 softWrap = true,
                 textAlign = TextAlign.Center
             )
@@ -612,7 +615,7 @@ fun AboutApplication(showDonationDialog: () -> Unit) {
             .padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
     ) {
         TextActionButton(
-            onClick = { uriHandler.openUri("https://github.com/JustDeax/ComposeClock") },
+            onClick = { uriHandler.openUri(appGithubUri) },
             modifier = Modifier.weight(1f)
         ) {
             Text(
@@ -622,7 +625,7 @@ fun AboutApplication(showDonationDialog: () -> Unit) {
             )
         }
         TextActionButton(
-            onClick = { uriHandler.openUri("https://github.com/JustDeax") },
+            onClick = { uriHandler.openUri(authorGithubUri) },
             modifier = Modifier.weight(1f)
         ) {
             Text(

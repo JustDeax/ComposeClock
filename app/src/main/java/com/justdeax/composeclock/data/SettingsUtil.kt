@@ -81,3 +81,9 @@ enum class Page(
         filledDrawRes = R.drawable.globe_24dp_e3e3e3_fill1_wght700_grad200_opsz24
     )
 }
+
+const val appGithubReleaseUri = "https://github.com/JustDeax/ComposeClock/releases/latest"
+const val appGithubUri = "https://github.com/JustDeax/ComposeClock"
+const val authorGithubUri = "https://github.com/JustDeax"
+const val authorKoFiUri = authorGithubUri //TEMP
+const val authorBoostyUri = authorGithubUri //TEMP

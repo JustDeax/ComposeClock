@@ -34,6 +34,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.TextActionButton
+import com.justdeax.composeclock.data.authorBoostyUri
+import com.justdeax.composeclock.data.authorKoFiUri
 import com.justdeax.composeclock.ui.Typography
 
 @Composable
@@ -82,7 +84,7 @@ fun DonationDialog(
                     contentDescription = null
                 )
                 Text(
-                    text = "Support Development",
+                    text = "Support Development", //TODO
                     style = Typography.headlineMedium
                 )
             }
@@ -91,18 +93,18 @@ fun DonationDialog(
             Column(Modifier.verticalScroll(scrollState)) {
                 Text(
                     text = "Compose Clock is a free, ad-free, open-source app built in my free time. Your support fuels future high-quality open-source projects!",
-                    fontSize = 14.sp,
+                    fontSize = 14.sp, //TODO
                     fontWeight = FontWeight.Normal
                 )
                 Text(
-                    text = "\nRecommend:",
+                    text = "\nRecommend:", //TODO
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )
                 TextActionButton(
                     onClick = {
                         leaveTimestamp = System.currentTimeMillis()
-                        uriHandler.openUri("https://github.com/JustDeax")
+                        uriHandler.openUri(authorKoFiUri)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     containerColor = Color(0xFFFF5A16),
@@ -114,19 +116,19 @@ fun DonationDialog(
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        text = "Support me on Ko-Fi",
+                        text = "Support me on Ko-Fi", //TODO
                         style = titleTextStyle,
                         color = Color(0xFF202020),
                         softWrap = true
                     )
                 }
                 Text(
-                    text = "\nOther method:",
+                    text = "\nOther method:", //TODO
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )
                 TextActionButton(
-                    onClick = { uriHandler.openUri("https://github.com/JustDeax") },
+                    onClick = { uriHandler.openUri(authorBoostyUri) },
                     modifier = Modifier.fillMaxWidth(),
                     containerColor = Color(0xFFF6F6F6),
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp)
@@ -137,7 +139,7 @@ fun DonationDialog(
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        text = "Support me on Boosty",
+                        text = "Support me on Boosty", //TODO
                         style = titleTextStyle,
                         color = Color(0xFF242B2C),
                         softWrap = true
@@ -149,7 +151,7 @@ fun DonationDialog(
             TextButton(
                 onClick = onDismiss
             ) {
-                Text("No, maybe later")
+                Text("No, maybe later") //TODO
             }
         },
         onDismissRequest = {}
