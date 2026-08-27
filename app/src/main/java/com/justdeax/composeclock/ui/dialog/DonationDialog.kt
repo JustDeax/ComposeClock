@@ -36,8 +36,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.activity.TextActionButton
-import com.justdeax.composeclock.data.authorBoostyUri
-import com.justdeax.composeclock.data.authorKoFiUri
+import com.justdeax.composeclock.data.AUTHOR_BOOST_Y_URI
+import com.justdeax.composeclock.data.AUTHOR_KOFI_URI
 import com.justdeax.composeclock.ui.Typography
 
 @Composable
@@ -107,7 +107,7 @@ fun DonationDialog(
                 TextActionButton(
                     onClick = {
                         leaveTimestamp = System.currentTimeMillis()
-                        uriHandler.openUri(authorKoFiUri)
+                        uriHandler.openUri(AUTHOR_KOFI_URI)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     containerColor = Color(0xFFFF5A16),
@@ -132,7 +132,7 @@ fun DonationDialog(
                     fontWeight = FontWeight.Medium
                 )
                 TextActionButton(
-                    onClick = { uriHandler.openUri(authorBoostyUri) },
+                    onClick = { uriHandler.openUri(AUTHOR_BOOST_Y_URI) },
                     modifier = Modifier.fillMaxWidth(),
                     containerColor = Color(0xFFF6F6F6),
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp)

@@ -48,8 +48,8 @@
     <string name="grant">Grant</string>
 
     <!-- Donation -->
-    <string name="support_development">Support Development</string>
-    <string name="support_development_donate">Support Development (Donate)</string>
+    <string name="support_development">Support Developer</string>
+    <string name="support_development_donate">Support Developer (Donate)</string>
     <string name="support_development_desc">Compose Clock is a free, ad-free, open-source app built in my free time. Your support fuels future high-quality open-source projects!</string>
     <string name="recommend">Recommend:</string>
     <string name="kofi">Support me on Ko-Fi</string>
@@ -85,7 +85,7 @@
 
     <string name="by_justdeax">by JustDeax</string>
     <string name="app_version_value">Version: %s\nCheck update</string>
-    <string name="app_name_value">Compose Clock %s\nby JustDeax</string>
+    <string name="app_name_value">Compose Clock %s (%s)\nby JustDeax</string>
     <string name="application_github">Application\nGithub</string>
     <string name="author_github">Author\nGithub</string>
 

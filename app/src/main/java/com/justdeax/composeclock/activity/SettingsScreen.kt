@@ -54,13 +54,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.BuildConfig
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.data.APP_GITHUB_RELEASE_URI
+import com.justdeax.composeclock.data.APP_GITHUB_URI
+import com.justdeax.composeclock.data.AUTHOR_GITHUB_URI
 import com.justdeax.composeclock.data.AppThemeColor
 import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.AppThemePaletteStyle
 import com.justdeax.composeclock.data.SettingsViewModel
-import com.justdeax.composeclock.data.appGithubReleaseUri
-import com.justdeax.composeclock.data.appGithubUri
-import com.justdeax.composeclock.data.authorGithubUri
 import com.justdeax.composeclock.ui.AppTheme
 import com.justdeax.composeclock.ui.AppToast
 import com.justdeax.composeclock.ui.ExpandDropdownMenu
@@ -420,7 +420,11 @@ fun SettingsScreenContent(settings: SettingsViewModel) {
     }
 
     Text(
-        text = stringResource(R.string.app_name_value, BuildConfig.VERSION_NAME),
+        text = stringResource(
+            R.string.app_name_value,
+            BuildConfig.VERSION_NAME,
+            BuildConfig.VERSION_CODE
+        ),
         modifier = Modifier
             .fillMaxWidth()
             .padding(12.dp),
@@ -586,7 +590,7 @@ fun AboutApplication(showDonationDialog: () -> Unit) {
             .padding(top = 8.dp)
     ) {
         TextActionButton(
-            onClick = { uriHandler.openUri(appGithubReleaseUri) },
+            onClick = { uriHandler.openUri(APP_GITHUB_RELEASE_URI) },
             modifier = Modifier.weight(1f)
         ) {
             Text(
@@ -617,7 +621,7 @@ fun AboutApplication(showDonationDialog: () -> Unit) {
             .padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
     ) {
         TextActionButton(
-            onClick = { uriHandler.openUri(appGithubUri) },
+            onClick = { uriHandler.openUri(APP_GITHUB_URI) },
             modifier = Modifier.weight(1f)
         ) {
             Text(
@@ -627,7 +631,7 @@ fun AboutApplication(showDonationDialog: () -> Unit) {
             )
         }
         TextActionButton(
-            onClick = { uriHandler.openUri(authorGithubUri) },
+            onClick = { uriHandler.openUri(AUTHOR_GITHUB_URI) },
             modifier = Modifier.weight(1f)
         ) {
             Text(

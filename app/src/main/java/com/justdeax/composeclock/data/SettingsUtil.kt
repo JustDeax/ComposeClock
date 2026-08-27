@@ -82,8 +82,9 @@ enum class Page(
     )
 }
 
-const val appGithubReleaseUri = "https://github.com/JustDeax/ComposeClock/releases/latest"
-const val appGithubUri = "https://github.com/JustDeax/ComposeClock"
-const val authorGithubUri = "https://github.com/JustDeax"
-const val authorKoFiUri = authorGithubUri //TEMP
-const val authorBoostyUri = authorGithubUri //TEMP
+const val APP_GITHUB_RELEASE_URI = "https://github.com/JustDeax/ComposeClock/releases/latest"
+const val APP_GITHUB_URI = "https://github.com/JustDeax/ComposeClock"
+const val AUTHOR_GITHUB_URI = "https://github.com/JustDeax"
+const val AUTHOR_KOFI_URI = "https://ko-fi.com/justdeax"
+const val AUTHOR_BOOST_Y_URI = "https://boosty.to/justdeax/donate"
+

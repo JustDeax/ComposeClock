@@ -56,8 +56,8 @@
     <string name="grant">Предоставить</string>
 
     <!-- Donation -->
-    <string name="support_development">Поддержать разработку</string>
-    <string name="support_development_donate">Поддержать разработку (Донат)</string>
+    <string name="support_development">Поддержать разработчика</string>
+    <string name="support_development_donate">Поддержать разработчика (Донат)</string>
     <string name="support_development_desc">Compose Clock — это бесплатное открытое приложение без рекламы, созданное в свободное время. Ваша поддержка вдохновляет на создание новых проектов!</string>
     <string name="recommend">Рекомендуем:</string>
     <string name="kofi">Поддержать на Ko-Fi</string>
@@ -93,7 +93,7 @@
 
     <string name="by_justdeax">от JustDeax</string>
     <string name="app_version_value">Версия: %s\nПроверить обновления</string>
-    <string name="app_name_value">Compose Clock %s\nот JustDeax</string>
+    <string name="app_name_value">Compose Clock %s (%s)\nот JustDeax</string>
     <string name="application_github">GitHub\nприложения</string>
     <string name="author_github">GitHub\nавтора</string>
 

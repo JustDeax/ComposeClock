@@ -48,8 +48,8 @@
     <string name="grant">Gewähren</string>
 
     <!-- Donation -->
-    <string name="support_development">Entwicklung unterstützen</string>
-    <string name="support_development_donate">Entwicklung unterstützen (Spenden)</string>
+    <string name="support_development">Entwickler unterstützen</string>
+    <string name="support_development_donate">Entwickler unterstützen (Spenden)</string>
     <string name="support_development_desc">Compose Clock ist eine kostenlose, werbefreie Open-Source-App, die in meiner Freizeit entwickelt wurde. Ihre Unterstützung fördert zukünftige Open-Source-Projekte!</string>
     <string name="recommend">Empfohlen:</string>
     <string name="kofi">Auf Ko-Fi unterstützen</string>
@@ -85,7 +85,7 @@
 
     <string name="by_justdeax">von JustDeax</string>
     <string name="app_version_value">Version: %s\nAuf Updates prüfen</string>
-    <string name="app_name_value">Compose Clock %s\nvon JustDeax</string>
+    <string name="app_name_value">Compose Clock %s (%s)\nvon JustDeax</string>
     <string name="application_github">App-GitHub</string>
     <string name="author_github">Autor-GitHub</string>
 

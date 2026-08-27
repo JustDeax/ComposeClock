@@ -48,8 +48,8 @@
     <string name="grant">Рұқсат беру</string>
 
     <!-- Donation -->
-    <string name="support_development">Әзірлеуді қолдау</string>
-    <string name="support_development_donate">Әзірлеуді қолдау (Донат)</string>
+    <string name="support_development">Әзірлеушіні қолдау</string>
+    <string name="support_development_donate">Әзірлеушіні қолдау (Донат)</string>
     <string name="support_development_desc">Compose Clock — бұл менің бос уақытымда жасалған тегін, жарнамасыз, ашық бастапқы коды бар қолданба. Сіздің қолдауыңыз жаңа жобаларға дем береді!</string>
     <string name="recommend">Ұсынылады:</string>
     <string name="kofi">Ko-Fi арқылы қолдау</string>
@@ -85,7 +85,7 @@
 
     <string name="by_justdeax">авторы: JustDeax</string>
     <string name="app_version_value">Нұсқасы: %s\nЖаңартуды тексеру</string>
-    <string name="app_name_value">Compose Clock %s\nавторы: JustDeax</string>
+    <string name="app_name_value">Compose Clock %s (%s)\nавторы: JustDeax</string>
     <string name="application_github">Қолданбаның\nGitHub беті</string>
     <string name="author_github">Автордың\nGitHub беті</string>
 
