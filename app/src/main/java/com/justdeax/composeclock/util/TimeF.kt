@@ -7,6 +7,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.em
 import com.justdeax.composeclock.R
+import com.justdeax.composeclock.ui.VolumeOffFontFamily
 
 @JvmInline
 value class TimeF(val milliseconds: Long) {
@@ -40,7 +41,7 @@ value class TimeF(val milliseconds: Long) {
         fun toLocalizedAlarmMinutes(
             timeInMinutes: Int,
             is24Hour: Boolean,
-            silentMode: Boolean = false,
+            silentMode: Boolean = false
         ): AnnotatedString {
             val hours = (timeInMinutes / 60) % 24
             val minutes = timeInMinutes % 60
@@ -57,8 +58,13 @@ value class TimeF(val milliseconds: Long) {
                     }
                 }
 
-                if (silentMode) withStyle(style = SpanStyle(fontSize = 0.6.em)) {
-                    append("\uD83D\uDD15\uFE0E")
+                if (silentMode) withStyle(
+                    style = SpanStyle(
+                        fontFamily = VolumeOffFontFamily,
+                        fontSize = 0.5.em
+                    )
+                ) {
+                    append("\uE04F")
                 }
             }
         }

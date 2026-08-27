@@ -337,13 +337,13 @@ fun AlarmItem(
                     .padding(horizontal = 20.dp),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.round_do_not_disturb_24),
+                    painter = painterResource(R.drawable.delete_24dp_e3e3e3_fill0_wght400_grad0_opsz24),
                     contentDescription = null,
                     modifier = Modifier.align(Alignment.CenterStart),
                     tint = MaterialTheme.colorScheme.onErrorContainer
                 )
                 Icon(
-                    painter = painterResource(R.drawable.round_do_not_disturb_24),
+                    painter = painterResource(R.drawable.delete_24dp_e3e3e3_fill0_wght400_grad0_opsz24),
                     contentDescription = null,
                     modifier = Modifier.align(Alignment.CenterEnd),
                     tint = MaterialTheme.colorScheme.onErrorContainer

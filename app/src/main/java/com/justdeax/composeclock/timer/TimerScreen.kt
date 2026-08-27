@@ -80,10 +80,10 @@ import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.AnimatedMainButton
 import com.justdeax.composeclock.ui.AppBottomSheet
 import com.justdeax.composeclock.ui.AppScreenPreview
+import com.justdeax.composeclock.ui.BoldTimeTextStyle
 import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateBlink
-import com.justdeax.composeclock.ui.boldMono
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedTimerWords
 import kotlinx.coroutines.launch
@@ -351,7 +351,7 @@ fun TimerTotalTimeText(modifier: Modifier = Modifier, totalTime: Long) {
         modifier = modifier.padding(top = 8.dp),
         color = MaterialTheme.colorScheme.outline,
         fontSize = 30.sp,
-        style = Typography.boldMono,
+        fontWeight = FontWeight.Medium,
         textAlign = TextAlign.Center
     )
 }
@@ -436,7 +436,7 @@ fun TimerMainContent(
                     if (isEnded) MaterialTheme.colorScheme.onSecondaryContainer
                     else MaterialTheme.colorScheme.onSurface,
                 fontSize = calculatedFontSize,
-                style = Typography.boldMono,
+                style = BoldTimeTextStyle,
                 maxLines = 1,
                 softWrap = false
             )
@@ -918,7 +918,7 @@ fun SavedTimersBottomSheet(
                 ) {
                     Icon(
                         painter = painterResource(
-                            if (isDragging) R.drawable.round_do_not_disturb_24
+                            if (isDragging) R.drawable.delete_24dp_e3e3e3_fill0_wght400_grad0_opsz24
                             else R.drawable.round_add_24
                         ),
                         contentDescription = stringResource(

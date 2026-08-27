@@ -111,7 +111,7 @@ class SoundPlayManager(private val context: Context) {
             context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
         }
         val pattern = longArrayOf(0, 500, 250, 500)
-        vibrator?.vibrate(VibrationEffect.createWaveform(pattern, Int.MAX_VALUE))
+        vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
     }
 
     fun stop() {

@@ -232,7 +232,7 @@ class TimerService : Service() {
 
         ringingJob = scope.launch {
             dataStoreManager.apply {
-                val data = userPreferences.first()
+                val data = settingsPreferences.first()
                 val soundUri = data[tmSoundUri.key]
                     ?: tmSoundUri.default
                 val gradually = data[tmGraduallyIncreaseVolume.key]

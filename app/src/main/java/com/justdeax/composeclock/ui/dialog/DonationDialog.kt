@@ -66,12 +66,15 @@ fun DonationDialog(
                 leaveTimestamp = 0L
             }
         }
-
         lifecycleOwner.lifecycle.addObserver(observer)
-
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
         }
+    }
+
+    fun onClick(uri: String) {
+        leaveTimestamp = System.currentTimeMillis()
+        uriHandler.openUri(uri)
     }
 
     AlertDialog(
@@ -105,10 +108,7 @@ fun DonationDialog(
                     fontWeight = FontWeight.Medium
                 )
                 TextActionButton(
-                    onClick = {
-                        leaveTimestamp = System.currentTimeMillis()
-                        uriHandler.openUri(AUTHOR_KOFI_URI)
-                    },
+                    onClick = { onClick(AUTHOR_KOFI_URI) },
                     modifier = Modifier.fillMaxWidth(),
                     containerColor = Color(0xFFFF5A16),
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp)
@@ -132,7 +132,7 @@ fun DonationDialog(
                     fontWeight = FontWeight.Medium
                 )
                 TextActionButton(
-                    onClick = { uriHandler.openUri(AUTHOR_BOOST_Y_URI) },
+                    onClick = { onClick(AUTHOR_BOOST_Y_URI) },
                     modifier = Modifier.fillMaxWidth(),
                     containerColor = Color(0xFFF6F6F6),
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp)

@@ -34,8 +34,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,11 +45,11 @@ import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.AnimatedMainButton
 import com.justdeax.composeclock.ui.AppScreenPreview
+import com.justdeax.composeclock.ui.BoldTimeTextStyle
 import com.justdeax.composeclock.ui.FloatingSpacer
-import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateBlink
 import com.justdeax.composeclock.ui.animateLazyItem
-import com.justdeax.composeclock.ui.boldMono
+import com.justdeax.composeclock.ui.NormalTimeTextStyle
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedStopwatchHours
 
@@ -216,7 +214,7 @@ fun StopwatchMainContent(
         Text(
             text = hoursText,
             fontSize = 36.sp,
-            style = Typography.boldMono,
+            style = BoldTimeTextStyle,
             color = MaterialTheme.colorScheme.outline,
             modifier = Modifier
                 .padding(top = 8.dp)
@@ -242,14 +240,14 @@ fun StopwatchMainContent(
                 maxFontSize = 200.sp,
                 stepSize = 1.sp
             ),
-            style = Typography.boldMono,
+            style = BoldTimeTextStyle,
             maxLines = 1,
             softWrap = false
         )
         Text(
             text = millisecondsText,
             fontSize = 42.sp,
-            style = Typography.boldMono,
+            style = BoldTimeTextStyle,
             maxLines = 1,
             modifier = Modifier.align(Alignment.Bottom)
         )
@@ -376,13 +374,6 @@ fun LapItem(
     timeText: String,
     deltaText: String
 ) {
-    val textStyle = remember {
-        TextStyle(
-            fontFamily = FontFamily.Monospace,
-            fontSize = 20.sp
-        )
-    }
-
     Row(
         Modifier
             .fillMaxWidth()
@@ -396,14 +387,14 @@ fun LapItem(
         Text(
             text = indexText.padStart(3),
             modifier = Modifier.padding(horizontal = 4.dp),
-            style = textStyle,
+            style = NormalTimeTextStyle,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.tertiary
         )
         Text(
             text = timeText,
             modifier = Modifier.weight(1f),
-            style = textStyle,
+            style = NormalTimeTextStyle,
             fontWeight = FontWeight.Normal,
             textAlign = TextAlign.End,
         )
@@ -412,7 +403,7 @@ fun LapItem(
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 4.dp),
-            style = textStyle,
+            style = NormalTimeTextStyle,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
             textAlign = TextAlign.End,

@@ -11,10 +11,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
+import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.AppThemeColor
 import com.justdeax.composeclock.data.AppThemeMode
 import com.justdeax.composeclock.data.AppThemePaletteStyle
@@ -39,12 +41,19 @@ val Typography = Typography(
     )
 )
 
-@Suppress("UnusedReceiverParameter")
-val Typography.boldMono: TextStyle
-    get() = TextStyle(
-        fontFamily = FontFamily.Monospace,
-        fontWeight = FontWeight.Bold
-    )
+val VolumeOffFontFamily = FontFamily(
+    Font(R.font.materialsymbolsrounded_regular_volume_off, FontWeight.Normal)
+)
+
+val BoldTimeTextStyle = TextStyle(
+    fontFamily = FontFamily.Monospace,
+    fontWeight = FontWeight.Bold
+)
+
+val NormalTimeTextStyle = TextStyle(
+    fontFamily = FontFamily.Monospace,
+    fontSize = 20.sp
+)
 
 @Composable
 fun AppTheme(

@@ -205,22 +205,24 @@ fun RingingContent(
                 containerColor = colors.first,
                 contentColor = colors.second,
             ) {
+                Spacer(Modifier.width(8.dp))
                 Icon(
                     painter = painterResource(icons.first),
                     contentDescription = null
                 )
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(text = firstText)
             }
             AnimatedButton(
                 onClick = secondAction,
                 modifier = buttonModifier
             ) {
+                Spacer(Modifier.width(8.dp))
                 Icon(
                     painter = painterResource(icons.second),
                     contentDescription = null
                 )
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(text = secondText)
             }
         }
