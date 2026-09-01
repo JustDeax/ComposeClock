@@ -6,6 +6,7 @@
     <string name="close">Cerrar</string>
     <string name="apply">Aplicar</string>
     <string name="cancel">Cancelar</string>
+    <string name="open_menu">Abrir menú</string>
 
     <!-- Sound -->
     <string name="sound">Sonido</string>
@@ -20,21 +21,25 @@
     <plurals name="days">
         <item quantity="one">%d día</item>
         <item quantity="many">%d de días</item>
+
         <item quantity="other">%d días</item>
     </plurals>
     <plurals name="hours">
         <item quantity="one">%d hora</item>
         <item quantity="many">%d de horas</item>
+
         <item quantity="other">%d horas</item>
     </plurals>
     <plurals name="minutes">
         <item quantity="one">%d minuto</item>
         <item quantity="many">%d de minutos</item>
+
         <item quantity="other">%d minutos</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%d segundo</item>
         <item quantity="many">%d de segundos</item>
+
         <item quantity="other">%d segundos</item>
     </plurals>
     <string name="h_">"%1$d h "</string>
@@ -60,20 +65,17 @@
     <string name="other_method">Otro método:</string>
     <string name="boost_y">Apóyame en Boosty</string>
     <string name="no_maybe_later">Tal vez más tarde</string>
-
     <string name="big_thanks_for_the_donate">\n🎉 ¡Muchas gracias por la donación! Espero que disfrutes de mis proyectos.\n</string>
+
+    <!-- Screen saver -->
+    <string name="screen_saver">Protector de pantalla</string>
+    <string name="hold_to_exit">Mantén pulsado para salir del salvapantallas</string>
 
     <!-- Page -->
     <string name="alarm">Alarma</string>
     <string name="timer">Temporizador</string>
     <string name="stopwatch">Cronómetro</string>
     <string name="world_clock">Reloj mundial</string>
-
-    <!-- Alarm and World clock -->
-    <string name="open_screen_saver">Salvapantallas</string>
-    <string name="add">Añadir alarma o reloj</string>
-    <string name="open_menu">Abrir menú</string>
-    <string name="hold_to_exit">Mantén pulsado para salir del salvapantallas</string>
 
     <!-- Timer and Stopwatch -->
     <string name="start">Iniciar</string>
@@ -116,6 +118,7 @@
     <string name="expressive">Expresivo 🆕</string>
     <string name="vibrant">Vibrante</string>
     <string name="monochrome">Monocromo</string>
+    <string name="app_palette_style_is_unavailable">El estilo de paleta de la aplicación no está disponible porque la aplicación usa colores dinámicos basados en el tema de su sistema</string>
 
     <string name="start_page">Pantalla de inicio</string>
     <string name="choose_app_start_page">Seleccionar pantalla de inicio</string>
@@ -133,6 +136,7 @@
     <string name="alarm_volume_is_low">El volumen de la alarma es bajo</string>
     <string name="open_settings">Abrir ajustes</string>
 
+    <string name="add_alarm">Agregar alarma</string>
     <string name="no_alarms">No hay alarmas\n\nPulsa «+» para crear una nueva alarma</string>
     <string name="mon">Lun</string>
     <string name="tue">Mar</string>
@@ -166,7 +170,6 @@
     <string name="d7">D</string>
 
     <string name="edit">Editar</string>
-    <string name="name">Nombre</string>
     <string name="alarm_name">Nombre de la alarma</string>
     <string name="delete">Eliminar</string>
     <string name="save">Guardar</string>
@@ -222,10 +225,6 @@ Mantener pulsada la hora:
 
     <!-- Stopwatch Screen -->
     <string name="add_lap">Vuelta</string>
-    <string name="none">Ninguna</string>
-    <string name="resume_or_pause">Reanudar o Pausar</string>
-    <string name="resume_or_stop">Reanudar o Detener</string>
-    <string name="resume_or_add_lap">Reanudar o Vuelta</string>
 
     <string name="sw_channel">Canal del cronómetro</string>
     <string name="sw_notification">Cronómetro %s</string>
@@ -234,7 +233,7 @@ Mantener pulsada la hora:
     <!-- Stopwatch Settings -->
     <string name="autostart">Inicio automático</string>
     <string name="autostart_desc">El inicio automático del cronómetro comenzará tras</string>
-    <string name="autostart_now">Iniciar ahora</string>
+    <string name="start_now">Iniciar ahora</string>
 
     <string name="notification">Notificación</string>
     <string name="restart_stopwatch_to_apply">Reinicia el cronómetro para aplicar los cambios</string>
@@ -242,8 +241,13 @@ Mantener pulsada la hora:
     <string name="tap_time_action">Acción al tocar la hora</string>
     <string name="change_tap_time_action">Cambiar acción al tocar</string>
     <string name="change_tap_time_action_desc">Puedes elegir qué acción se ejecuta al pulsar sobre el tiempo</string>
+    <string name="none">Ninguna</string>
+    <string name="resume_or_pause">Reanudar o Pausar</string>
+    <string name="resume_or_stop">Reanudar o Detener</string>
+    <string name="resume_or_add_lap">Reanudar o Vuelta</string>
 
     <!-- World Clock Screen -->
+    <string name="add_world_clock">Agregar reloj mundial</string>
     <string name="no_world_clocks">La función de reloj mundial aún no está disponible, pero se añadirá próximamente.</string>
 
 </resources>

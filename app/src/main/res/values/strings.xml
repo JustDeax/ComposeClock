@@ -6,6 +6,7 @@
     <string name="close">Close</string>
     <string name="apply">Apply</string>
     <string name="cancel">Cancel</string>
+    <string name="open_menu">Open menu</string>
 
     <!-- Sound -->
     <string name="sound">Sound</string>
@@ -19,18 +20,26 @@
     <!-- TimeF -->
     <plurals name="days">
         <item quantity="one">%d day</item>
+
+
         <item quantity="other">%d days</item>
     </plurals>
     <plurals name="hours">
         <item quantity="one">%d hour</item>
+
+
         <item quantity="other">%d hours</item>
     </plurals>
     <plurals name="minutes">
         <item quantity="one">%d minute</item>
+
+
         <item quantity="other">%d minutes</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%d second</item>
+
+
         <item quantity="other">%d seconds</item>
     </plurals>
     <string name="h_">"%1$dh "</string>
@@ -56,20 +65,17 @@
     <string name="other_method">Other method:</string>
     <string name="boost_y">Support me on Boosty</string>
     <string name="no_maybe_later">No, maybe later</string>
-
     <string name="big_thanks_for_the_donate">\n🎉Thanks a lot for the donation. I hope you\'ll enjoy my projects\n</string>
+
+    <!-- Screen saver -->
+    <string name="screen_saver">Screen saver</string>
+    <string name="hold_to_exit">Hold to exit screensaver</string>
 
     <!-- Page -->
     <string name="alarm">Alarm</string>
     <string name="timer">Timer</string>
     <string name="stopwatch">Stopwatch</string>
     <string name="world_clock">World Clock</string>
-
-    <!-- Alarm and World clock -->
-    <string name="open_screen_saver">Open screen saver</string>
-    <string name="add">Add Alarm or WorldClock</string>
-    <string name="open_menu">Open menu</string>
-    <string name="hold_to_exit">Hold to exit screensaver</string>
 
     <!-- Timer and Stopwatch -->
     <string name="start">Start, Resume</string>
@@ -112,6 +118,7 @@
     <string name="expressive">Expressive 🆕</string>
     <string name="vibrant">Vibrant</string>
     <string name="monochrome">Monochrome</string>
+    <string name="app_palette_style_is_unavailable">App palette style is unavailable because the app uses dynamic colors based on your system theme</string>
 
     <string name="start_page">Start page</string>
     <string name="choose_app_start_page">Choose app start page</string>
@@ -129,6 +136,7 @@
     <string name="alarm_volume_is_low">Alarm volume is low</string>
     <string name="open_settings">Open settings</string>
 
+    <string name="add_alarm">Add Alarm</string>
     <string name="no_alarms">No alarms\n\nPress the add button to create new alarm</string>
     <string name="mon">Mon</string>
     <string name="tue">Tue</string>
@@ -162,7 +170,6 @@
     <string name="d7">S</string>
 
     <string name="edit">Edit</string>
-    <string name="name">Name</string>
     <string name="alarm_name">Alarm name</string>
     <string name="delete">Delete</string>
     <string name="save">Save</string>
@@ -218,10 +225,6 @@ Hold time action, long press to:
 
     <!-- Stopwatch Screen -->
     <string name="add_lap">Add lap</string>
-    <string name="none">None</string>
-    <string name="resume_or_pause">Resume or Pause</string>
-    <string name="resume_or_stop">Resume or Stop</string>
-    <string name="resume_or_add_lap">Resume or Add lap</string>
 
     <string name="sw_channel">Stopwatch Channel</string>
     <string name="sw_notification">Stopwatch %s</string>
@@ -230,7 +233,7 @@ Hold time action, long press to:
     <!-- Stopwatch Settings -->
     <string name="autostart">Autostart</string>
     <string name="autostart_desc">Automatic start of the stopwatch will begin after</string>
-    <string name="autostart_now">Start now</string>
+    <string name="start_now">Start now</string>
 
     <string name="notification">Notification</string>
     <string name="restart_stopwatch_to_apply">Restart stopwatch to apply this settings</string>
@@ -238,8 +241,13 @@ Hold time action, long press to:
     <string name="tap_time_action">Tap Time Action</string>
     <string name="change_tap_time_action">Change Tap Time Action</string>
     <string name="change_tap_time_action_desc">You can choose what\'s action will be used if you tap on time</string>
+    <string name="none">None</string>
+    <string name="resume_or_pause">Resume or Pause</string>
+    <string name="resume_or_stop">Resume or Stop</string>
+    <string name="resume_or_add_lap">Resume or Add lap</string>
 
     <!-- World Clock Screen -->
+    <string name="add_world_clock">Add world clock</string>
     <string name="no_world_clocks">The world time function is not yet available but will be added in the future.</string>
 
 </resources>

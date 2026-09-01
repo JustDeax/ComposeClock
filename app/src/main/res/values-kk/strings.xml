@@ -6,6 +6,7 @@
     <string name="close">Жабу</string>
     <string name="apply">Қолдану</string>
     <string name="cancel">Бас тарту</string>
+    <string name="open_menu">Мәзірді ашу</string>
 
     <!-- Sound -->
     <string name="sound">Дыбыс</string>
@@ -19,18 +20,26 @@
     <!-- TimeF -->
     <plurals name="days">
         <item quantity="one">%d күн</item>
+
+
         <item quantity="other">%d күн</item>
     </plurals>
     <plurals name="hours">
         <item quantity="one">%d сағат</item>
+
+
         <item quantity="other">%d сағат</item>
     </plurals>
     <plurals name="minutes">
         <item quantity="one">%d минут</item>
+
+
         <item quantity="other">%d минут</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%d секунд</item>
+
+
         <item quantity="other">%d секунд</item>
     </plurals>
     <string name="h_">"%1$d сағ "</string>
@@ -56,20 +65,17 @@
     <string name="other_method">Басқа әдіс:</string>
     <string name="boost_y">Boosty арқылы қолдау</string>
     <string name="no_maybe_later">Жоқ, кейінірек</string>
-
     <string name="big_thanks_for_the_donate">\n🎉 Донатыңызға үлкен рақмет! Жобаларым ұнайды деп үміттенемін.\n</string>
+
+    <!-- Screen saver -->
+    <string name="screen_saver">Экран сақтаушысы</string>
+    <string name="hold_to_exit">Экран сақтағыштан шығу үшін басып тұрыңыз</string>
 
     <!-- Page -->
     <string name="alarm">Будильник</string>
     <string name="timer">Таймер</string>
     <string name="stopwatch">Секундомер</string>
     <string name="world_clock">Әлемдік уақыт</string>
-
-    <!-- Alarm and World clock -->
-    <string name="open_screen_saver">Экран сақтағыш</string>
-    <string name="add">Будильник немесе Сағат қосу</string>
-    <string name="open_menu">Мәзірді ашу</string>
-    <string name="hold_to_exit">Экран сақтағыштан шығу үшін басып тұрыңыз</string>
 
     <!-- Timer and Stopwatch -->
     <string name="start">Бастау</string>
@@ -112,6 +118,7 @@
     <string name="expressive">Экспрессивті 🆕</string>
     <string name="vibrant">Жанды</string>
     <string name="monochrome">Монохромды</string>
+    <string name="app_palette_style_is_unavailable">AҚолданба палитрасының стилі қолжетімсіз, өйткені қолданба жүйелік тақырыпқа негізделген динамикалық түстерді пайдаланады</string>
 
     <string name="start_page">Бастапқы бет</string>
     <string name="choose_app_start_page">Бастапқы бетті таңдаңыз</string>
@@ -129,6 +136,7 @@
     <string name="alarm_volume_is_low">Будильник дыбысы төмен</string>
     <string name="open_settings">Баптауларды ашу</string>
 
+    <string name="add_alarm">Оятар қосу</string>
     <string name="no_alarms">Будильниктер жоқ\n\nЖаңа будильник жасау үшін «+» түймесін басыңыз</string>
     <string name="mon">Дс</string>
     <string name="tue">Сс</string>
@@ -162,7 +170,6 @@
     <string name="d7">Ж</string>
 
     <string name="edit">Өңдеу</string>
-    <string name="name">Атауы</string>
     <string name="alarm_name">Будильник атауы</string>
     <string name="delete">Жою</string>
     <string name="save">Сақтау</string>
@@ -218,10 +225,6 @@
 
     <!-- Stopwatch Screen -->
     <string name="add_lap">Айналым</string>
-    <string name="none">Жоқ</string>
-    <string name="resume_or_pause">Жалғастыру немесе Кідірту</string>
-    <string name="resume_or_stop">Жалғастыру немесе Тоқтату</string>
-    <string name="resume_or_add_lap">Жалғастыру немесе Айналым</string>
 
     <string name="sw_channel">Секундомер арнасы</string>
     <string name="sw_notification">Секундомер %s</string>
@@ -230,7 +233,7 @@
     <!-- Stopwatch Settings -->
     <string name="autostart">Автобастау</string>
     <string name="autostart_desc">Секундомердің автоматты іске қосылуы мына уақыттан кейін болады</string>
-    <string name="autostart_now">Қазір бастау</string>
+    <string name="start_now">Қазір бастау</string>
 
     <string name="notification">Хабарландыру</string>
     <string name="restart_stopwatch_to_apply">Параметрлерді қолдану үшін секундомерді қайта іске қосыңыз</string>
@@ -238,8 +241,13 @@
     <string name="tap_time_action">Уақытты басу әрекеті</string>
     <string name="change_tap_time_action">Басу әрекетін өзгерту</string>
     <string name="change_tap_time_action_desc">Уақыт дисплейін басқанда орындалатын әрекетті таңдай аласыз</string>
+    <string name="none">Жоқ</string>
+    <string name="resume_or_pause">Жалғастыру немесе Кідірту</string>
+    <string name="resume_or_stop">Жалғастыру немесе Тоқтату</string>
+    <string name="resume_or_add_lap">Жалғастыру немесе Айналым</string>
 
     <!-- World Clock Screen -->
+    <string name="add_world_clock">Әлемдік сағатты қосу</string>
     <string name="no_world_clocks">Әлемдік уақыт функциясы әлі қолжетімсіз, бірақ болашақта қосылады.</string>
 
 </resources>

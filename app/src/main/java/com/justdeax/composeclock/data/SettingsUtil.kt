@@ -87,4 +87,3 @@ const val APP_GITHUB_URI = "https://github.com/JustDeax/ComposeClock"
 const val AUTHOR_GITHUB_URI = "https://github.com/JustDeax"
 const val AUTHOR_KOFI_URI = "https://ko-fi.com/justdeax"
 const val AUTHOR_BOOST_Y_URI = "https://boosty.to/justdeax/donate"
-

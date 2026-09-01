@@ -6,6 +6,7 @@
     <string name="close">Schließen</string>
     <string name="apply">Übernehmen</string>
     <string name="cancel">Abbrechen</string>
+    <string name="open_menu">Menü öffnen</string>
 
     <!-- Sound -->
     <string name="sound">Ton</string>
@@ -19,18 +20,26 @@
     <!-- TimeF -->
     <plurals name="days">
         <item quantity="one">%d Tag</item>
+
+
         <item quantity="other">%d Tage</item>
     </plurals>
     <plurals name="hours">
         <item quantity="one">%d Stunde</item>
+
+
         <item quantity="other">%d Stunden</item>
     </plurals>
     <plurals name="minutes">
         <item quantity="one">%d Minute</item>
+
+
         <item quantity="other">%d Minuten</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%d Sekunde</item>
+
+
         <item quantity="other">%d Sekunden</item>
     </plurals>
     <string name="h_">"%1$d Std. "</string>
@@ -56,20 +65,17 @@
     <string name="other_method">Andere Methode:</string>
     <string name="boost_y">Auf Boosty unterstützen</string>
     <string name="no_maybe_later">Nein, vielleicht später</string>
-
     <string name="big_thanks_for_the_donate">\n🎉 Vielen Dank für Ihre Spende! Ich hoffe, Ihnen gefallen meine Projekte.\n</string>
+
+    <!-- Screen saver -->
+    <string name="screen_saver">Bildschirmschoner</string>
+    <string name="hold_to_exit">Gedrückt halten zum Beenden des Bildschirmschoners</string>
 
     <!-- Page -->
     <string name="alarm">Wecker</string>
     <string name="timer">Timer</string>
     <string name="stopwatch">Stoppuhr</string>
     <string name="world_clock">Weltzeit</string>
-
-    <!-- Alarm and World clock -->
-    <string name="open_screen_saver">Bildschirmschoner</string>
-    <string name="add">Wecker oder Uhr hinzufügen</string>
-    <string name="open_menu">Menü öffnen</string>
-    <string name="hold_to_exit">Gedrückt halten zum Beenden des Bildschirmschoners</string>
 
     <!-- Timer and Stopwatch -->
     <string name="start">Start</string>
@@ -112,6 +118,7 @@
     <string name="expressive">Expressiv 🆕</string>
     <string name="vibrant">Lebhaft</string>
     <string name="monochrome">Monochrom</string>
+    <string name="app_palette_style_is_unavailable">Der App-Palettenstil ist nicht verfügbar, da die App dynamische Farben basierend auf Ihrem Systemdesign verwendet</string>
 
     <string name="start_page">Startseite</string>
     <string name="choose_app_start_page">Startseite auswählen</string>
@@ -129,6 +136,7 @@
     <string name="alarm_volume_is_low">Weckerlautstärke ist niedrig</string>
     <string name="open_settings">Einstellungen öffnen</string>
 
+    <string name="add_alarm">Wecker hinzufügen</string>
     <string name="no_alarms">Keine Wecker\n\nTippen Sie auf „+“, um einen Wecker zu erstellen</string>
     <string name="mon">Mo</string>
     <string name="tue">Di</string>
@@ -162,7 +170,6 @@
     <string name="d7">S</string>
 
     <string name="edit">Bearbeiten</string>
-    <string name="name">Name</string>
     <string name="alarm_name">Name des Weckers</string>
     <string name="delete">Löschen</string>
     <string name="save">Speichern</string>
@@ -218,10 +225,6 @@ Gedrückt halten der Zeitanzeige:
 
     <!-- Stopwatch Screen -->
     <string name="add_lap">Runde</string>
-    <string name="none">Keine</string>
-    <string name="resume_or_pause">Fortsetzen oder Pause</string>
-    <string name="resume_or_stop">Fortsetzen oder Stopp</string>
-    <string name="resume_or_add_lap">Fortsetzen oder Runde</string>
 
     <string name="sw_channel">Stoppuhr-Kanal</string>
     <string name="sw_notification">Stoppuhr %s</string>
@@ -230,7 +233,7 @@ Gedrückt halten der Zeitanzeige:
     <!-- Stopwatch Settings -->
     <string name="autostart">Automatischer Start</string>
     <string name="autostart_desc">Der automatische Start der Stoppuhr beginnt nach</string>
-    <string name="autostart_now">Jetzt starten</string>
+    <string name="start_now">Jetzt starten</string>
 
     <string name="notification">Benachrichtigung</string>
     <string name="restart_stopwatch_to_apply">Starten Sie die Stoppuhr neu, um die Einstellungen zu übernehmen</string>
@@ -238,8 +241,13 @@ Gedrückt halten der Zeitanzeige:
     <string name="tap_time_action">Aktion bei Tippen auf Zeit</string>
     <string name="change_tap_time_action">Aktion bei Tippen ändern</string>
     <string name="change_tap_time_action_desc">Sie können auswählen, welche Aktion ausgeführt wird, wenn Sie auf die Zeitanzeige tippen</string>
+    <string name="none">Keine</string>
+    <string name="resume_or_pause">Fortsetzen oder Pause</string>
+    <string name="resume_or_stop">Fortsetzen oder Stopp</string>
+    <string name="resume_or_add_lap">Fortsetzen oder Runde</string>
 
     <!-- World Clock Screen -->
+    <string name="add_world_clock">Weltuhr hinzufügen</string>
     <string name="no_world_clocks">Die Weltzeit-Funktion ist noch nicht verfügbar, wird aber in Zukunft hinzugefügt.</string>
 
 </resources>

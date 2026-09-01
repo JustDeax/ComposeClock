@@ -78,8 +78,9 @@ fun ScreenSaverContent(innerPadding: PaddingValues) {
     val context = LocalContext.current
     val is24Hour = remember { DateFormat.is24HourFormat(context) }
     val alpha = remember { Animatable(0.5f) }
+    val skeleton = "EEEMMMMd"
     val dateFormatter = remember {
-        val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEMMMMd")
+        val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton)
         DateTimeFormatter.ofPattern(pattern, Locale.getDefault())
     }
 
@@ -91,10 +92,7 @@ fun ScreenSaverContent(innerPadding: PaddingValues) {
     LaunchedEffect(Unit) {
         while (true) {
             val time = LocalTime.now()
-            timeText = TimeF.toLocalizedAlarmMinutes(
-                timeInMinutes = time.hour * 60 + time.minute,
-                is24Hour = is24Hour
-            )
+            timeText = TimeF.toLocalizedTime(time.hour, time.minute, is24Hour)
             delay(5000.milliseconds)
         }
     }

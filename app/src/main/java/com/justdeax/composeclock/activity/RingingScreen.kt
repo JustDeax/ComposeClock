@@ -127,8 +127,9 @@ fun RingingContent(
         if (page == Page.Alarm) {
             while (true) {
                 val now = LocalTime.now()
-                timeText = TimeF.toLocalizedAlarmMinutes(
-                    timeInMinutes = now.hour * 60 + now.minute,
+                timeText = TimeF.toLocalizedTime(
+                    hour = now.hour,
+                    minute = now.minute,
                     is24Hour = is24Hour
                 )
                 delay(5000L.milliseconds)

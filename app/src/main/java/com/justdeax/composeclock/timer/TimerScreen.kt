@@ -368,27 +368,6 @@ fun TimerMainContent(
     timerText: String,
     charIndex: Int
 ) {
-    val targetProgress = remember(isStarted, isPortrait, elapsedTime, totalTime) {
-        if (isStarted && isPortrait && totalTime > 0) {
-            (elapsedTime.toFloat() / totalTime).coerceIn(0f, 1f)
-        } else {
-            0f
-        }
-    }
-    val circularProgressAnimation by animateFloatAsState(
-        targetValue = targetProgress,
-        animationSpec = tween(
-            durationMillis = 250,
-            easing = LinearEasing
-        )
-    )
-    val circularAlphaAnimation by animateFloatAsState(
-        targetValue = if (isStarted && !isEnded) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = 500,
-            easing = FastOutSlowInEasing
-        )
-    )
     val spacerPositionAnimation by animateFloatAsState(
         targetValue = charIndex.toFloat(),
         animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
@@ -409,6 +388,30 @@ fun TimerMainContent(
         }
 
         if (isPortrait) {
+            val circularTargetProgress = remember(isStarted, elapsedTime, totalTime) {
+                if (!isStarted || totalTime < 0L) return@remember 0f
+
+                val rawProgress = elapsedTime.toFloat() / totalTime
+                val accuracy = max(min(totalTime / 1000L, 100L).toFloat(), 1f)
+                val scaled = rawProgress * accuracy + 1
+                val steps = scaled.toInt().toFloat()
+                steps / accuracy
+            }
+            val circularProgressAnimation by animateFloatAsState(
+                targetValue = circularTargetProgress,
+                animationSpec = tween(
+                    durationMillis = 250,
+                    easing = LinearEasing
+                )
+            )
+            val circularAlphaAnimation by animateFloatAsState(
+                targetValue = if (isStarted && !isEnded) 1f else 0f,
+                animationSpec = tween(
+                    durationMillis = 500,
+                    easing = FastOutSlowInEasing
+                )
+            )
+
             CircularProgressIndicator(
                 progress = { circularProgressAnimation },
                 modifier = Modifier

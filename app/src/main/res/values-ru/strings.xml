@@ -6,6 +6,7 @@
     <string name="close">Закрыть</string>
     <string name="apply">Применить</string>
     <string name="cancel">Отмена</string>
+    <string name="open_menu">Открыть меню</string>
 
     <!-- Sound -->
     <string name="sound">Звук</string>
@@ -64,20 +65,17 @@
     <string name="other_method">Другой способ:</string>
     <string name="boost_y">Поддержать на Boosty</string>
     <string name="no_maybe_later">Возможно позже</string>
-
     <string name="big_thanks_for_the_donate">\n🎉 Огромное спасибо за пожертвование! Надеюсь, вам понравятся мои проекты.\n</string>
+
+    <!-- Screen saver -->
+    <string name="screen_saver">Заставка</string>
+    <string name="hold_to_exit">Удерживайте для выхода из заставки</string>
 
     <!-- Page -->
     <string name="alarm">Будильник</string>
     <string name="timer">Таймер</string>
     <string name="stopwatch">Секундомер</string>
     <string name="world_clock">Мировые часы</string>
-
-    <!-- Alarm and World clock -->
-    <string name="open_screen_saver">Заставка</string>
-    <string name="add">Добавить будильник или часы</string>
-    <string name="open_menu">Открыть меню</string>
-    <string name="hold_to_exit">Удерживайте для выхода из заставки</string>
 
     <!-- Timer and Stopwatch -->
     <string name="start">Старт</string>
@@ -120,6 +118,7 @@
     <string name="expressive">Экспрессивный 🆕</string>
     <string name="vibrant">Яркий</string>
     <string name="monochrome">Монохромный</string>
+    <string name="app_palette_style_is_unavailable">Стиль палитры приложения недоступен, так как приложение использует динамические цвета на основе системной темы</string>
 
     <string name="start_page">Стартовая страница</string>
     <string name="choose_app_start_page">Выберите стартовую страницу</string>
@@ -137,6 +136,7 @@
     <string name="alarm_volume_is_low">Громкость будильника низкая</string>
     <string name="open_settings">Открыть настройки</string>
 
+    <string name="add_alarm">Добавить будильник</string>
     <string name="no_alarms">Нет будильников\n\nНажмите «+», чтобы создать новый будильник</string>
     <string name="mon">Пн</string>
     <string name="tue">Вт</string>
@@ -170,7 +170,6 @@
     <string name="d7">В</string>
 
     <string name="edit">Редактировать</string>
-    <string name="name">Название</string>
     <string name="alarm_name">Название будильника</string>
     <string name="delete">Удалить</string>
     <string name="save">Сохранить</string>
@@ -226,10 +225,6 @@
 
     <!-- Stopwatch Screen -->
     <string name="add_lap">Круг</string>
-    <string name="none">Нет</string>
-    <string name="resume_or_pause">Продолжить или Пауза</string>
-    <string name="resume_or_stop">Продолжить или Стоп</string>
-    <string name="resume_or_add_lap">Продолжить или Круг</string>
 
     <string name="sw_channel">Канал секундомера</string>
     <string name="sw_notification">Секундомер %s</string>
@@ -238,7 +233,7 @@
     <!-- Stopwatch Settings -->
     <string name="autostart">Автостарт</string>
     <string name="autostart_desc">Автоматический запуск секундомера начнётся через</string>
-    <string name="autostart_now">Начать сейчас</string>
+    <string name="start_now">Начать сейчас</string>
 
     <string name="notification">Уведомление</string>
     <string name="restart_stopwatch_to_apply">Перезапустите секундомер для применения настроек</string>
@@ -246,8 +241,13 @@
     <string name="tap_time_action">Действие по нажатию на время</string>
     <string name="change_tap_time_action">Изменить действие по нажатию</string>
     <string name="change_tap_time_action_desc">Вы можете выбрать действие при нажатии на отображаемое время</string>
+    <string name="none">Нет</string>
+    <string name="resume_or_pause">Продолжить или Пауза</string>
+    <string name="resume_or_stop">Продолжить или Стоп</string>
+    <string name="resume_or_add_lap">Продолжить или Круг</string>
 
     <!-- World Clock Screen -->
+    <string name="add_world_clock">Добавить мировые часы</string>
     <string name="no_world_clocks">Функция мирового времени пока недоступна, но будет добавлена в будущих обновлениях.</string>
 
 </resources>

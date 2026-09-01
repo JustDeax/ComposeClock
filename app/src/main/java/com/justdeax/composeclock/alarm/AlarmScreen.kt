@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -77,12 +78,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.justdeax.composeclock.R
-import com.justdeax.composeclock.activity.ScreenSaverActivity
 import com.justdeax.composeclock.data.EMPTY_LIST
 import com.justdeax.composeclock.data.Page
+import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.AppBottomSheet
 import com.justdeax.composeclock.ui.AppScreenPreview
-import com.justdeax.composeclock.ui.FloatingStandardDoubleActionButton
 import com.justdeax.composeclock.ui.SettingsRow
 import com.justdeax.composeclock.ui.SheetSettingsRow
 import com.justdeax.composeclock.ui.ToastManager
@@ -145,10 +145,10 @@ fun AlarmScreenContent(
                 id = alarm.id,
                 rawAlarm = alarm,
                 weekdaysText = alarm.toLocalizedWeekdaysText(context, weekdaysOrder),
-                timeText = TimeF.toLocalizedAlarmMinutes(
-                    alarm.timeInMinutes,
-                    is24Hour,
-                    alarm.soundUri == SoundUtil.SILENT
+                timeText = TimeF.toLocalizedAlarmTime(
+                    timeInMinutes = alarm.timeInMinutes,
+                    is24Hour = is24Hour,
+                    silentMode = alarm.soundUri == SoundUtil.SILENT
                 )
             )
         }
@@ -203,18 +203,22 @@ fun AlarmScreenContent(
             }
         }
 
-        FloatingStandardDoubleActionButton(
+        AnimatedButton(
+            onClick = { timePickerAlarmId = EMPTY_LIST },
             modifier = Modifier
-                .padding(bottom = 8.dp, end = 8.dp)
+                .size(100.dp)
+                .padding(bottom = 16.dp, end = 16.dp)
                 .align(Alignment.BottomEnd),
-            firstSize = 100.dp,
-            secondsSize = 90.dp,
-            firstAction = { timePickerAlarmId = EMPTY_LIST },
-            secondAction = {
-                val intent = Intent(context, ScreenSaverActivity::class.java)
-                context.startActivity(intent)
-            }
-        )
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            roundedCornerEnd = 100,
+            roundedCornerStart = 25
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.round_add_24),
+                contentDescription = stringResource(R.string.add_alarm)
+            )
+        }
     }
 
     if (timePickerAlarmId != null) {
@@ -279,14 +283,15 @@ fun AlarmItem(
         if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) remove(alarm)
     }
 
-    val background = MaterialTheme.colorScheme.surfaceContainer
     val color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-    val activeBackground = MaterialTheme.colorScheme.primaryContainer
     val activeColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
+
+    val background = MaterialTheme.colorScheme.surfaceContainer
+    val activeBackground = MaterialTheme.colorScheme.primaryContainer
 
     val animatedBackground by animateColorAsState(
         targetValue = if (alarm.enable) activeBackground else background,
-        animationSpec = tween(durationMillis = 200)
+        animationSpec = tween(durationMillis = 300)
     )
 
     val weekdaysTextStyle = if (alarm.enable)
@@ -367,7 +372,7 @@ fun AlarmItem(
             shape = RoundedCornerShape(24.dp),
             color = animatedBackground
         ) {
-            Box(Modifier.padding(16.dp)) {
+            Box(Modifier.padding(18.dp)) {
                 Column {
                     Text(
                         text = weekdaysText,
@@ -375,7 +380,7 @@ fun AlarmItem(
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(
                         text = timeText,
                         style = timeTextStyle,
@@ -448,7 +453,7 @@ fun GreetingSurface(isVolumeLow: Boolean) {
                 fontWeight = FontWeight.Medium,
                 fontSize = 32.sp,
                 modifier = Modifier
-                    .padding(16.dp)
+                    .padding(18.dp)
                     .fillMaxWidth(),
                 textAlign = TextAlign.Center
             )
@@ -510,7 +515,11 @@ fun EditBottomSheet(
                 }
         }
         val timeText = remember(alarm) {
-            TimeF.toLocalizedAlarmMinutes(alarm.timeInMinutes, is24Hour)
+            TimeF.toLocalizedAlarmTime(
+                timeInMinutes = alarm.timeInMinutes,
+                is24Hour = is24Hour,
+                silentMode = false
+            )
         }
         val scheduleText = remember(uiAlarm) {
             getFormattedStringFromDate(
@@ -629,13 +638,14 @@ fun EditBottomSheet(
                         horizontalAlignment = Alignment.Start
                     ) {
                         SheetSettingsRow(
-                            text = stringResource(R.string.name),
+                            text = null,
                             drawRes = R.drawable.round_label_24,
                             onClick = {}
                         ) {
                             OutlinedTextField(
                                 value = uiAlarm.name,
                                 onValueChange = { uiAlarm = uiAlarm.copy(name = it) },
+                                modifier = Modifier.fillMaxWidth(),
                                 placeholder = { Text(stringResource(R.string.alarm_name)) },
                                 singleLine = false,
                                 shape = RoundedCornerShape(24.dp)

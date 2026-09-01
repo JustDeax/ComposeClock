@@ -1,5 +1,6 @@
 package com.justdeax.composeclock.activity
 
+import android.content.Intent
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -294,6 +295,17 @@ fun MainDropdownMenu(
 
         when (page) {
             Page.Alarm -> {
+                val screenSaverOnClick = {
+                    val intent = Intent(context, ScreenSaverActivity::class.java)
+                    context.startActivity(intent)
+                    showMenu = false
+                }
+                FloatingDropdownMenuItem(
+                    text = stringResource(R.string.screen_saver),
+                    drawRes = R.drawable.round_fit_screen_24,
+                    onClick = screenSaverOnClick
+                )
+
                 val arGraduallyIncreaseVolumeOnClick = {
                     settings.set(settings.arGraduallyIncreaseVolume, !arGraduallyIncreaseVolume)
                 }
@@ -444,7 +456,16 @@ fun MainDropdownMenu(
             }
 
             Page.WorldClock -> {
-
+                val screenSaverOnClick = {
+                    val intent = Intent(context, ScreenSaverActivity::class.java)
+                    context.startActivity(intent)
+                    showMenu = false
+                }
+                FloatingDropdownMenuItem(
+                    text = stringResource(R.string.screen_saver),
+                    drawRes = R.drawable.round_fit_screen_24,
+                    onClick = screenSaverOnClick
+                )
             }
         }
     }

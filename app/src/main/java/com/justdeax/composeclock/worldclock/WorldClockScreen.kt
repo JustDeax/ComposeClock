@@ -1,26 +1,26 @@
 package com.justdeax.composeclock.worldclock
 
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.justdeax.composeclock.R
-import com.justdeax.composeclock.activity.ScreenSaverActivity
 import com.justdeax.composeclock.data.Page
+import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.AppScreenPreview
-import com.justdeax.composeclock.ui.FloatingStandardDoubleActionButton
 import com.justdeax.composeclock.ui.ToastManager
 
 @Composable
@@ -31,7 +31,6 @@ fun WorldClockScreen() {
 @Suppress("KotlinConstantConditions")
 @Composable
 fun WorldClockScreenContent() {
-    val context = LocalContext.current
     val clocks = emptyList<Int>()
 
     Box(
@@ -56,18 +55,22 @@ fun WorldClockScreenContent() {
         }
 
         val noWorldClocks = stringResource(R.string.no_world_clocks)
-        FloatingStandardDoubleActionButton(
+        AnimatedButton(
+            onClick = { ToastManager.show(noWorldClocks) },
             modifier = Modifier
-                .padding(bottom = 8.dp)
-                .align(Alignment.BottomCenter),
-            firstSize = 100.dp,
-            secondsSize = 100.dp,
-            firstAction = { ToastManager.show(noWorldClocks) },
-            secondAction = {
-                val intent = Intent(context, ScreenSaverActivity::class.java)
-                context.startActivity(intent)
-            }
-        )
+                .size(100.dp)
+                .padding(bottom = 16.dp, end = 16.dp)
+                .align(Alignment.BottomEnd),
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            roundedCornerEnd = 100,
+            roundedCornerStart = 25
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.round_add_24),
+                contentDescription = stringResource(R.string.add_world_clock)
+            )
+        }
     }
 }
 

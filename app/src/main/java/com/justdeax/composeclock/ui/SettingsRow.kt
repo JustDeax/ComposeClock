@@ -97,7 +97,7 @@ fun DialogSettingsRow(
 
 @Composable
 fun SheetSettingsRow(
-    text: String,
+    text: String?,
     drawRes: Int,
     onClick: () -> Unit,
     content: @Composable RowScope.() -> Unit
@@ -119,12 +119,14 @@ fun SheetSettingsRow(
                     painter = painterResource(drawRes),
                     contentDescription = text
                 )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = text,
-                    maxLines = 1,
-                    style = MaterialTheme.typography.titleMedium
-                )
+                if (text != null) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = text,
+                        maxLines = 1,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
                 Spacer(Modifier.width(8.dp))
             }
             content()

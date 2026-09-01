@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
@@ -109,7 +110,9 @@ fun SettingsScreen(
             modifier = Modifier.fillMaxSize(),
             topBar = {
                 SettingsTopAppBar(onExit = onExit) {
-                    SettingsDropdownMenu(settings)
+                    SettingsDropdownMenu(
+                        clearSettings = { settings.clearSettings() }
+                    )
                 }
             }
         ) { innerPadding ->
@@ -190,7 +193,6 @@ fun SettingsScreenContent(settings: SettingsViewModel) {
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         val context = LocalContext.current
-
         val appLanguageOnClick = {
             context.startActivity(
                 Intent(Settings.ACTION_APP_LOCALE_SETTINGS).apply {
@@ -241,9 +243,15 @@ fun SettingsScreenContent(settings: SettingsViewModel) {
         )
     }
 
+    val appPaletteStyleIsUnavailableMessage =
+        stringResource(R.string.app_palette_style_is_unavailable)
+    val appThemeColorIsDynamic = appThemeColor == AppThemeColor.DYNAMIC.hex
     val appPaletteStyleOnClick = {
-        if (appThemeColor != AppThemeColor.DYNAMIC.hex)
+        if (appThemeColorIsDynamic) {
+            ToastManager.show(appPaletteStyleIsUnavailableMessage, duration = 3000)
+        } else {
             showAppThemePaletteStyleDialog = true
+        }
     }
     ScreenSettingsRow(
         text = stringResource(R.string.app_palette_style),
@@ -251,7 +259,14 @@ fun SettingsScreenContent(settings: SettingsViewModel) {
     ) {
         ElevatedButton(
             onClick = appPaletteStyleOnClick,
-            enabled = appThemeColor != AppThemeColor.DYNAMIC.hex
+            colors = ButtonDefaults.elevatedButtonColors(
+                containerColor =
+                    if (appThemeColorIsDynamic) ButtonDefaults.elevatedButtonColors().disabledContainerColor
+                    else ButtonDefaults.elevatedButtonColors().containerColor,
+                contentColor =
+                    if (appThemeColorIsDynamic) ButtonDefaults.elevatedButtonColors().disabledContentColor
+                    else ButtonDefaults.elevatedButtonColors().contentColor
+            )
         ) {
             Text(
                 text = stringResource(getAppThemePaletteStyle(appThemePaletteStyle)),
@@ -699,7 +714,7 @@ fun SettingsTopAppBar(
 }
 
 @Composable
-fun SettingsDropdownMenu(settings: SettingsViewModel) {
+fun SettingsDropdownMenu(clearSettings: () -> Unit) {
     var showTopAppBarMenu by remember { mutableStateOf(false) }
     var showResetSettingsDialog by remember { mutableStateOf(false) }
 
@@ -729,7 +744,7 @@ fun SettingsDropdownMenu(settings: SettingsViewModel) {
             text = null,
             confirmButton = {
                 Button(onClick = {
-                    settings.clearSettings()
+                    clearSettings()
                     showResetSettingsDialog = false
                 }) {
                     Text(stringResource(R.string.reset))

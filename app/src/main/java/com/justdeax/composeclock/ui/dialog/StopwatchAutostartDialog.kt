@@ -72,7 +72,7 @@ fun StopwatchAutostartDialog(
                     .height(54.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.autostart_now),
+                    text = stringResource(R.string.start_now),
                     fontSize = 18.sp
                 )
             }

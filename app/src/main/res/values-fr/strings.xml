@@ -6,6 +6,7 @@
     <string name="close">Fermer</string>
     <string name="apply">Appliquer</string>
     <string name="cancel">Annuler</string>
+    <string name="open_menu">Ouvrir le menu</string>
 
     <!-- Sound -->
     <string name="sound">Son</string>
@@ -20,21 +21,25 @@
     <plurals name="days">
         <item quantity="one">%d jour</item>
         <item quantity="many">%d de jours</item>
+
         <item quantity="other">%d jours</item>
     </plurals>
     <plurals name="hours">
         <item quantity="one">%d heure</item>
         <item quantity="many">%d d\'heures</item>
+
         <item quantity="other">%d heures</item>
     </plurals>
     <plurals name="minutes">
         <item quantity="one">%d minute</item>
         <item quantity="many">%d de minutes</item>
+
         <item quantity="other">%d minutes</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%d seconde</item>
         <item quantity="many">%d de secondes</item>
+
         <item quantity="other">%d secondes</item>
     </plurals>
     <string name="h_">"%1$d h "</string>
@@ -60,20 +65,17 @@
     <string name="other_method">Autre méthode :</string>
     <string name="boost_y">Me soutenir sur Boosty</string>
     <string name="no_maybe_later">Peut-être plus tard</string>
-
     <string name="big_thanks_for_the_donate">\n🎉 Un grand merci pour votre don ! J\'espère que vous apprécierez mes projets.\n</string>
+
+    <!-- Screen saver -->
+    <string name="screen_saver">Écran de veille</string>
+    <string name="hold_to_exit">Maintenir appuyé pour quitter l\'économiseur d\'écran</string>
 
     <!-- Page -->
     <string name="alarm">Alarme</string>
     <string name="timer">Minuteur</string>
     <string name="stopwatch">Chronomètre</string>
     <string name="world_clock">Horloge mondiale</string>
-
-    <!-- Alarm and World clock -->
-    <string name="open_screen_saver">Économiseur d\'écran</string>
-    <string name="add">Ajouter alarme ou horloge</string>
-    <string name="open_menu">Ouvrir le menu</string>
-    <string name="hold_to_exit">Maintenir appuyé pour quitter l\'économiseur d\'écran</string>
 
     <!-- Timer and Stopwatch -->
     <string name="start">Démarrer</string>
@@ -116,6 +118,7 @@
     <string name="expressive">Expressif 🆕</string>
     <string name="vibrant">Vibrant</string>
     <string name="monochrome">Monochrome</string>
+    <string name="app_palette_style_is_unavailable">Le style de palette de l\'application est indisponible car l\'application utilise des couleurs dynamiques basées sur le thème de votre système</string>
 
     <string name="start_page">Page de démarrage</string>
     <string name="choose_app_start_page">Choisir la page de démarrage</string>
@@ -133,6 +136,7 @@
     <string name="alarm_volume_is_low">Le volume de l\'alarme est faible</string>
     <string name="open_settings">Ouvrir les paramètres</string>
 
+    <string name="add_alarm">Ajouter une alarme</string>
     <string name="no_alarms">Aucune alarme\n\nAppuyez sur « + » pour créer une alarme</string>
     <string name="mon">Lun</string>
     <string name="tue">Mar</string>
@@ -166,7 +170,6 @@
     <string name="d7">D</string>
 
     <string name="edit">Modifier</string>
-    <string name="name">Nom</string>
     <string name="alarm_name">Nom de l\'alarme</string>
     <string name="delete">Supprimer</string>
     <string name="save">Enregistrer</string>
@@ -222,10 +225,6 @@ Appui long sur le temps :
 
     <!-- Stopwatch Screen -->
     <string name="add_lap">Tour</string>
-    <string name="none">Aucun</string>
-    <string name="resume_or_pause">Reprendre ou Pause</string>
-    <string name="resume_or_stop">Reprendre ou Arrêter</string>
-    <string name="resume_or_add_lap">Reprendre ou Tour</string>
 
     <string name="sw_channel">Canal du chronomètre</string>
     <string name="sw_notification">Chronomètre %s</string>
@@ -234,7 +233,7 @@ Appui long sur le temps :
     <!-- Stopwatch Settings -->
     <string name="autostart">Démarrage automatique</string>
     <string name="autostart_desc">Le démarrage automatique du chronomètre débutera après</string>
-    <string name="autostart_now">Démarrer maintenant</string>
+    <string name="start_now">Démarrer maintenant</string>
 
     <string name="notification">Notification</string>
     <string name="restart_stopwatch_to_apply">Redémarrez le chronomètre pour appliquer les paramètres</string>
@@ -242,8 +241,13 @@ Appui long sur le temps :
     <string name="tap_time_action">Action lors de l\'appui sur l\'heure</string>
     <string name="change_tap_time_action">Modifier l\'action d\'appui</string>
     <string name="change_tap_time_action_desc">Vous pouvez choisir l\'action exécutée en appuyant sur l\'affichage du temps</string>
+    <string name="none">Aucun</string>
+    <string name="resume_or_pause">Reprendre ou Pause</string>
+    <string name="resume_or_stop">Reprendre ou Arrêter</string>
+    <string name="resume_or_add_lap">Reprendre ou Tour</string>
 
     <!-- World Clock Screen -->
+    <string name="add_world_clock">Ajouter une horloge mondiale</string>
     <string name="no_world_clocks">La fonction d\'horloge mondiale n\'est pas encore disponible, mais sera ajoutée prochainement.</string>
 
 </resources>

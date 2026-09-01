@@ -38,25 +38,35 @@ value class TimeF(val milliseconds: Long) {
     companion object {
         val Int.pad get() = if (this < 10) "0$this" else this.toString()
 
-        fun toLocalizedAlarmMinutes(
-            timeInMinutes: Int,
-            is24Hour: Boolean,
-            silentMode: Boolean = false
+        fun toLocalizedTime(
+            hour: Int,
+            minute: Int,
+            is24Hour: Boolean
         ): AnnotatedString {
-            val hours = (timeInMinutes / 60) % 24
-            val minutes = timeInMinutes % 60
-
             return buildAnnotatedString {
                 if (is24Hour) {
-                    append("${hours.pad}:${minutes.pad}")
+                    append("${hour.pad}:${minute.pad}")
                 } else {
-                    var hours12 = hours % 12
+                    var hours12 = hour % 12
                     if (hours12 == 0) hours12 = 12
-                    append("${hours12.pad}:${minutes.pad}")
+                    append("${hours12.pad}:${minute.pad}")
                     withStyle(style = SpanStyle(fontSize = 0.7.em)) {
-                        append(" " + if (hours >= 12) "pm" else "am")
+                        append(" " + if (hour >= 12) "pm" else "am")
                     }
                 }
+            }
+        }
+
+        fun toLocalizedAlarmTime(
+            timeInMinutes: Int,
+            is24Hour: Boolean,
+            silentMode: Boolean
+        ): AnnotatedString {
+            val hour = (timeInMinutes / 60) % 24
+            val minute = timeInMinutes % 60
+
+            return buildAnnotatedString {
+                append(toLocalizedTime(hour, minute, is24Hour))
 
                 if (silentMode) withStyle(
                     style = SpanStyle(
@@ -64,6 +74,7 @@ value class TimeF(val milliseconds: Long) {
                         fontSize = 0.5.em
                     )
                 ) {
+                    append(" ")
                     append("\uE04F")
                 }
             }
