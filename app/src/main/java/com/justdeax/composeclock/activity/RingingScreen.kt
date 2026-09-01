@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -35,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.AppThemeColor
 import com.justdeax.composeclock.data.AppThemeMode
@@ -47,6 +45,7 @@ import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateBlink
 import com.justdeax.composeclock.util.TimeF
+import com.justdeax.composeclock.util.standardAutoSizeText
 import kotlinx.coroutines.delay
 import java.time.LocalTime
 import kotlin.time.Duration.Companion.milliseconds
@@ -173,11 +172,7 @@ fun RingingContent(
             modifier = Modifier
                 .padding(horizontal = 4.dp)
                 .animateBlink(),
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = 10.sp,
-                maxFontSize = 200.sp,
-                stepSize = 2.sp
-            ),
+            autoSize = standardAutoSizeText,
             fontWeight = FontWeight.Bold,
             maxLines = 1
         )

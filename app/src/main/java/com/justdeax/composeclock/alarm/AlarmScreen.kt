@@ -34,7 +34,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -95,6 +94,7 @@ import com.justdeax.composeclock.ui.dialog.getArSound
 import com.justdeax.composeclock.ui.dialog.getFormattedStringFromDate
 import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.util.TimeF
+import com.justdeax.composeclock.util.weekdayAutoSizeText
 import kotlinx.coroutines.launch
 
 @Composable
@@ -785,11 +785,7 @@ fun WeekdayItem(
         ) {
             Text(
                 text = stringResource(weekday.shortTitleRes),
-                autoSize = TextAutoSize.StepBased(
-                    minFontSize = 10.sp,
-                    maxFontSize = 100.sp,
-                    stepSize = 1.sp
-                ),
+                autoSize = weekdayAutoSizeText,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1
             )

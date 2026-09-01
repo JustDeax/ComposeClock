@@ -248,6 +248,7 @@ Gedrückt halten der Zeitanzeige:
 
     <!-- World Clock Screen -->
     <string name="add_world_clock">Weltuhr hinzufügen</string>
-    <string name="no_world_clocks">Die Weltzeit-Funktion ist noch nicht verfügbar, wird aber in Zukunft hinzugefügt.</string>
+    <string name="no_world_clocks">Keine Weltuhren\n\nDrücken Sie die Hinzufügen-Taste, um eine neue Weltuhr zu erstellen</string>
+    <string name="world_clocks_unavailable">Die Weltzeit-Funktion ist noch nicht verfügbar, wird aber in Zukunft hinzugefügt.</string>
 
 </resources>

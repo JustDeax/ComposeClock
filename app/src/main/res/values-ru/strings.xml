@@ -248,6 +248,7 @@
 
     <!-- World Clock Screen -->
     <string name="add_world_clock">Добавить мировые часы</string>
-    <string name="no_world_clocks">Функция мирового времени пока недоступна, но будет добавлена в будущих обновлениях.</string>
+    <string name="no_world_clocks">Нет мировых часов\n\nНажмите кнопку добавления, чтобы создать новые мировые часы</string>
+    <string name="world_clocks_unavailable">Функция мирового времени пока недоступна, но будет добавлена в будущих обновлениях.</string>
 
 </resources>

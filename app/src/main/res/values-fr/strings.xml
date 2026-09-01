@@ -248,6 +248,7 @@ Appui long sur le temps :
 
     <!-- World Clock Screen -->
     <string name="add_world_clock">Ajouter une horloge mondiale</string>
-    <string name="no_world_clocks">La fonction d\'horloge mondiale n\'est pas encore disponible, mais sera ajoutée prochainement.</string>
+    <string name="no_world_clocks">Aucune horloge mondiale\n\nAppuyez sur le bouton d\'ajout pour créer une nouvelle horloge mondiale</string>
+    <string name="world_clocks_unavailable">La fonction d\'horloge mondiale n\'est pas encore disponible, mais sera ajoutée prochainement.</string>
 
 </resources>

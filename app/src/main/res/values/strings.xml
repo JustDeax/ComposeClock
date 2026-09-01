@@ -248,6 +248,7 @@ Hold time action, long press to:
 
     <!-- World Clock Screen -->
     <string name="add_world_clock">Add world clock</string>
-    <string name="no_world_clocks">The world time function is not yet available but will be added in the future.</string>
+    <string name="no_world_clocks">No world clocks\n\nPress the add button to create new world clock</string>
+    <string name="world_clocks_unavailable">The world time function is not yet available but will be added in the future.</string>
 
 </resources>

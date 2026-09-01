@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,10 +46,11 @@ import com.justdeax.composeclock.ui.AnimatedMainButton
 import com.justdeax.composeclock.ui.AppScreenPreview
 import com.justdeax.composeclock.ui.BoldTimeTextStyle
 import com.justdeax.composeclock.ui.FloatingSpacer
+import com.justdeax.composeclock.ui.NormalTimeTextStyle
 import com.justdeax.composeclock.ui.animateBlink
 import com.justdeax.composeclock.ui.animateLazyItem
-import com.justdeax.composeclock.ui.NormalTimeTextStyle
 import com.justdeax.composeclock.util.TimeF
+import com.justdeax.composeclock.util.standardAutoSizeText
 import com.justdeax.composeclock.util.toLocalizedStopwatchHours
 
 @Composable
@@ -235,11 +235,7 @@ fun StopwatchMainContent(
         Text(
             text = secondsText,
             modifier = Modifier.weight(1f),
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = 10.sp,
-                maxFontSize = 200.sp,
-                stepSize = 1.sp
-            ),
+            autoSize = standardAutoSizeText,
             style = BoldTimeTextStyle,
             maxLines = 1,
             softWrap = false

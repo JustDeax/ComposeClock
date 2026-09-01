@@ -248,6 +248,7 @@
 
     <!-- World Clock Screen -->
     <string name="add_world_clock">Әлемдік сағатты қосу</string>
-    <string name="no_world_clocks">Әлемдік уақыт функциясы әлі қолжетімсіз, бірақ болашақта қосылады.</string>
+    <string name="no_world_clocks">Әлемдік сағаттар жоқ\n\nЖаңа әлемдік сағатты қосу үшін қосу түймесін басыңыз</string>
+    <string name="world_clocks_unavailable">Әлемдік уақыт функциясы әлі қолжетімсіз, бірақ болашақта қосылады.</string>
 
 </resources>

@@ -33,8 +33,6 @@ enum class AlarmVolumeButtonAction(
     )
 }
 
-const val SPACING = "   "
-
 @Immutable
 @Serializable
 data class Alarm(
@@ -72,7 +70,7 @@ data class Alarm(
                 date = scheduledDay,
                 isNamedDate = true
             )
-            return "$words$SPACING$name"
+            return "$words   $name"
         }
 
         val sortedDays = weekdays.sortedBy { weekdaysOrder.getOrder(it) }
@@ -90,7 +88,7 @@ data class Alarm(
             sortedDays.joinToString(" ") { context.getString(it.titleRes) }
         }
 
-        return "$words$SPACING$name"
+        return "$words   name"
     }
 }
 

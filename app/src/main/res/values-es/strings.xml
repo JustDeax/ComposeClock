@@ -248,6 +248,7 @@ Mantener pulsada la hora:
 
     <!-- World Clock Screen -->
     <string name="add_world_clock">Agregar reloj mundial</string>
-    <string name="no_world_clocks">La función de reloj mundial aún no está disponible, pero se añadirá próximamente.</string>
+    <string name="no_world_clocks">Sin relojes mundiales\n\nPresiona el botón de agregar para crear un nuevo reloj mundial</string>
+    <string name="world_clocks_unavailable">La función de reloj mundial aún no está disponible, pero se añadirá próximamente.</string>
 
 </resources>

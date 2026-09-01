@@ -94,6 +94,26 @@ value class TimeF(val milliseconds: Long) {
             val totalSeconds = (hours * 3600) + (minutes * 60) + seconds
             return totalSeconds * 1000L
         }
+
+        fun toLocalizedWorldClockTime(
+            hour: Int,
+            minute: Int,
+            second: Int,
+            is24Hour: Boolean
+        ): AnnotatedString {
+            return buildAnnotatedString {
+                if (is24Hour) {
+                    append("${hour.pad}:${minute.pad}:${second.pad}")
+                } else {
+                    var hours12 = hour % 12
+                    if (hours12 == 0) hours12 = 12
+                    append("${hours12.pad}:${minute.pad}:${second.pad}")
+                    withStyle(style = SpanStyle(fontSize = 0.7.em)) {
+                        append("\n" + if (hour >= 12) "pm" else "am")
+                    }
+                }
+            }
+        }
     }
 }
 
