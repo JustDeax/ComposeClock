@@ -33,6 +33,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -46,11 +48,10 @@ import com.justdeax.composeclock.ui.AnimatedMainButton
 import com.justdeax.composeclock.ui.AppScreenPreview
 import com.justdeax.composeclock.ui.BoldTimeTextStyle
 import com.justdeax.composeclock.ui.FloatingSpacer
-import com.justdeax.composeclock.ui.NormalTimeTextStyle
 import com.justdeax.composeclock.ui.animateBlink
 import com.justdeax.composeclock.ui.animateLazyItem
+import com.justdeax.composeclock.ui.standardAutoSizeText
 import com.justdeax.composeclock.util.TimeF
-import com.justdeax.composeclock.util.standardAutoSizeText
 import com.justdeax.composeclock.util.toLocalizedStopwatchHours
 
 @Composable
@@ -363,6 +364,11 @@ fun LapPad(
     }
 }
 
+val LapTextStyle = TextStyle(
+    fontFamily = FontFamily.Monospace,
+    fontSize = 20.sp
+)
+
 @Composable
 fun LapItem(
     isPortrait: Boolean,
@@ -383,14 +389,14 @@ fun LapItem(
         Text(
             text = indexText.padStart(3),
             modifier = Modifier.padding(horizontal = 4.dp),
-            style = NormalTimeTextStyle,
+            style = LapTextStyle,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.tertiary
         )
         Text(
             text = timeText,
             modifier = Modifier.weight(1f),
-            style = NormalTimeTextStyle,
+            style = LapTextStyle,
             fontWeight = FontWeight.Normal,
             textAlign = TextAlign.End,
         )
@@ -399,7 +405,7 @@ fun LapItem(
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 4.dp),
-            style = NormalTimeTextStyle,
+            style = LapTextStyle,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
             textAlign = TextAlign.End,

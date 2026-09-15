@@ -36,10 +36,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.AppThemeColor
 import com.justdeax.composeclock.ui.StandardColor
 import com.justdeax.composeclock.ui.Typography
+import com.justdeax.composeclock.ui.isPortrait
 
 @Composable
 fun ThemeColorPickerDialog(
@@ -64,6 +66,14 @@ fun ThemeColorPickerDialog(
             .distinctBy { it.first }
             .sortedBy { it.first }
             .map { (h, s, l) -> Color.hsl(h, s, l) }
+    }
+
+    val isPortrait = isPortrait()
+    val modifier = if (isPortrait) Modifier else Modifier.fillMaxWidth(0.6f)
+    val properties = if (isPortrait) {
+        DialogProperties(decorFitsSystemWindows = false)
+    } else {
+        DialogProperties(usePlatformDefaultWidth = false)
     }
 
     AlertDialog(
@@ -123,7 +133,9 @@ fun ThemeColorPickerDialog(
                 Text(stringResource(R.string.close))
             }
         },
-        onDismissRequest = onDismiss
+        onDismissRequest = onDismiss,
+        modifier = modifier,
+        properties = properties
     )
 }
 

@@ -2,6 +2,7 @@ package com.justdeax.composeclock.ui
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -50,9 +51,16 @@ val BoldTimeTextStyle = TextStyle(
     fontWeight = FontWeight.Bold
 )
 
-val NormalTimeTextStyle = TextStyle(
-    fontFamily = FontFamily.Monospace,
-    fontSize = 20.sp
+val standardAutoSizeText = TextAutoSize.StepBased(
+    minFontSize = 10.sp,
+    maxFontSize = 200.sp,
+    stepSize = 1.sp
+)
+
+val weekdayLetterAutoSizeText = TextAutoSize.StepBased(
+    minFontSize = 10.sp,
+    maxFontSize = 100.sp,
+    stepSize = 1.sp
 )
 
 @Composable

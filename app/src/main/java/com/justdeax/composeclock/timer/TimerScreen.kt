@@ -84,6 +84,8 @@ import com.justdeax.composeclock.ui.BoldTimeTextStyle
 import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateBlink
+import com.justdeax.composeclock.util.AlarmVolume
+import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedTimerWords
 import kotlinx.coroutines.launch
@@ -138,9 +140,8 @@ fun TimerScreen(isPortrait: Boolean, timer: TimerViewModel) {
     val textChange = remember(timer) {
         { chars: String -> timer.textField.change(chars) }
     }
-    val pomodoroNotAvailableMessage = stringResource(R.string.pomodoro_timer_not_available)
-    val changePomodoroMode = remember(pomodoroNotAvailableMessage) {
-        { ToastManager.show(pomodoroNotAvailableMessage) }
+    val changePomodoroMode = remember {
+        { ToastManager.show(R.string.pomodoro_timer_not_available) }
     }
 
     TimerScreenContent(
@@ -383,8 +384,8 @@ fun TimerMainContent(
             val containerWidthInSp = with(density) { maxWidth.toSp() }
             (containerWidthInSp.value / (timerTextLength * 0.6f)).sp
         }
-        val calculatedPanelSize = remember(density, maxWidth, timerTextLength) {
-            maxWidth / timerTextLength
+        val calculatedPanelWidth = remember(density, maxWidth, timerTextLength) {
+            (maxWidth / timerTextLength) - 0.5.dp
         }
 
         if (isPortrait) {
@@ -432,9 +433,10 @@ fun TimerMainContent(
         }
 
         Column {
+            val isPaused = isStarted && !isRunning
             Text(
                 text = timerText,
-                modifier = Modifier.animateBlink(isStarted && !isRunning),
+                modifier = Modifier.animateBlink(isPaused),
                 color =
                     if (isEnded) MaterialTheme.colorScheme.onSecondaryContainer
                     else MaterialTheme.colorScheme.onSurface,
@@ -447,8 +449,8 @@ fun TimerMainContent(
             if (!isStarted) {
                 Spacer(
                     Modifier
-                        .padding(start = calculatedPanelSize * spacerPositionAnimation)
-                        .width(calculatedPanelSize)
+                        .padding(start = calculatedPanelWidth * spacerPositionAnimation)
+                        .width(calculatedPanelWidth)
                         .height(6.dp)
                         .background(
                             color = MaterialTheme.colorScheme.onBackground,
@@ -534,13 +536,22 @@ fun TimerControlPad(
         }
     }
 
-    val enterTimeToStart = stringResource(R.string.enter_time_to_start)
+    val context = LocalContext.current
     AnimatedMainButton(
         onClick = {
             if (isTimerDefined()) {
-                if (isRunning && isStarted) pause() else startResume()
+                if (isRunning && isStarted) pause()
+                else startResume()
+
+                if (!isStarted) {
+                    val alarmVolume = SoundUtil.getAlarmVolume(context)
+                    if (alarmVolume == AlarmVolume.LOW)
+                        ToastManager.show(R.string.alarm_volume_is_low)
+                    else if (alarmVolume == AlarmVolume.MUTED)
+                        ToastManager.show(R.string.alarm_volume_is_muted)
+                }
             } else {
-                ToastManager.show(enterTimeToStart)
+                ToastManager.show(R.string.enter_time_to_start)
             }
         },
         modifier = modifier
@@ -885,19 +896,16 @@ fun SavedTimersBottomSheet(
                     }
                 }
 
-                val zeroTimeMessage = stringResource(R.string.enter_time_to_save)
-                val duplicateMessage = stringResource(R.string.duplicate)
-
                 val isDragging = state.draggingItemKey != null
                 val sizeAnimation by animateIntAsState(if (isOverTrash) 90 else 80)
                 AnimatedButton(
                     onClick = {
                         val state = addSaved()
                         if (state == SavedTimerState.DUPLICATE) {
-                            ToastManager.show(duplicateMessage)
+                            ToastManager.show(R.string.duplicate)
                             launchDismiss()
                         } else if (state == SavedTimerState.ZERO_TIME) {
-                            ToastManager.show(zeroTimeMessage)
+                            ToastManager.show(R.string.enter_time_to_save)
                             launchDismiss()
                         }
                     },

@@ -134,6 +134,7 @@
     <string name="good_evening">Buenas noches</string>
     <string name="good_night">Buenas noches</string>
     <string name="alarm_volume_is_low">El volumen de la alarma es bajo</string>
+    <string name="alarm_volume_is_muted">El volumen de la alarma está silenciado</string>
     <string name="open_settings">Abrir ajustes</string>
 
     <string name="add_alarm">Agregar alarma</string>

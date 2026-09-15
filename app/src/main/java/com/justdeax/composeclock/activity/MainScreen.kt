@@ -423,9 +423,8 @@ fun MainDropdownMenu(
                     onClick = swAutostartOnClick
                 )
 
-                val restartMessage = stringResource(R.string.restart_stopwatch_to_apply)
                 val swNotificationModeOnClick = {
-                    if (swIsStarted) ToastManager.show(restartMessage)
+                    if (swIsStarted) ToastManager.show(R.string.restart_stopwatch_to_apply)
                     settings.set(settings.swNotificationMode, !swNotificationMode)
                 }
                 FloatingDropdownMenuItem(

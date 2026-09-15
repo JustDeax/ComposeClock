@@ -1,8 +1,12 @@
 package com.justdeax.composeclock.ui
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -11,20 +15,16 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.justdeax.composeclock.R
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun AnimatedButton(
@@ -36,29 +36,45 @@ fun AnimatedButton(
     roundedCornerEnd: Int = 18,
     content: @Composable () -> Unit
 ) {
-    val scope = rememberCoroutineScope()
-    var isPressed by remember { mutableStateOf(false) }
-    val roundedCornerAnimation by animateIntAsState(
-        targetValue = if (isPressed) roundedCornerEnd else roundedCornerStart,
-        animationSpec = tween(
-            durationMillis = 200,
-            easing = FastOutSlowInEasing
-        ),
-    )
+    val interactionSource = remember { MutableInteractionSource() }
+    val cornerPercent = remember {
+        Animatable(initialValue = roundedCornerStart, typeConverter = Int.VectorConverter)
+    }
 
-    FilledTonalButton(
-        onClick = {
-            onClick()
-            if (!isPressed) {
-                scope.launch {
-                    isPressed = true
-                    delay(250.milliseconds)
-                    isPressed = false
+    LaunchedEffect(interactionSource, roundedCornerStart, roundedCornerEnd) {
+        interactionSource.interactions.collectLatest { interaction ->
+            when (interaction) {
+                is PressInteraction.Press -> {
+                    cornerPercent.animateTo(
+                        targetValue = roundedCornerEnd,
+                        animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing)
+                    )
+                }
+
+                is PressInteraction.Release, is PressInteraction.Cancel -> {
+                    if (cornerPercent.value != roundedCornerEnd) {
+                        cornerPercent.animateTo(
+                            targetValue = roundedCornerEnd,
+                            animationSpec = tween(
+                                durationMillis = 100,
+                                easing = FastOutSlowInEasing
+                            )
+                        )
+                    }
+                    cornerPercent.animateTo(
+                        targetValue = roundedCornerStart,
+                        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)
+                    )
                 }
             }
-        },
+        }
+    }
+
+    FilledTonalButton(
+        onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(roundedCornerAnimation),
+        interactionSource = interactionSource,
+        shape = RoundedCornerShape(cornerPercent.value),
         colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = containerColor,
             contentColor = contentColor

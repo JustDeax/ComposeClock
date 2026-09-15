@@ -15,8 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.DialogProperties
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.ui.Typography
+import com.justdeax.composeclock.ui.isPortrait
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,6 +31,14 @@ fun TimePickerDialog(
     val initialHour = (timeInMinutes / 60) % 24
     val initialMinute = timeInMinutes % 60
     val state = rememberTimePickerState(initialHour, initialMinute, is24Hour)
+
+    val isPortrait = isPortrait()
+    val modifier = if (isPortrait) Modifier else Modifier.fillMaxWidth(0.6f)
+    val properties = if (isPortrait) {
+        DialogProperties(decorFitsSystemWindows = false)
+    } else {
+        DialogProperties(usePlatformDefaultWidth = false)
+    }
 
     AlertDialog(
         title = {
@@ -61,6 +71,8 @@ fun TimePickerDialog(
                 Text(stringResource(R.string.cancel))
             }
         },
-        onDismissRequest = onDismiss
+        onDismissRequest = onDismiss,
+        modifier = modifier,
+        properties = properties
     )
 }

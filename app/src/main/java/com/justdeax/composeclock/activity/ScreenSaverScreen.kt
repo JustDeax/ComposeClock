@@ -48,14 +48,13 @@ import kotlin.time.Duration.Companion.milliseconds
 fun ScreenSaverScreen(
     onLongPress: () -> Unit
 ) {
-    val holdToExitText = stringResource(R.string.hold_to_exit)
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = {
-                        ToastManager.show(holdToExitText)
+                        ToastManager.show(R.string.hold_to_exit)
                     },
                     onLongPress = {
                         ToastManager.dismiss()

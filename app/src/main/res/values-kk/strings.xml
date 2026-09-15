@@ -134,6 +134,7 @@
     <string name="good_evening">Қайырлы кеш</string>
     <string name="good_night">Қайырлы түн</string>
     <string name="alarm_volume_is_low">Будильник дыбысы төмен</string>
+    <string name="alarm_volume_is_muted">Будильник дыбысы өшірулі</string>
     <string name="open_settings">Баптауларды ашу</string>
 
     <string name="add_alarm">Оятар қосу</string>

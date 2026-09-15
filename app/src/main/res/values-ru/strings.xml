@@ -134,6 +134,7 @@
     <string name="good_evening">Добрый вечер</string>
     <string name="good_night">Доброй ночи</string>
     <string name="alarm_volume_is_low">Громкость будильника низкая</string>
+    <string name="alarm_volume_is_muted">Звук будильника выключен</string>
     <string name="open_settings">Открыть настройки</string>
 
     <string name="add_alarm">Добавить будильник</string>

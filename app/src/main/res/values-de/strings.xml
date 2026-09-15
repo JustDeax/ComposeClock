@@ -134,6 +134,7 @@
     <string name="good_evening">Guten Abend</string>
     <string name="good_night">Gute Nacht</string>
     <string name="alarm_volume_is_low">Weckerlautstärke ist niedrig</string>
+    <string name="alarm_volume_is_muted">Weckerlautstärke ist stummgeschaltet</string>
     <string name="open_settings">Einstellungen öffnen</string>
 
     <string name="add_alarm">Wecker hinzufügen</string>

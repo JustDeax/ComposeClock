@@ -33,11 +33,11 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
         .map { WeekdaysOrder(it) }
         .standardStateIn(viewModelScope, WeekdaysOrder(NULL_WEEKDAY))
 
-    val isVolumeLow = callbackFlow {
+    val volume = callbackFlow {
         application.apply {
             val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
                 override fun onChange(selfChange: Boolean) {
-                    trySend(SoundUtil.checkAlarmVolumeIsLow(this@apply))
+                    trySend(SoundUtil.getAlarmVolume(this@apply))
                 }
             }
             contentResolver.registerContentObserver(
@@ -45,12 +45,12 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
                 true,
                 observer
             )
-            trySend(SoundUtil.checkAlarmVolumeIsLow(this@apply))
+            trySend(SoundUtil.getAlarmVolume(this@apply))
             awaitClose {
                 contentResolver.unregisterContentObserver(observer)
             }
         }
-    }.standardStateIn(viewModelScope, SoundUtil.checkAlarmVolumeIsLow(application))
+    }.standardStateIn(viewModelScope, SoundUtil.getAlarmVolume(application))
 
     private suspend fun updateAlarms(newList: List<Alarm>) {
         val newJson = withContext(Dispatchers.IO) {

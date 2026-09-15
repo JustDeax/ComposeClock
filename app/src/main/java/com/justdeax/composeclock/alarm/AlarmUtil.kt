@@ -12,27 +12,6 @@ import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.util.UUID
 
-enum class AlarmAction {
-    RINGING, DISMISS, SNOOZE, SET_ID, SET_NAME, SET_SNOOZE_LENGTH
-}
-
-enum class AlarmVolumeButtonAction(
-    @StringRes val titleRes: Int
-) {
-    CONTROL_VOLUME(
-        titleRes = R.string.control_volume
-    ),
-    SNOOZE(
-        titleRes = R.string.snooze
-    ),
-    DISMISS(
-        titleRes = R.string.dismiss
-    ),
-    NOTHING(
-        titleRes = R.string.nothing
-    )
-}
-
 @Immutable
 @Serializable
 data class Alarm(
@@ -71,24 +50,24 @@ data class Alarm(
                 isNamedDate = true
             )
             return "$words   $name"
-        }
-
-        val sortedDays = weekdays.sortedBy { weekdaysOrder.getOrder(it) }
-        val count = sortedDays.size
-
-        val firstOrder = weekdaysOrder.getOrder(sortedDays.first())
-        val lastOrder = weekdaysOrder.getOrder(sortedDays.last())
-        val isContinuous = count >= 3 && (lastOrder - firstOrder == count - 1)
-
-        val words = if (isContinuous) {
-            val start = context.getString(sortedDays.first().titleRes)
-            val end = context.getString(sortedDays.last().titleRes)
-            "$start-$end"
         } else {
-            sortedDays.joinToString(" ") { context.getString(it.titleRes) }
-        }
+            val sortedDays = weekdays.sortedBy { weekdaysOrder.getOrder(it) }
+            val count = sortedDays.size
 
-        return "$words   name"
+            val firstOrder = weekdaysOrder.getOrder(sortedDays.first())
+            val lastOrder = weekdaysOrder.getOrder(sortedDays.last())
+            val isContinuous = count >= 3 && (lastOrder - firstOrder == count - 1)
+
+            val words = if (isContinuous) {
+                val start = context.getString(sortedDays.first().titleRes)
+                val end = context.getString(sortedDays.last().titleRes)
+                "$start-$end"
+            } else {
+                sortedDays.joinToString(" ") { context.getString(it.titleRes) }
+            }
+
+            return "$words   $name"
+        }
     }
 }
 
@@ -98,6 +77,27 @@ data class AlarmUiModel(
     val weekdaysText: String,
     val timeText: AnnotatedString
 )
+
+enum class AlarmAction {
+    RINGING, DISMISS, SNOOZE, SET_ID, SET_NAME, SET_SNOOZE_LENGTH
+}
+
+enum class AlarmVolumeButtonAction(
+    @StringRes val titleRes: Int
+) {
+    CONTROL_VOLUME(
+        titleRes = R.string.control_volume
+    ),
+    SNOOZE(
+        titleRes = R.string.snooze
+    ),
+    DISMISS(
+        titleRes = R.string.dismiss
+    ),
+    NOTHING(
+        titleRes = R.string.nothing
+    )
+}
 
 const val NULL_WEEKDAY = -1
 

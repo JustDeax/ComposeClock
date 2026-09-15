@@ -243,12 +243,13 @@ fun SettingsScreenContent(settings: SettingsViewModel) {
         )
     }
 
-    val appPaletteStyleIsUnavailableMessage =
-        stringResource(R.string.app_palette_style_is_unavailable)
     val appThemeColorIsDynamic = appThemeColor == AppThemeColor.DYNAMIC.hex
     val appPaletteStyleOnClick = {
         if (appThemeColorIsDynamic) {
-            ToastManager.show(appPaletteStyleIsUnavailableMessage, duration = 3000)
+            ToastManager.show(
+                stringRes = R.string.app_palette_style_is_unavailable,
+                duration = 3000
+            )
         } else {
             showAppThemePaletteStyleDialog = true
         }
@@ -448,12 +449,11 @@ fun SettingsScreenContent(settings: SettingsViewModel) {
     )
 
     if (showDonationDialog) {
-        val bigThanksForTheDonate = stringResource(R.string.big_thanks_for_the_donate)
         DonationDialog(
             disableAutoShowDonationDialog = {
                 showDonationDialog = false
                 ToastManager.show(
-                    message = bigThanksForTheDonate,
+                    stringRes = R.string.big_thanks_for_the_donate,
                     duration = 5000
                 )
                 settings.set(settings.appSettingsLaunchCount, Int.MIN_VALUE)

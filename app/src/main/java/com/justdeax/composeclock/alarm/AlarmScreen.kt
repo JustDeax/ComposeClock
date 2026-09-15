@@ -92,16 +92,17 @@ import com.justdeax.composeclock.ui.dialog.DatePickerDialog
 import com.justdeax.composeclock.ui.dialog.TimePickerDialog
 import com.justdeax.composeclock.ui.dialog.getArSound
 import com.justdeax.composeclock.ui.dialog.getFormattedStringFromDate
+import com.justdeax.composeclock.ui.weekdayLetterAutoSizeText
+import com.justdeax.composeclock.util.AlarmVolume
 import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.util.TimeF
-import com.justdeax.composeclock.util.weekdayAutoSizeText
 import kotlinx.coroutines.launch
 
 @Composable
 fun AlarmScreen(alarm: AlarmViewModel) {
     val alarms by alarm.alarms.collectAsStateWithLifecycle()
     val weekdaysOrder by alarm.weekdaysOrderState.collectAsStateWithLifecycle()
-    val isVolumeLow by alarm.isVolumeLow.collectAsStateWithLifecycle()
+    val volume by alarm.volume.collectAsStateWithLifecycle()
 
     val add = remember(alarm) {
         { timeInMinutes: Int, onResult: (String?) -> Unit ->
@@ -120,7 +121,7 @@ fun AlarmScreen(alarm: AlarmViewModel) {
     AlarmScreenContent(
         alarms = alarms,
         weekdaysOrder = weekdaysOrder,
-        isVolumeLow = isVolumeLow,
+        volume = volume,
         add = add,
         update = update,
         remove = remove
@@ -132,7 +133,7 @@ fun AlarmScreen(alarm: AlarmViewModel) {
 fun AlarmScreenContent(
     alarms: List<Alarm>,
     weekdaysOrder: WeekdaysOrder,
-    isVolumeLow: Boolean,
+    volume: AlarmVolume,
     add: (Int, (String?) -> Unit) -> Unit,
     update: (Alarm, (String?) -> Unit) -> Unit,
     remove: (Alarm) -> Unit
@@ -187,7 +188,7 @@ fun AlarmScreenContent(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                GreetingSurface(isVolumeLow)
+                GreetingSurface(volume)
             }
             items(uiAlarms, key = { it.id }) { uiAlarm ->
                 AlarmItem(
@@ -356,7 +357,6 @@ fun AlarmItem(
             }
         },
     ) {
-        val swipeToDelete = stringResource(R.string.swipe_to_delete_the_alarm)
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -366,7 +366,7 @@ fun AlarmItem(
                         editBottomSheetAction()
                     },
                     onLongClick = {
-                        ToastManager.show(swipeToDelete)
+                        ToastManager.show(R.string.swipe_to_delete_the_alarm)
                     }
                 ),
             shape = RoundedCornerShape(24.dp),
@@ -406,7 +406,7 @@ fun AlarmItem(
 }
 
 @Composable
-fun GreetingSurface(isVolumeLow: Boolean) {
+fun GreetingSurface(volume: AlarmVolume) {
     val context = LocalContext.current
     val background = MaterialTheme.colorScheme.primaryContainer
     val color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
@@ -458,7 +458,7 @@ fun GreetingSurface(isVolumeLow: Boolean) {
                 textAlign = TextAlign.Center
             )
 
-            if (isVolumeLow) {
+            if (volume != AlarmVolume.NORMAL) {
                 SettingsRow(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -469,7 +469,10 @@ fun GreetingSurface(isVolumeLow: Boolean) {
                         ),
                 ) {
                     Text(
-                        text = stringResource(R.string.alarm_volume_is_low),
+                        text = stringResource(
+                            if (volume == AlarmVolume.LOW) R.string.alarm_volume_is_low
+                            else R.string.alarm_volume_is_muted
+                        ),
                         modifier = Modifier.weight(1f),
                         softWrap = true,
                         style = MaterialTheme.typography.titleLarge
@@ -785,7 +788,7 @@ fun WeekdayItem(
         ) {
             Text(
                 text = stringResource(weekday.shortTitleRes),
-                autoSize = weekdayAutoSizeText,
+                autoSize = weekdayLetterAutoSizeText,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1
             )
@@ -851,7 +854,7 @@ fun AlarmAppScreenPreview() {
         )
     )
 
-//    val emptyAlarms = emptyList<Alarm>()
+//    val alarms = emptyList<Alarm>()
 
     AppScreenPreview(
         isPortrait = true,
@@ -861,7 +864,7 @@ fun AlarmAppScreenPreview() {
         AlarmScreenContent(
             alarms = alarms,
             weekdaysOrder = WeekdaysOrder(Weekday.MONDAY.ordinal),
-            isVolumeLow = false,
+            volume = AlarmVolume.MUTED,
             add = { _, _ -> },
             update = { _, _ -> },
             remove = { _ -> }

@@ -44,8 +44,8 @@ import com.justdeax.composeclock.ui.AppTheme
 import com.justdeax.composeclock.ui.FloatingPage
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateBlink
+import com.justdeax.composeclock.ui.standardAutoSizeText
 import com.justdeax.composeclock.util.TimeF
-import com.justdeax.composeclock.util.standardAutoSizeText
 import kotlinx.coroutines.delay
 import java.time.LocalTime
 import kotlin.time.Duration.Companion.milliseconds

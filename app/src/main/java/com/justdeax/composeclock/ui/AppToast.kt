@@ -1,5 +1,6 @@
 package com.justdeax.composeclock.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,14 +38,22 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun AppToast(
+    modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.90f),
     contentColor: Color = MaterialTheme.colorScheme.onSurface
 ) {
     val visibility = ToastManager.visibility
-    val message = ToastManager.messageRes
-    val duration = ToastManager.duration
+    val res = ToastManager.messageRes
+    val text = ToastManager.messageText
+    val duration = ToastManager.durationMillis
 
-    LaunchedEffect(visibility, message, duration) {
+    val message = when {
+        res != null -> stringResource(res)
+        text != null -> text
+        else -> ""
+    }
+
+    LaunchedEffect(visibility, res, text, duration) {
         if (visibility) {
             delay(duration.milliseconds)
             ToastManager.dismiss()
@@ -51,7 +61,7 @@ fun AppToast(
     }
 
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.BottomCenter
     ) {
         AnimatedVisibility(
@@ -85,13 +95,12 @@ fun AppToast(
                     },
                 shape = RoundedCornerShape(24.dp),
                 color = containerColor,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = contentColor,
                 tonalElevation = 8.dp
             ) {
                 Text(
                     text = message,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
-                    color = contentColor,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center
@@ -104,15 +113,25 @@ fun AppToast(
 object ToastManager {
     var visibility by mutableStateOf(false)
         private set
-    var messageRes by mutableStateOf("")
+    var messageRes by mutableStateOf<Int?>(null)
         private set
-    var duration by mutableLongStateOf(0)
+    var messageText by mutableStateOf<String?>(null)
+        private set
+    var durationMillis by mutableLongStateOf(2000L)
         private set
 
-    fun show(message: String, duration: Long = 2000) {
+    fun show(@StringRes stringRes: Int, duration: Long = 2000L) {
+        this.messageRes = stringRes
+        this.messageText = null
+        this.durationMillis = duration
         this.visibility = true
-        this.messageRes = message
-        this.duration = duration
+    }
+
+    fun show(message: String, duration: Long = 2000L) {
+        this.messageText = message
+        this.messageRes = null
+        this.durationMillis = duration
+        this.visibility = true
     }
 
     fun dismiss() {

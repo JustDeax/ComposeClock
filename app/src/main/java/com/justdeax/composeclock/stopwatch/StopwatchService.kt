@@ -135,7 +135,7 @@ class StopwatchService : Service() {
     private fun getNotification(timeText: String): Notification {
         @SuppressLint("FullScreenIntentPolicy")
         val builder = NotificationCompat.Builder(this, NOTIF_CHANNEL_ID)
-            .setSmallIcon(R.drawable.alarm_24dp_e3e3e3_fill0_wght500_grad0_opsz24)
+            .setSmallIcon(R.drawable.timer_24dp_e3e3e3_fill0_wght500_grad0_opsz24)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .setFullScreenIntent(appIntent, false)

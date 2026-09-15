@@ -6,6 +6,10 @@ import android.media.RingtoneManager
 import androidx.core.net.toUri
 import com.justdeax.composeclock.R
 
+enum class AlarmVolume {
+    NORMAL, LOW, MUTED
+}
+
 object SoundUtil {
     const val SILENT = "Silent"
     const val ALARM_IS_RINGING = "Alarm is ringing"
@@ -35,13 +39,17 @@ object SoundUtil {
         }
     }
 
-    fun checkAlarmVolumeIsLow(context: Context): Boolean {
+    fun getAlarmVolume(context: Context): AlarmVolume {
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-            ?: return false
+            ?: return AlarmVolume.NORMAL
         val current = audioManager.getStreamVolume(AudioManager.STREAM_ALARM)
         val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM)
         val currentRatio = current.toFloat() / max.toFloat()
 
-        return currentRatio < 0.3f
+        return when {
+            currentRatio < 0.1f -> AlarmVolume.MUTED
+            currentRatio < 0.3f -> AlarmVolume.LOW
+            else -> AlarmVolume.NORMAL
+        }
     }
 }

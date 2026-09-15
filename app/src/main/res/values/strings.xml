@@ -134,6 +134,7 @@
     <string name="good_evening">Good evening</string>
     <string name="good_night">Good night</string>
     <string name="alarm_volume_is_low">Alarm volume is low</string>
+    <string name="alarm_volume_is_muted">Alarm volume is muted</string>
     <string name="open_settings">Open settings</string>
 
     <string name="add_alarm">Add Alarm</string>

@@ -4,7 +4,6 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -35,13 +33,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.justdeax.composeclock.R
 import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.AppScreenPreview
 import com.justdeax.composeclock.ui.BoldTimeTextStyle
 import com.justdeax.composeclock.ui.ToastManager
+import com.justdeax.composeclock.ui.standardAutoSizeText
 import com.justdeax.composeclock.util.TimeF
 import kotlinx.coroutines.delay
 import java.time.LocalTime
@@ -97,9 +95,8 @@ fun WorldClockScreenContent() {
             }
         }
 
-        val worldClockUnavailable = stringResource(R.string.world_clocks_unavailable)
         AnimatedButton(
-            onClick = { ToastManager.show(worldClockUnavailable) },
+            onClick = { ToastManager.show(R.string.world_clocks_unavailable) },
             modifier = Modifier
                 .size(100.dp)
                 .padding(bottom = 16.dp, end = 16.dp)
@@ -145,23 +142,16 @@ fun MainTimeSurface() {
         shape = RoundedCornerShape(24.dp),
         color = background
     ) {
-        BoxWithConstraints(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
-            val density = LocalDensity.current
-            val timeTextLength = remember(timeText) { timeText.length }
-            val calculatedFontSize = remember(density, maxWidth, timeTextLength) {
-                val containerWidthInSp = with(density) { maxWidth.toSp() }
-                (containerWidthInSp.value / (timeTextLength * 0.6f)).sp
-            }
-
             Text(
                 text = timeText,
                 style = BoldTimeTextStyle,
-                fontSize = calculatedFontSize,
+                autoSize = standardAutoSizeText,
                 color = color,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center
