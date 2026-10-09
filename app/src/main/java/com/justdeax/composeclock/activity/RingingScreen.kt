@@ -42,9 +42,9 @@ import com.justdeax.composeclock.data.Page
 import com.justdeax.composeclock.ui.AnimatedButton
 import com.justdeax.composeclock.ui.AppTheme
 import com.justdeax.composeclock.ui.FloatingPage
+import com.justdeax.composeclock.ui.StandardAutoSizeText
 import com.justdeax.composeclock.ui.Typography
 import com.justdeax.composeclock.ui.animateBlink
-import com.justdeax.composeclock.ui.standardAutoSizeText
 import com.justdeax.composeclock.util.TimeF
 import kotlinx.coroutines.delay
 import java.time.LocalTime
@@ -172,7 +172,7 @@ fun RingingContent(
             modifier = Modifier
                 .padding(horizontal = 4.dp)
                 .animateBlink(),
-            autoSize = standardAutoSizeText,
+            autoSize = StandardAutoSizeText,
             fontWeight = FontWeight.Bold,
             maxLines = 1
         )

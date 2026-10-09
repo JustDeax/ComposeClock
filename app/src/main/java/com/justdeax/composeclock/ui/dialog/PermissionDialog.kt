@@ -1,3 +1,5 @@
+@file:Suppress("SpellCheckingInspection")
+
 package com.justdeax.composeclock.ui.dialog
 
 import android.Manifest
@@ -77,15 +79,18 @@ fun PermissionDialog(
                     ) {
                         Button(
                             onClick = {
-                                if (notificationShouldShowRationale) {
-                                    val intent =
-                                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                            data =
-                                                Uri.fromParts("package", context.packageName, null)
-                                        }
-                                    context.startActivity(intent)
-                                } else {
-                                    notificationOnRequestPermission()
+                                try {
+                                    if (notificationShouldShowRationale) {
+                                        val intent =
+                                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                                data =
+                                                    Uri.fromParts("package", context.packageName, null)
+                                            }
+                                        context.startActivity(intent)
+                                    } else {
+                                        notificationOnRequestPermission()
+                                    }
+                                } catch (_: Exception) {
                                 }
                             }
                         ) {
@@ -102,11 +107,23 @@ fun PermissionDialog(
                         Button(
                             onClick = {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                    val intent =
-                                        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-                                            data = "package:${context.packageName}".toUri()
+                                    try {
+                                        val intent =
+                                            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                                                data = "package:${context.packageName}".toUri()
+                                            }
+                                        context.startActivity(intent)
+                                    } catch (_: Exception) {
+                                        try {
+                                            val intent =
+                                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                                    data =
+                                                        Uri.fromParts("package", context.packageName, null)
+                                                }
+                                            context.startActivity(intent)
+                                        } catch (_: Exception) {
                                         }
-                                    context.startActivity(intent)
+                                    }
                                 }
                             }
                         ) {
@@ -122,13 +139,7 @@ fun PermissionDialog(
                     ) {
                         Button(
                             onClick = {
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                                    val intent =
-                                        Intent("android.settings.MANAGE_FULL_SCREEN_INTENT").apply {
-                                            data = "package:${context.packageName}".toUri()
-                                        }
-                                    context.startActivity(intent)
-                                }
+                                openFullScreenIntentSettings(context)
                             }
                         ) {
                             Text(stringResource(R.string.grant))
@@ -202,6 +213,70 @@ fun PermissionHandler() {
             fullScreenIntentPermissionGranted = fullScreenIntentPermissionGranted
         )
     }
+}
+
+fun openFullScreenIntentSettings(context: Context) {
+    val packageName = context.packageName
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        try {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                "package:$packageName".toUri()
+            ).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            return
+        } catch (_: Exception) {}
+    }
+
+    try {
+        val miuiIntent = Intent("miui.intent.action.APP_PERM_EDITOR").apply {
+            setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
+            putExtra("extra_pkgname", packageName)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(miuiIntent)
+        return
+    } catch (_: Exception) {}
+
+    try {
+        val oppoIntent = Intent().apply {
+            setClassName("com.coloros.safecenter", "com.coloros.safecenter.permission.PermissionManagerActivity")
+            putExtra("pkg_name", packageName)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(oppoIntent)
+        return
+    } catch (_: Exception) {}
+
+    try {
+        val vivoIntent = Intent().apply {
+            setClassName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.SoftPermissionDetailActivity")
+            putExtra("packagename", packageName)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(vivoIntent)
+        return
+    } catch (_: Exception) {}
+
+    try {
+        val huaweiIntent = Intent().apply {
+            setClassName("com.huawei.systemmanager", "com.huawei.permissionmanager.ui.MainActivity")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(huaweiIntent)
+        return
+    } catch (_: Exception) {}
+
+    try {
+        val fallbackIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", packageName, null)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(fallbackIntent)
+    } catch (_: Exception) {}
 }
 
 fun canPostNotifications(context: Context): Boolean {

@@ -48,9 +48,9 @@ import com.justdeax.composeclock.ui.AnimatedMainButton
 import com.justdeax.composeclock.ui.AppScreenPreview
 import com.justdeax.composeclock.ui.BoldTimeTextStyle
 import com.justdeax.composeclock.ui.FloatingSpacer
+import com.justdeax.composeclock.ui.StandardAutoSizeText
 import com.justdeax.composeclock.ui.animateBlink
 import com.justdeax.composeclock.ui.animateLazyItem
-import com.justdeax.composeclock.ui.standardAutoSizeText
 import com.justdeax.composeclock.util.TimeF
 import com.justdeax.composeclock.util.toLocalizedStopwatchHours
 
@@ -236,7 +236,7 @@ fun StopwatchMainContent(
         Text(
             text = secondsText,
             modifier = Modifier.weight(1f),
-            autoSize = standardAutoSizeText,
+            autoSize = StandardAutoSizeText,
             style = BoldTimeTextStyle,
             maxLines = 1,
             softWrap = false

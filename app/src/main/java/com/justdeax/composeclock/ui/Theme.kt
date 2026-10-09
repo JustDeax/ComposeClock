@@ -51,13 +51,13 @@ val BoldTimeTextStyle = TextStyle(
     fontWeight = FontWeight.Bold
 )
 
-val standardAutoSizeText = TextAutoSize.StepBased(
+val StandardAutoSizeText = TextAutoSize.StepBased(
     minFontSize = 10.sp,
     maxFontSize = 200.sp,
     stepSize = 1.sp
 )
 
-val weekdayLetterAutoSizeText = TextAutoSize.StepBased(
+val WeekdayLetterAutoSizeText = TextAutoSize.StepBased(
     minFontSize = 10.sp,
     maxFontSize = 100.sp,
     stepSize = 1.sp

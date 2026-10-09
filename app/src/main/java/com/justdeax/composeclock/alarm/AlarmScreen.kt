@@ -10,7 +10,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -86,13 +85,13 @@ import com.justdeax.composeclock.ui.SettingsRow
 import com.justdeax.composeclock.ui.SheetSettingsRow
 import com.justdeax.composeclock.ui.ToastManager
 import com.justdeax.composeclock.ui.Typography
+import com.justdeax.composeclock.ui.WeekdayLetterAutoSizeText
 import com.justdeax.composeclock.ui.animateLazyItem
 import com.justdeax.composeclock.ui.dialog.AlarmSoundPickerDialog
 import com.justdeax.composeclock.ui.dialog.DatePickerDialog
 import com.justdeax.composeclock.ui.dialog.TimePickerDialog
 import com.justdeax.composeclock.ui.dialog.getArSound
 import com.justdeax.composeclock.ui.dialog.getFormattedStringFromDate
-import com.justdeax.composeclock.ui.weekdayLetterAutoSizeText
 import com.justdeax.composeclock.util.AlarmVolume
 import com.justdeax.composeclock.util.SoundUtil
 import com.justdeax.composeclock.util.TimeF
@@ -128,7 +127,6 @@ fun AlarmScreen(alarm: AlarmViewModel) {
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AlarmScreenContent(
     alarms: List<Alarm>,
@@ -788,7 +786,7 @@ fun WeekdayItem(
         ) {
             Text(
                 text = stringResource(weekday.shortTitleRes),
-                autoSize = weekdayLetterAutoSizeText,
+                autoSize = WeekdayLetterAutoSizeText,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1
             )
