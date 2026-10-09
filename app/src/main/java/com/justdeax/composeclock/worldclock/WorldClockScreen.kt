@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -120,9 +121,9 @@ fun MainTimeSurface() {
     val color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
 
     val context = LocalContext.current
-    val is24Hour = remember { DateFormat.is24HourFormat(context) }
+    //val is24Hour = remember { DateFormat.is24HourFormat(context) }
 
-    var timeText by remember { mutableStateOf(AnnotatedString("")) }
+    var timeText by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -130,8 +131,7 @@ fun MainTimeSurface() {
             timeText = TimeF.toLocalizedWorldClockTime(
                 hour = now.hour,
                 minute = now.minute,
-                second = now.second,
-                is24Hour = is24Hour
+                second = now.second
             )
             delay(100L.milliseconds)
         }
@@ -142,19 +142,20 @@ fun MainTimeSurface() {
         shape = RoundedCornerShape(24.dp),
         color = background
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            contentAlignment = Alignment.Center
+                .padding(16.dp)
         ) {
             Text(
                 text = timeText,
                 style = BoldTimeTextStyle,
                 autoSize = standardAutoSizeText,
                 color = color,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false
             )
         }
     }

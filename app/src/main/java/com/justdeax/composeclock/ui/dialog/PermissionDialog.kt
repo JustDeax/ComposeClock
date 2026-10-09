@@ -205,24 +205,16 @@ fun PermissionHandler() {
 }
 
 fun canPostNotifications(context: Context): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS
-        ) == PackageManager.PERMISSION_GRANTED
-    } else {
-        true
-    }
+    return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.POST_NOTIFICATIONS
+    ) == PackageManager.PERMISSION_GRANTED
 }
 
 fun notificationShouldShowRationale(context: Context): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        shouldShowRequestPermissionRationale(
-            context as MainActivity, Manifest.permission.POST_NOTIFICATIONS
-        )
-    } else {
-        false
-    }
+    return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && shouldShowRequestPermissionRationale(
+        context as MainActivity, Manifest.permission.POST_NOTIFICATIONS
+    )
 }
 
 fun canScheduleExactAlarms(context: Context): Boolean {
