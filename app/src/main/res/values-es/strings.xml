@@ -81,12 +81,12 @@
     <string name="start">Iniciar</string>
     <string name="resume">Reanudar</string>
     <string name="pause">Pausa</string>
-    <string name="stop">Detener</string>
+    <string name="reset">Restablecer</string>
 
     <!-- Settings Screen -->
     <string name="settings">Todos los ajustes</string>
 
-    <string name="reset">Restablecer</string>
+    <string name="reset_settings">Restablecer ajustes</string>
     <string name="reset_all_settings">¿Restablecer todos los ajustes?</string>
 
     <string name="by_justdeax">por JustDeax</string>

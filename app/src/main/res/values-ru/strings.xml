@@ -81,12 +81,12 @@
     <string name="start">Старт</string>
     <string name="resume">Продолжить</string>
     <string name="pause">Пауза</string>
-    <string name="stop">Стоп</string>
+    <string name="reset">Сброс</string>
 
     <!-- Settings Screen -->
     <string name="settings">Все настройки</string>
 
-    <string name="reset">Сброс</string>
+    <string name="reset_settings">Сбросить настройки</string>
     <string name="reset_all_settings">Сбросить все настройки?</string>
 
     <string name="by_justdeax">от JustDeax</string>

@@ -81,12 +81,12 @@
     <string name="start">Démarrer</string>
     <string name="resume">Reprendre</string>
     <string name="pause">Pause</string>
-    <string name="stop">Arrêter</string>
+    <string name="reset">Réinitialiser</string>
 
     <!-- Settings Screen -->
     <string name="settings">Tous les paramètres</string>
 
-    <string name="reset">Réinitialiser</string>
+    <string name="reset_settings">Réinitialiser les paramètres</string>
     <string name="reset_all_settings">Réinitialiser tous les paramètres ?</string>
 
     <string name="by_justdeax">par JustDeax</string>

@@ -727,7 +727,7 @@ fun SettingsDropdownMenu(clearSettings: () -> Unit) {
         shrink = { showTopAppBarMenu = false }
     ) {
         FloatingDropdownMenuItem(
-            text = stringResource(R.string.reset),
+            text = stringResource(R.string.reset_settings),
             drawRes = R.drawable.round_refresh_24,
             onClick = {
                 showResetSettingsDialog = true

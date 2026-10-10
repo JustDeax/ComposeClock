@@ -81,12 +81,12 @@
     <string name="start">Start, Resume</string>
     <string name="resume">Resume</string>
     <string name="pause">Pause</string>
-    <string name="stop">Stop</string>
+    <string name="reset">Reset</string>
 
     <!-- Settings Screen -->
     <string name="settings">All settings</string>
 
-    <string name="reset">Reset</string>
+    <string name="reset_settings">Reset settings</string>
     <string name="reset_all_settings">Reset all settings?</string>
 
     <string name="by_justdeax">by JustDeax</string>

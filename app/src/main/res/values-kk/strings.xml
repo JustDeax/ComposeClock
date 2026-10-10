@@ -81,12 +81,12 @@
     <string name="start">Бастау</string>
     <string name="resume">Жалғастыру</string>
     <string name="pause">Кідірту</string>
-    <string name="stop">Тоқтату</string>
+    <string name="reset">Қайтару</string>
 
     <!-- Settings Screen -->
     <string name="settings">Барлық баптаулар</string>
 
-    <string name="reset">Қайтару</string>
+    <string name="reset_settings">Баптауларды қайтару</string>
     <string name="reset_all_settings">Барлық баптауларды қайтару керек пе?</string>
 
     <string name="by_justdeax">авторы: JustDeax</string>
